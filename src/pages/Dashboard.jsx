@@ -23,7 +23,7 @@ function MiniCalendar({ events }) {
   const daysInMonth = new Date(y, m + 1, 0).getDate();
   const keyOf = (d) => `${String(d).padStart(2, '0')}-${String(m + 1).padStart(2, '0')}-${y}`;
   const byDate = {};
-  events.forEach((e) => { if (e.date) byDate[String(e.date)] = e; });
+  events.forEach((e) => { if (e.date) (byDate[String(e.date)] ||= []).push(e); });
   const move = (d) => setCursor(({ y: yy, m: mm }) => { const t = new Date(yy, mm + d, 1); return { y: t.getFullYear(), m: t.getMonth() }; });
   const cells = [];
   for (let i = 0; i < lead; i++) cells.push(null);
@@ -42,7 +42,7 @@ function MiniCalendar({ events }) {
           if (!d) return <span key={'e' + i} />;
           const ev = byDate[keyOf(d)];
           return (
-            <span key={d} title={ev ? ev.title : ''} className={`flex aspect-square items-center justify-center rounded text-xs font-semibold ${isToday(d) ? 'bg-[#0ea5e9] text-white' : ev ? 'bg-amber-100 text-amber-800 ring-1 ring-amber-300' : 'text-[#33523f]'}`}>{d}</span>
+            <span key={d} title={ev ? ev.map((e) => e.title).join(', ') : ''} className={`flex aspect-square items-center justify-center rounded text-xs font-semibold ${isToday(d) ? 'bg-[#0ea5e9] text-white' : ev ? 'bg-amber-100 text-amber-800 ring-1 ring-amber-300' : 'text-[#33523f]'}`}>{d}</span>
           );
         })}
       </div>
@@ -68,6 +68,12 @@ export default function Dashboard() {
   const totalStudents = students.length;
   const maxStudents = Math.max(1, ...perClass.map((c) => c.total));
   const unread = notifications.filter((n) => !n.read).length;
+  const toIso = (v) => { const m = String(v || '').match(/^(\d{2})-(\d{2})-(\d{4})$/); return m ? `${m[3]}-${m[2]}-${m[1]}` : String(v || ''); };
+  const sortedActivities = [...activities].sort((a, b) => toIso(a.date).localeCompare(toIso(b.date)));
+  const calendarWithActivities = [
+    ...calendar,
+    ...activities.map((a) => ({ id: 'agenda-' + a.id, date: a.date, title: a.title })),
+  ];
 
   const cards = [
     { label: 'Total Siswa', value: totalStudents, note: 'TK dan Kober', bg: 'bg-sky-500', icon: UserRound, to: '/master/siswa' },
@@ -132,7 +138,7 @@ export default function Dashboard() {
           <h2 className="font-semibold text-[#0c4a6e]">Kegiatan mendatang</h2>
           <div className="mt-3 space-y-3">
             {loadingActivities ? <SkeletonList rows={3} /> : (<>
-            {activities.slice(0, 3).map((a) => (
+            {sortedActivities.slice(0, 3).map((a) => (
               <article key={a.id} className="flex items-center justify-between gap-3 rounded-md bg-[#f0f9ff] p-3">
                 <div>
                   <h3 className="text-sm font-semibold text-[#0c4a6e]">{a.title}</h3>
@@ -190,7 +196,7 @@ export default function Dashboard() {
         <Card>
           <h2 className="flex items-center gap-2 font-semibold text-[#0c4a6e]"><CalendarDays size={18} className="text-[#0ea5e9]" /> Kalender</h2>
           <div className="mt-3">
-            {loadingCalendar ? (<div role="status" aria-label="Memuat data..." className="space-y-2"><span className="sr-only">Memuat data...</span><SkeletonBox className="h-8 w-full" /><div className="grid grid-cols-7 gap-1">{Array.from({length:35}).map((_,i)=><SkeletonBox key={i} className="aspect-square" />)}</div><SkeletonBox className="h-3 w-2/3" /></div>) : <MiniCalendar events={calendar} />}
+            {loadingCalendar ? (<div role="status" aria-label="Memuat data..." className="space-y-2"><span className="sr-only">Memuat data...</span><SkeletonBox className="h-8 w-full" /><div className="grid grid-cols-7 gap-1">{Array.from({length:35}).map((_,i)=><SkeletonBox key={i} className="aspect-square" />)}</div><SkeletonBox className="h-3 w-2/3" /></div>) : <MiniCalendar events={calendarWithActivities} />}
           </div>
           <p className="mt-3 text-xs text-[#6b7f8c]">Tanggal kuning = ada agenda.</p>
         </Card>

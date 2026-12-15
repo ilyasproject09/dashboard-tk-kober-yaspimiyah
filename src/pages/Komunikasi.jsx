@@ -89,7 +89,7 @@ export function ActivitiesPage() {
         addLabel="Tambah Kegiatan"
         fields={[
           { key: 'title', label: 'Nama Kegiatan', required: true, full: true },
-          { key: 'date', label: 'Tanggal' },
+          { key: 'date', label: 'Tanggal', type: 'date' },
           { key: 'place', label: 'Tempat' },
           { key: 'category', label: 'Kategori', type: 'select', options: ['Olahraga', 'Seni', 'Edukasi', 'Keagamaan', 'Akademik'] },
         ]}

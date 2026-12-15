@@ -86,13 +86,13 @@ export function StudentsPage() {
             {g}
           </button>
         ))}
-        <span id="btn-students-add" className="hidden" />
       </div>
 
       <DataTable
         searchPlaceholder="Cari nama, NIS, atau NISN siswa..."
         title="Siswa"
         addLabel="Tambah Siswa"
+        addButtonId="btn-students-add"
         fields={studentFields}
         onAdd={(v) => add(normStudent({ ...v, class: v.class || kelas }))}
         onEdit={(id, v) => update(id, normStudent(v))}

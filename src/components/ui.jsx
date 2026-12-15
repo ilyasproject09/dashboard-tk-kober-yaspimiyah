@@ -107,7 +107,7 @@ export function useCrudModal() {
   };
 }
 
-export function DataTable({ columns, rows, searchPlaceholder, onAdd, onEdit, onDelete, onReset, addLabel = 'Tambah', fields = null, title = 'Data' }) {
+export function DataTable({ columns, rows, searchPlaceholder, onAdd, onEdit, onDelete, onReset, addLabel = 'Tambah', fields = null, title = 'Data', addButtonId = undefined }) {
   const [query, setQuery] = useState('');
   const [modal, setModal] = useState(null);
   const filtered = useMemo(() => {
@@ -136,7 +136,7 @@ export function DataTable({ columns, rows, searchPlaceholder, onAdd, onEdit, onD
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-semibold text-[#6b7f8c]">{filtered.length} data ditampilkan</span>
           {onReset && <button type="button" onClick={() => onReset()} className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#0c4a6e] ring-1 ring-[#e0f2fe] hover:bg-[#f0f9ff]"><RotateCcw size={13} /> Contoh awal</button>}
-          {canCrud && <button type="button" onClick={openAdd} className="inline-flex items-center gap-1.5 rounded-full bg-[#0ea5e9] px-3.5 py-1.5 text-xs font-semibold text-white shadow hover:bg-[#0284c7]"><Plus size={14} /> {addLabel}</button>}
+          {canCrud && <button id={addButtonId} type="button" onClick={openAdd} className="inline-flex items-center gap-1.5 rounded-full bg-[#0ea5e9] px-3.5 py-1.5 text-xs font-semibold text-white shadow hover:bg-[#0284c7]"><Plus size={14} /> {addLabel}</button>}
         </div>
       </div>
       <div className="overflow-x-auto [-webkit-overflow-scrolling:touch]">

@@ -7,6 +7,7 @@ import {
   teachingAssignments as seedTeaching,
 } from '../data/dummy';
 import { Badge, Card, DataTable, PageHeader } from '../components/ui';
+import { isoOf, todayIso } from '../lib/attendance';
 
 function ClassFilter({ value, onChange }) {
   return (
@@ -76,12 +77,27 @@ export function StudentAttendancePage() {
   const [kelas, setKelas] = useState('TK');
   const summary = useMemo(() => allSummary.filter((s) => s.class === kelas), [allSummary, kelas]);
   const detail = useMemo(() => allDetail.filter((s) => s.class === kelas), [allDetail, kelas]);
-  const sum = summary[0] || { present: 0, sick: 0, excused: 0, absent: 0, percent: 0 };
+  const recent = useMemo(() => {
+    const today = todayIso();
+    const d = new Date(today + 'T00:00:00');
+    const startDate = new Date(d.getFullYear(), d.getMonth(), d.getDate() - 6);
+    const start = `${startDate.getFullYear()}-${String(startDate.getMonth() + 1).padStart(2, '0')}-${String(startDate.getDate()).padStart(2, '0')}`;
+    const inRange = summary.filter((s) => { const iso = isoOf(s.date); return iso && iso >= start && iso <= today; });
+    return inRange.length ? inRange : summary;
+  }, [summary]);
+  const totals = recent.reduce((acc, s) => ({
+    present: acc.present + (Number(s.present) || 0),
+    sick: acc.sick + (Number(s.sick) || 0),
+    excused: acc.excused + (Number(s.excused) || 0),
+    absent: acc.absent + (Number(s.absent) || 0),
+  }), { present: 0, sick: 0, excused: 0, absent: 0 });
+  const totalAll = totals.present + totals.sick + totals.excused + totals.absent;
+  const percent = totalAll ? Math.round((totals.present / totalAll) * 10000) / 100 : 0;
   return (
     <div>
       <PageHeader title={'Riwayat Absensi Siswa ' + kelas} subtitle="Riwayat kehadiran siswa per tanggal." />
       <ClassFilter value={kelas} onChange={setKelas} />
-      <SummaryCards items={[{ label: 'Hadir', value: sum.present || detail.filter((d) => d.status === 'Hadir').length }, { label: 'Sakit / Izin / Alpa', value: (sum.sick || 0) + (sum.excused || 0) + (sum.absent || 0) }, { label: 'Tingkat kehadiran', value: (sum.percent || 0) + '%' }]} />
+      <SummaryCards items={[{ label: 'Hadir (7 hari terakhir)', value: totals.present }, { label: 'Sakit', value: totals.sick }, { label: 'Izin', value: totals.excused }, { label: 'Alpa', value: totals.absent }, { label: 'Tingkat kehadiran', value: percent + '%' }]} />
       <DataTable loading={loadingAttendance}
         searchPlaceholder="Cari tanggal atau kelas..."
         title="Rekap Absensi"

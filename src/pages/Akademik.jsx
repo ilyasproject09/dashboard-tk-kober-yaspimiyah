@@ -6,8 +6,9 @@ import {
   studentAttendanceDetail as seedAttendanceDetail, teacherAttendance as seedTeacherAttendance,
   teachingAssignments as seedTeaching,
 } from '../data/dummy';
+import { Link } from 'react-router-dom';
 import { Badge, Card, DataTable, PageHeader } from '../components/ui';
-import { isoOf, todayIso } from '../lib/attendance';
+import { isoOf, missingAttendanceDates, todayIso } from '../lib/attendance';
 
 function ClassFilter({ value, onChange }) {
   return (
@@ -36,6 +37,17 @@ function SummaryCards({ items }) {
 }
 
 const dayOptions = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+
+function MissingAttendanceWarning({ dates, scope, to }) {
+  if (!dates.length) return null;
+  return (
+    <div className="mb-4 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+      <p className="font-semibold">Peringatan: ada tanggal yang belum diabsen</p>
+      <p className="mt-1">Tanggal berikut belum diabsen untuk {scope}: <strong>{dates.join(', ')}</strong>.</p>
+      <Link to={to} className="mt-2 inline-flex rounded-full bg-amber-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-600">Isi absensi sekarang</Link>
+    </div>
+  );
+}
 
 export function SchedulePage() {
   const { rows: all, add, update, remove, loadingSchedule, savingSchedule } = useCollection('schedule', seedSchedule);
@@ -93,10 +105,14 @@ export function StudentAttendancePage() {
   }), { present: 0, sick: 0, excused: 0, absent: 0 });
   const totalAll = totals.present + totals.sick + totals.excused + totals.absent;
   const percent = totalAll ? Math.round((totals.present / totalAll) * 10000) / 100 : 0;
+  const missingDates = useMemo(() => missingAttendanceDates({ studentAttendance: allSummary })
+    .filter((it) => it.missing.some((m) => m.kind === 'student' && m.class === kelas))
+    .map((it) => it.label), [allSummary, kelas]);
   return (
     <div>
       <PageHeader title={'Riwayat Absensi Siswa ' + kelas} subtitle="Riwayat kehadiran siswa per tanggal." />
       <ClassFilter value={kelas} onChange={setKelas} />
+      <MissingAttendanceWarning dates={missingDates} scope={'kelas ' + kelas} to="/akademik/absensi-siswa" />
       <SummaryCards items={[{ label: 'Hadir (7 hari terakhir)', value: totals.present }, { label: 'Sakit', value: totals.sick }, { label: 'Izin', value: totals.excused }, { label: 'Alpa', value: totals.absent }, { label: 'Tingkat kehadiran', value: percent + '%' }]} />
       <DataTable loading={loadingAttendance}
         searchPlaceholder="Cari tanggal atau kelas..."
@@ -124,9 +140,13 @@ export function StudentAttendancePage() {
 
 export function TeacherAttendancePage() {
   const { rows, loading: loadingTeacherAttendance } = useCollection('teacherAttendance', seedTeacherAttendance);
+  const missingDates = useMemo(() => missingAttendanceDates({ teacherAttendance: rows })
+    .filter((it) => it.missing.some((m) => m.kind === 'teacher'))
+    .map((it) => it.label), [rows]);
   return (
     <div>
       <PageHeader title="Riwayat Absensi Guru" subtitle="Riwayat jam masuk dan pulang guru." />
+      <MissingAttendanceWarning dates={missingDates} scope="absensi guru" to="/akademik/absensi-guru" />
       <DataTable loading={loadingTeacherAttendance}
         searchPlaceholder="Cari nama guru, tanggal, atau status..."
         title="Absensi Guru"

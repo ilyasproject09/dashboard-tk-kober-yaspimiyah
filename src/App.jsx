@@ -102,9 +102,6 @@ function Login() {
               {busy ? <Loader2 size={17} className="animate-spin" /> : <LogIn size={17} />} Masuk ke Dashboard
             </button>
           </form>
-          <p className="mt-4 rounded-2xl bg-[#f0f9ff] p-3 text-center text-xs font-semibold leading-5 text-[#57707f]">
-            Gunakan akun yang dibuat lewat menu Authentication di Supabase.
-          </p>
         </div>
         <p className="mt-4 text-center text-xs font-semibold text-[#6b7f8c]">{school.foundation}</p>
       </div>

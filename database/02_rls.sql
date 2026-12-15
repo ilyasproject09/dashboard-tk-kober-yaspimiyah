@@ -32,7 +32,7 @@ declare
   t text;
   daftar_table text[] := array[
     'academic_years', 'semesters', 'teachers', 'classes', 'students', 'parents',
-    'subjects', 'schedule', 'student_attendance', 'student_attendance_detail',
+    'schedule', 'student_attendance', 'student_attendance_detail',
     'teacher_attendance', 'grades', 'report_cards', 'calendar_events',
     'teaching_assignments', 'ppdb_applicants', 'alumni', 'spp_bills',
     'payment_history', 'letters', 'announcements', 'news', 'activities',

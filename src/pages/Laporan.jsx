@@ -25,8 +25,8 @@ export default function Laporan() {
       rows: students.map((s) => ({ ...s, gender: s.gender === 'L' ? 'Laki-laki' : s.gender === 'P' ? 'Perempuan' : s.gender })),
     },
     {
-      name: 'Laporan Guru', desc: 'Daftar guru dan mata pelajaran', filename: 'laporan-guru.csv',
-      columns: [{ key: 'name', label: 'Nama' }, { key: 'nip', label: 'NIP' }, { key: 'subject', label: 'Mata Pelajaran' }, { key: 'homeroom', label: 'Wali Kelas' }, { key: 'status', label: 'Status' }],
+      name: 'Laporan Guru', desc: 'Daftar guru, NIK, dan wali kelas', filename: 'laporan-guru.csv',
+      columns: [{ key: 'name', label: 'Nama Guru' }, { key: 'nik', label: 'NIK' }, { key: 'homeroom', label: 'Wali Kelas' }, { key: 'phone', label: 'No. Telepon' }, { key: 'password', label: 'Password' }],
       rows: teachers,
     },
     {

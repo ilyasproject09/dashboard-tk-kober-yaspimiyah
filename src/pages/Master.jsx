@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useCollection } from '../lib/crud';
 import {
   academicYears as seedYears, classes as seedClasses, gradeLevels, parents as seedParents,
-  semesters as seedSemesters, students as seedStudents, subjects as seedSubjects, teachers as seedTeachers,
+  semesters as seedSemesters, students as seedStudents, teachers as seedTeachers,
 } from '../data/dummy';
 import { Badge, Card, DataTable, PageHeader } from '../components/ui';
 
@@ -155,46 +155,24 @@ export function TeachersPage() {
     <div>
       <PageHeader title="Data Guru" subtitle="Guru dan tenaga pendidik." />
       <DataTable saving={savingTeachers} loading={loadingTeachers}
-        searchPlaceholder="Cari nama, NIP, atau mata pelajaran…"
+        searchPlaceholder="Cari nama, NIK, atau wali kelas…"
         title="Guru"
         addLabel="Tambah Guru"
         fields={[
           { key: 'name', label: 'Nama Guru', required: true },
-          { key: 'nip', label: 'NIP', required: true },
-          { key: 'subject', label: 'Mata Pelajaran', required: true },
+          { key: 'nik', label: 'NIK', required: true },
           { key: 'homeroom', label: 'Wali Kelas', type: 'select', options: [...gradeLevels, '-'] },
-          { key: 'phone', label: 'Telepon', type: 'tel', required: true, placeholder: '08xxxxxxxxxx' },
+          { key: 'phone', label: 'No. Telepon', type: 'tel', required: true, placeholder: '08xxxxxxxxxx' },
+          { key: 'password', label: 'Password', type: 'password', required: true, placeholder: 'Isi password guru' },
         ]}
         onAdd={add} onEdit={update} onDelete={remove}
         columns={[
-          { key: 'name', label: 'Nama Guru' }, { key: 'nip', label: 'NIP' }, { key: 'subject', label: 'Mata Pelajaran' },
+          { key: 'name', label: 'Nama Guru' }, { key: 'nik', label: 'NIK' },
           { key: 'homeroom', label: 'Wali Kelas', render: (v) => v === '-' ? '—' : <Badge>{v}</Badge> },
-          { key: 'phone', label: 'Telepon' },
+          { key: 'phone', label: 'No. Telepon' },
+          { key: 'password', label: 'Password', render: (v) => v ? '••••••••' : '—' },
         ]}
         rows={rows}
-      />
-    </div>
-  );
-}
-
-export function SubjectsPage() {
-  const { rows, loadingSubjects } = useCollection('subjects', seedSubjects);
-  const subjectRows = useMemo(
-    () => rows.map((r, i) => ({ ...r, displayId: i + 1 })),
-    [rows]
-  );
-  return (
-    <div>
-      <PageHeader title="Mata Pelajaran" subtitle="Otomatis dari guru." />
-      <DataTable saving={false} loading={loadingSubjects}
-        searchPlaceholder="Cari mata pelajaran atau guru…"
-        title="Mata Pelajaran"
-        columns={[
-          { key: 'displayId', label: 'ID', render: (v) => <Badge>{v}</Badge> },
-          { key: 'name', label: 'Mata Pelajaran' },
-          { key: 'teacher', label: 'Guru Pengampu' },
-        ]}
-        rows={subjectRows}
       />
     </div>
   );

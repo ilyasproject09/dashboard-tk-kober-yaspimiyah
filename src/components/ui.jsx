@@ -90,7 +90,7 @@ function validateField(f, raw) {
 }
 
 function inferInputType(f) {
-  if (['number', 'date', 'tel', 'email'].includes(f.type)) return f.type;
+  if (['number', 'date', 'tel', 'email', 'password'].includes(f.type)) return f.type;
   if (f.key === 'email' || /^email$/i.test(f.label || '')) return 'email';
   if (/phone|telepon/i.test(`${f.key || ''} ${f.label || ''}`)) return 'tel';
   return 'text';
@@ -101,7 +101,7 @@ function inferInputMode(f) {
   if (t === 'tel') return 'tel';
   if (t === 'email') return 'email';
   if (f.type === 'number' || /percent|%/i.test(`${f.key} ${f.label}`)) return 'decimal';
-  if (/^(nis|nisn|nip|year|graduated)$/i.test(f.key || '') || /amount/i.test(f.key || '')) return 'numeric';
+  if (/^(nis|nisn|nik|year|graduated)$/i.test(f.key || '') || /amount/i.test(f.key || '')) return 'numeric';
   return undefined;
 }
 

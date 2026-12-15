@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { BarChart3, Bell, CalendarDays, ChevronLeft, ChevronRight, Megaphone, UserRound } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { BarChart3, Bell, CalendarDays, ChevronLeft, ChevronRight, UserRound } from 'lucide-react';
 import { useCollection } from '../lib/crud';
 import {
   activities as seedActivities, announcements as seedAnnouncements, classes as seedClasses,
-  notifications as seedNotifications, calendarEvents as seedCalendar, subjects as seedSubjects, teachers as seedTeachers,
+  notifications as seedNotifications, calendarEvents as seedCalendar, teachers as seedTeachers,
   students as seedStudents,
 } from '../data/dummy';
 import { Badge, Card, PageHeader, SkeletonBox, SkeletonCards, SkeletonList } from '../components/ui';
@@ -57,7 +58,6 @@ function MiniCalendar({ events }) {
 export default function Dashboard() {
   const { rows: classes, loadingClasses, savingClasses } = useCollection('classes', seedClasses);
   const { rows: teachers, loadingTeachers, savingTeachers } = useCollection('teachers', seedTeachers);
-  const { rows: subjects, loadingSubjects, savingSubjects } = useCollection('subjects', seedSubjects);
   const { rows: students, loadingStudents, savingStudents } = useCollection('students', seedStudents);
   const { rows: announcements, loadingAnnouncements, savingAnnouncements } = useCollection('announcements', seedAnnouncements);
   const { rows: activities, loadingActivities, savingActivities } = useCollection('activities', seedActivities);
@@ -70,29 +70,31 @@ export default function Dashboard() {
   const unread = notifications.filter((n) => !n.read).length;
 
   const cards = [
-    { label: 'Total Siswa', value: totalStudents, note: 'TK dan Kober', bg: 'bg-sky-500', icon: UserRound },
-    { label: 'Guru dan Staf', value: teachers.length, note: 'Tenaga pendidik aktif', bg: 'bg-teal-500', icon: BarChart3 },
-    { label: 'Jumlah Kelas', value: classes.length, note: 'Kelas tahun ini', bg: 'bg-violet-500', icon: CalendarDays },
-    { label: 'Mata Pelajaran', value: subjects.length, note: 'Kurikulum sekolah', bg: 'bg-amber-500', icon: Megaphone },
+    { label: 'Total Siswa', value: totalStudents, note: 'TK dan Kober', bg: 'bg-sky-500', icon: UserRound, to: '/master/siswa' },
+    { label: 'Guru dan Staf', value: teachers.length, note: 'Tenaga pendidik aktif', bg: 'bg-teal-500', icon: BarChart3, to: '/master/guru' },
+    { label: 'Jumlah Kelas', value: classes.length, note: 'Kelas tahun ini', bg: 'bg-violet-500', icon: CalendarDays, to: '/akademik/wali-kelas' },
+    { label: 'Notif Belum Dibaca', value: unread, note: unread > 0 ? 'Ada notifikasi baru' : 'Semua sudah dibaca', bg: unread > 0 ? 'bg-red-500' : 'bg-amber-500', valueColor: unread > 0 ? 'text-red-600' : '', icon: Bell, to: '/komunikasi/notifikasi' },
   ];
 
   return (
     <div>
       <PageHeader title="Dashboard Utama" subtitle="Tahun ajaran 2026/2027 · Semester ganjil" />
 
-      {(loadingClasses || loadingTeachers || loadingSubjects || loadingStudents) ? <SkeletonCards count={4} /> : (
+      {(loadingClasses || loadingTeachers || loadingStudents) ? <SkeletonCards count={4} /> : (
       <div className="grid grid-cols-2 gap-2.5 sm:gap-4 xl:grid-cols-4">
         {cards.map((c) => (
-          <Card key={c.label} className="!p-3 sm:!p-4">
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <p className="text-[13px] text-[#6b7f8c]">{c.label}</p>
-                <p className="mt-1 text-2xl font-semibold text-[#0c4a6e] sm:text-3xl">{c.value}</p>
-                <p className="mt-1 text-xs text-[#6b7f8c]">{c.note}</p>
+          <Link key={c.label} to={c.to} className="block h-full rounded-md transition hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0ea5e9]" aria-label={`Buka ${c.label}`}>
+            <Card className="h-full !p-3 sm:!p-4">
+              <div className="flex h-full items-center justify-between gap-3">
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[13px] text-[#6b7f8c]" title={c.label}>{c.label}</p>
+                  <p className={`mt-1 text-2xl font-semibold sm:text-3xl ${c.valueColor || 'text-[#0c4a6e]'}`}>{c.value}</p>
+                  <p className="mt-1 truncate text-xs text-[#6b7f8c]" title={c.note}>{c.note}</p>
+                </div>
+                <span className={`shrink-0 rounded-md ${c.bg} p-2 text-white shadow-lg sm:p-3`}><c.icon size={20} /></span>
               </div>
-              <span className={`shrink-0 rounded-md ${c.bg} p-2 text-white shadow-lg sm:p-3`}><c.icon size={20} /></span>
-            </div>
-          </Card>
+            </Card>
+          </Link>
         ))}
       </div>)}
 

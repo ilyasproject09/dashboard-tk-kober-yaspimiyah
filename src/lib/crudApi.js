@@ -83,7 +83,7 @@ const ROLE_CODE = {
 async function getLookups() {
   const [classes, teachers, students] = await Promise.all([
     supabase.from('classes').select('id,name,room,homeroom_teacher_id'),
-    supabase.from('teachers').select('id,name,subject'),
+    supabase.from('teachers').select('id,name,nik,phone,password'),
     supabase.from('students').select('id,name,nis,class_id,gender,parent_name,parent_phone,address'),
   ]);
   for (const r of [classes, teachers, students]) {
@@ -160,28 +160,19 @@ const COLLECTIONS = {
   teachers: {
     table: 'teachers',
     read: (r, lk) => ({
-      id: r.id, name: r.name || '', nip: r.nip || '', subject: r.subject || '', phone: r.phone || '',
+      id: r.id, name: r.name || '', nik: r.nik || '', phone: r.phone || '', password: r.password || '',
       status: r.status || 'Aktif',
       homeroom: lk.classes.filter((c) => c.homeroom_teacher_id === r.id).map((c) => c.name).join(', ') || '-',
     }),
     write: (v) => {
       const phone = String(v.phone || '').trim();
       if (!phone) throw new Error('No. telepon guru tidak boleh kosong.');
+      const nik = String(v.nik || '').trim();
+      if (!nik) throw new Error('NIK guru tidak boleh kosong.');
       return {
-        name: v.name || '', nip: v.nip || null, subject: v.subject || null, phone, status: v.status || 'Aktif',
+        name: v.name || '', nik, phone, password: v.password || null, status: v.status || 'Aktif',
       };
     },
-  },
-  subjects: {
-    table: 'subjects',
-    read: (r, lk) => ({
-      id: r.id, code: r.code || '', name: r.name || '',
-      teacher: lk.teacherById[r.teacher_id]?.name || '', hours: r.hours ?? '', level: r.level || '',
-    }),
-    write: (v, lk) => ({
-      code: v.code || '', name: v.name || '', teacher_id: lk.teacherByName[v.teacher]?.id ?? null,
-      hours: toInt(v.hours), level: v.level || null,
-    }),
   },
   parents: {
     table: 'parents',
@@ -355,31 +346,6 @@ const COLLECTIONS = {
 };
 
 export async function loadRows(key) {
-  if (key === 'subjects') {
-    const lk = await getLookups();
-    const { data, error } = await supabase.from('subjects').select('*').order('created_at', { ascending: true });
-    if (error) throw error;
-    const rows = [];
-    const seen = new Set();
-    const groups = new Map();
-    (lk.teachers || []).forEach((t) => {
-      const name = String(t.subject || '').trim();
-      if (!name) return;
-      const keyName = name.toLowerCase();
-      if (!groups.has(keyName)) groups.set(keyName, { id: 'guru-' + t.id, name, teachers: [] });
-      groups.get(keyName).teachers.push(t.name || '');
-    });
-    groups.forEach((g, keyName) => {
-      seen.add(keyName);
-      rows.push({ id: g.id, name: g.name, teacher: g.teachers.filter(Boolean).join(', ') });
-    });
-    (data || []).forEach((r) => {
-      const name = r.name || '';
-      if (seen.has(name.trim().toLowerCase())) return;
-      rows.push({ id: r.id, name, teacher: lk.teacherById[r.teacher_id]?.name || '' });
-    });
-    return rows;
-  }
   if (key === 'parents') {
     const lk = await getLookups();
     return lk.students.map((s) => ({

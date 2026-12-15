@@ -16,7 +16,6 @@ export const menuGroups = [
     items: [
       { to: '/master/siswa', label: 'Data Siswa', icon: GraduationCap, color: 'text-sky-300' },
       { to: '/master/guru', label: 'Data Guru', icon: Users, color: 'text-teal-300' },
-      { to: '/master/mata-pelajaran', label: 'Mata Pelajaran', icon: ClipboardList, color: 'text-amber-300' },
       { to: '/master/orang-tua', label: 'Orang Tua / Wali', icon: Users, color: 'text-rose-300' },
       { to: '/master/tahun-ajaran', label: 'Tahun Ajaran', icon: CalendarDays, color: 'text-cyan-300' },
       { to: '/master/semester', label: 'Semester', icon: CalendarDays, color: 'text-lime-300' },

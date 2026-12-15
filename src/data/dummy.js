@@ -49,14 +49,14 @@ for (const cls of ['Kober', 'TK']) {
 }
 
 export const teachers = [
-  { id: 'G001', nip: '198505122010011001', name: 'Ai Alwah Syamsiah, S.Pd.', subject: 'Kepala Sekolah TK', phone: '0812-1111-0001', status: 'Aktif', homeroom: 'Kober' },
-  { id: 'G002', nip: '198703042012021002', name: 'Ust. Ahmad Fauzi, S.Pd.I.', subject: 'Pendidikan Agama Islam', phone: '0813-2222-0002', status: 'Aktif', homeroom: '-' },
-  { id: 'G003', nip: '199001152015031003', name: 'Dewi Lestari, S.Pd.', subject: 'Bahasa Anak', phone: '0857-3333-0003', status: 'Aktif', homeroom: 'TK' },
-  { id: 'G004', nip: '199204202017021004', name: 'Budi Santoso, S.Pd.', subject: 'Sains Anak', phone: '0821-4444-0004', status: 'Aktif', homeroom: '-' },
-  { id: 'G005', nip: '199508122019032005', name: 'Rina Amelia, S.Pd.', subject: 'Bahasa Inggris Anak', phone: '0838-5555-0005', status: 'Aktif', homeroom: 'TK' },
-  { id: 'G006', nip: '199611302020011006', name: 'Hendra Wijaya, S.Pd.', subject: 'Sosial Anak', phone: '0815-6666-0006', status: 'Aktif', homeroom: '-' },
-  { id: 'G007', nip: '199712052021022007', name: 'Fitri Rahmawati, S.Pd.', subject: 'Komputer Kids', phone: '0819-7777-0007', status: 'Aktif', homeroom: '-' },
-  { id: 'G008', nip: '198810182014031008', name: 'Yusuf Hamdani, S.Ag.', subject: 'Bahasa Arab / Tahfidz', phone: '0822-8888-0008', status: 'Aktif', homeroom: '-' },
+  { id: 'G001', nik: '198505122010011001', name: 'Ai Alwah Syamsiah, S.Pd.', phone: '0812-1111-0001', password: 'guru001', status: 'Aktif', homeroom: 'Kober' },
+  { id: 'G002', nik: '198703042012021002', name: 'Ust. Ahmad Fauzi, S.Pd.I.', phone: '0813-2222-0002', password: 'guru002', status: 'Aktif', homeroom: '-' },
+  { id: 'G003', nik: '199001152015031003', name: 'Dewi Lestari, S.Pd.', phone: '0857-3333-0003', password: 'guru003', status: 'Aktif', homeroom: 'TK' },
+  { id: 'G004', nik: '199204202017021004', name: 'Budi Santoso, S.Pd.', phone: '0821-4444-0004', password: 'guru004', status: 'Aktif', homeroom: '-' },
+  { id: 'G005', nik: '199508122019032005', name: 'Rina Amelia, S.Pd.', phone: '0838-5555-0005', password: 'guru005', status: 'Aktif', homeroom: 'TK' },
+  { id: 'G006', nik: '199611302020011006', name: 'Hendra Wijaya, S.Pd.', phone: '0815-6666-0006', password: 'guru006', status: 'Aktif', homeroom: '-' },
+  { id: 'G007', nik: '199712052021022007', name: 'Fitri Rahmawati, S.Pd.', phone: '0819-7777-0007', password: 'guru007', status: 'Aktif', homeroom: '-' },
+  { id: 'G008', nik: '198810182014031008', name: 'Yusuf Hamdani, S.Ag.', phone: '0822-8888-0008', password: 'guru008', status: 'Aktif', homeroom: '-' },
 ];
 
 export const classes = [
@@ -64,18 +64,7 @@ export const classes = [
   { id: 'K2', name: 'TK', level: 'TK', homeroom: 'Novi Fauziah, S.Pd.', room: 'Ruang TK', capacity: 40, male: 20, female: 20 },
 ];
 
-export const subjects = [
-  { id: 'MP1', code: 'PAI', name: 'Nilai Islami dan Ibadah Anak', teacher: 'Ust. Ahmad Fauzi, S.Pd.I.', hours: 4, level: 'Kober' },
-  { id: 'MP2', code: 'CAL', name: 'Calistung Dasar', teacher: 'Dra. Siti Maryam, M.Pd.', hours: 5, level: 'Kober' },
-  { id: 'MP3', code: 'BHS', name: 'Bahasa Anak', teacher: 'Dewi Lestari, S.Pd.', hours: 4, level: 'Kober' },
-  { id: 'MP4', code: 'BIG', name: 'Bahasa Inggris Anak', teacher: 'Rina Amelia, S.Pd.', hours: 4, level: 'Kober' },
-  { id: 'MP5', code: 'SAIN', name: 'Sains Anak', teacher: 'Budi Santoso, S.Pd.', hours: 5, level: 'Kober' },
-  { id: 'MP6', code: 'SOS', name: 'Sosial Anak', teacher: 'Hendra Wijaya, S.Pd.', hours: 4, level: 'Kober' },
-  { id: 'MP7', code: 'KOMP', name: 'Komputer Kids', teacher: 'Fitri Rahmawati, S.Pd.', hours: 2, level: 'Kober' },
-  { id: 'MP8', code: 'ARAB', name: 'Bahasa Arab', teacher: 'Yusuf Hamdani, S.Ag.', hours: 2, level: 'Kober' },
-  { id: 'MP9', code: 'MOTOR', name: 'Motorik dan Olahraga Anak', teacher: 'Hendra Wijaya, S.Pd.', hours: 3, level: 'Kober' },
-  { id: 'MP10', code: 'TAHFIDZ', name: 'Tahfidz Al-Qur’an', teacher: 'Yusuf Hamdani, S.Ag.', hours: 2, level: 'Kober' },
-];
+
 
 export const parents = [
   { id: 'OT1', name: 'H. Muhammad Ridwan', student: 'Aisyah Nurramadhani', phone: '0812-3456-7801', address: 'Garut' },
@@ -268,7 +257,6 @@ export const stats = {
   students: students.length,
   teachers: teachers.length,
   classes: classes.length,
-  subjects: subjects.length,
   applicants: ppdbApplicants.length,
   unpaidBills: sppBills.filter((b) => b.status !== 'Lunas').length,
 };

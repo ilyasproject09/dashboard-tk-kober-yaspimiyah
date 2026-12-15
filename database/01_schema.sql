@@ -44,9 +44,9 @@ create table if not exists public.semesters (
 create table if not exists public.teachers (
   id uuid primary key default gen_random_uuid(),
   name text not null,
-  nip text unique,
-  subject text,
+  nik text unique,
   phone text,
+  password text,
   status text not null default 'Aktif',
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -87,17 +87,6 @@ create table if not exists public.parents (
   student_id uuid references public.students(id) on delete cascade,
   phone text,
   address text,
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
-);
-
-create table if not exists public.subjects (
-  id uuid primary key default gen_random_uuid(),
-  code text not null unique,
-  name text not null,
-  teacher_id uuid references public.teachers(id) on delete set null,
-  hours integer check (hours is null or hours >= 0),
-  level text check (level is null or level in ('TK', 'Kober')),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -398,7 +387,7 @@ declare
 begin
   foreach t in array array[
     'academic_years', 'semesters', 'teachers', 'classes', 'students', 'parents',
-    'subjects', 'schedule', 'student_attendance', 'student_attendance_detail',
+    'schedule', 'student_attendance', 'student_attendance_detail',
     'teacher_attendance', 'grades', 'report_cards', 'calendar_events',
     'teaching_assignments', 'ppdb_applicants', 'alumni', 'spp_bills',
     'payment_history', 'letters', 'announcements', 'news', 'activities',

@@ -67,16 +67,5 @@ alter table public.classes
   add constraint classes_name_check check (name in ('TK', 'Kober')),
   add constraint classes_level_check check (level is null or level in ('TK', 'Kober'));
 
-alter table public.subjects
-  drop constraint if exists subjects_level_check;
-
--- Tingkat mata pelajaran lama (mis. 'Kelompok Bermain-B') dikosongkan dulu.
-update public.subjects
-set level = null
-where level is not null and level not in ('TK', 'Kober');
-
-alter table public.subjects
-  add constraint subjects_level_check check (level is null or level in ('TK', 'Kober'));
-
 -- 5. Cek hasil.
 select name, level, room, capacity from public.classes order by name;

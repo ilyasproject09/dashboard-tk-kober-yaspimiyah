@@ -1,10 +1,13 @@
-import { useState } from 'react';
-import { Eye } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Bell, Eye } from 'lucide-react';
 import { useCollection } from '../lib/crud';
 import {
   activities as seedActivities, announcements as seedAnnouncements, news as seedNews,
   notifications as seedNotifications, parentInfo as seedParentInfo,
+  studentAttendance as seedStudentAttendance, teacherAttendance as seedTeacherAttendance,
 } from '../data/dummy';
+import { missingAttendanceDates } from '../lib/attendance';
 import { Badge, Card, CrudModal, DataTable, InfoList, PageHeader, SkeletonList } from '../components/ui';
 import { store } from '../app/store';
 import { confirmWithStore } from '../app/popupSlice';
@@ -106,6 +109,9 @@ export function ActivitiesPage() {
 
 export function NotificationsPage() {
   const { rows, add, update, remove, loadingNotifications, savingNotifications } = useCollection('notifications', seedNotifications);
+  const { rows: studentAttendance } = useCollection('studentAttendance', seedStudentAttendance);
+  const { rows: teacherAttendance } = useCollection('teacherAttendance', seedTeacherAttendance);
+  const missing = useMemo(() => missingAttendanceDates({ studentAttendance, teacherAttendance }), [studentAttendance, teacherAttendance]);
   const [modal, setModal] = useState(null);
   const fields = [
     { key: 'title', label: 'Judul Notifikasi', required: true, full: true },
@@ -120,6 +126,23 @@ export function NotificationsPage() {
       <div className="mb-3 flex flex-wrap justify-end gap-2">
         <button type="button" onClick={() => setModal({ mode: 'add', row: {} })} className="rounded-full bg-[#0ea5e9] px-3.5 py-1.5 text-xs font-semibold text-white shadow hover:bg-[#0284c7]">Tambah Notifikasi</button>
       </div>
+      {missing.length > 0 && (
+        <Card className="mb-3 border-amber-200 bg-amber-50">
+          <h2 className="flex items-center gap-2 font-semibold text-amber-800"><Bell size={18} /> Absensi belum diisi</h2>
+          <div className="mt-3 space-y-2">
+            {missing.map((it) => (
+              <div key={it.date} className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-white/70 px-3 py-2">
+                <p className="text-[13px] font-semibold text-amber-800">{it.label}</p>
+                <span className="flex flex-wrap items-center gap-2">
+                  {it.missing.map((m) => (
+                    <Link key={m.label} to={m.kind === 'teacher' ? '/akademik/absensi-guru' : '/akademik/absensi-siswa'} className="rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-semibold text-amber-800 hover:bg-amber-200">{m.label}</Link>
+                  ))}
+                </span>
+              </div>
+            ))}
+          </div>
+        </Card>
+      )}
       {loadingNotifications ? <SkeletonList rows={3} /> : (<div className="space-y-3">
         {rows.map((n) => (
           <Card key={n.id} className={`flex gap-3 ${n.read ? '' : 'border-[#6ee7b7] bg-[#f0f9ff]'}`}>

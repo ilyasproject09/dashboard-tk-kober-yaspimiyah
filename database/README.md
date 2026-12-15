@@ -12,6 +12,7 @@ Semua tabel mulai **kosong**.
 | `03_kelas_tk_kober.sql` | Batasi kelas hanya TK dan Kober pada database yang sudah terisi | Sekali, bila perlu |
 | `04_hapus_kolom_siswa.sql` | Hapus kolom agama, sekolah asal, ayah, dan ibu dari tabel siswa | Sekali, bila perlu |
 | `05_guru_nik_password.sql` | Ganti `nip` guru jadi `nik`, hapus `subject` guru, tambah `password`, hapus tabel `subjects` | Sekali, bila perlu |
+| `06_absensi_unik.sql` | Hapus duplikat absensi lalu buat indeks unik per tanggal agar absensi tidak ganda | Sekali, bila perlu |
 
 ## Langkah setup
 

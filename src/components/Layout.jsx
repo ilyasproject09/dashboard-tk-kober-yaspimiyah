@@ -27,6 +27,8 @@ export const menuGroups = [
       { to: '/akademik/jadwal', label: 'Jadwal Pelajaran', icon: CalendarDays, color: 'text-sky-300' },
       { to: '/akademik/absensi-siswa', label: 'Absensi Siswa', icon: ClipboardList, color: 'text-sky-300' },
       { to: '/akademik/absensi-guru', label: 'Absensi Guru', icon: ClipboardList, color: 'text-teal-300' },
+      { to: '/akademik/riwayat-absensi-siswa', label: 'Riwayat Absensi Siswa', icon: ClipboardList, color: 'text-sky-300' },
+      { to: '/akademik/riwayat-absensi-guru', label: 'Riwayat Absensi Guru', icon: ClipboardList, color: 'text-cyan-300' },
       { to: '/akademik/nilai', label: 'Nilai Siswa', icon: FileText, color: 'text-amber-300' },
       { to: '/akademik/rapor', label: 'Manajemen Rapor', icon: FileText, color: 'text-violet-300' },
       { to: '/akademik/kalender', label: 'Kalender Akademik', icon: CalendarDays, color: 'text-rose-300' },

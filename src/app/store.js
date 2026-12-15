@@ -4,7 +4,7 @@ import { configureStore } from '@reduxjs/toolkit';
 // dengan argumen berupa nama koleksi, misalnya 'students' atau 'teachers'.
 // Data hasil query disimpan RTK Query, jadi pindah halaman tidak memuat ulang.
 import { createApi } from '@reduxjs/toolkit/query/react';
-import { loadRows, saveRow, deleteRow } from '../lib/crudApi';
+import { loadRows, saveRow, deleteRow, saveStudentAttendance, saveTeacherAttendance, deleteStudentAttendance, deleteTeacherAttendance } from '../lib/crudApi';
 import popupReducer, { setLoading, showNotice } from './popupSlice';
 
 export const crudApi = createApi({
@@ -36,6 +36,30 @@ export const crudApi = createApi({
         return tags;
       },
     }),
+    saveAttendance: build.mutation({
+      queryFn: async (arg) => {
+        try {
+          if (arg.kind === 'student') await saveStudentAttendance(arg);
+          else await saveTeacherAttendance(arg);
+          return { data: { ok: true } };
+        } catch (e) {
+          return { error: { status: 'FETCH_ERROR', data: e.message || 'Gagal menyimpan absensi.' } };
+        }
+      },
+      invalidatesTags: (result, error, arg) => (arg.tags || []).map((id) => ({ type: 'Collection', id })),
+    }),
+    deleteAttendance: build.mutation({
+      queryFn: async (arg) => {
+        try {
+          if (arg.kind === 'student') await deleteStudentAttendance(arg);
+          else await deleteTeacherAttendance(arg);
+          return { data: { ok: true } };
+        } catch (e) {
+          return { error: { status: 'FETCH_ERROR', data: e.message || 'Gagal menghapus absensi.' } };
+        }
+      },
+      invalidatesTags: (result, error, arg) => (arg.tags || []).map((id) => ({ type: 'Collection', id })),
+    }),
     deleteCollection: build.mutation({
       queryFn: async ({ key, id }) => {
         try {
@@ -54,7 +78,7 @@ export const crudApi = createApi({
   }),
 });
 
-export const { useCollectionQuery, useSaveCollectionMutation, useDeleteCollectionMutation } = crudApi;
+export const { useCollectionQuery, useSaveCollectionMutation, useDeleteCollectionMutation, useSaveAttendanceMutation, useDeleteAttendanceMutation } = crudApi;
 
 // Popup loading hanya untuk refetch (bukan ambil pertama) dan mutation.
 // Error query/mutation tampil sebagai modal. Error tidak diulang untuk pesan sama.

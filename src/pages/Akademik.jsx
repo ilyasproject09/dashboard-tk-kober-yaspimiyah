@@ -71,31 +71,20 @@ export function SchedulePage() {
 }
 
 export function StudentAttendancePage() {
-  const { rows: allSummary, add: addSummary, update: updSummary, remove: delSummary, loadingAttendance, savingStudentAttendance } = useCollection('studentAttendance', seedAttendance);
-  const { rows: allDetail, add: addDetail, update: updDetail, remove: delDetail, loadingAttendanceDetail, savingStudentAttendanceDetail } = useCollection('studentAttendanceDetail', seedAttendanceDetail);
+  const { rows: allSummary, loading: loadingAttendance } = useCollection('studentAttendance', seedAttendance);
+  const { rows: allDetail, loading: loadingAttendanceDetail } = useCollection('studentAttendanceDetail', seedAttendanceDetail);
   const [kelas, setKelas] = useState('TK');
   const summary = useMemo(() => allSummary.filter((s) => s.class === kelas), [allSummary, kelas]);
   const detail = useMemo(() => allDetail.filter((s) => s.class === kelas), [allDetail, kelas]);
   const sum = summary[0] || { present: 0, sick: 0, excused: 0, absent: 0, percent: 0 };
   return (
     <div>
-      <PageHeader title={'Absensi Siswa ' + kelas} subtitle="Kehadiran siswa hari ini." />
+      <PageHeader title={'Riwayat Absensi Siswa ' + kelas} subtitle="Riwayat kehadiran siswa per tanggal." />
       <ClassFilter value={kelas} onChange={setKelas} />
       <SummaryCards items={[{ label: 'Hadir', value: sum.present || detail.filter((d) => d.status === 'Hadir').length }, { label: 'Sakit / Izin / Alpa', value: (sum.sick || 0) + (sum.excused || 0) + (sum.absent || 0) }, { label: 'Tingkat kehadiran', value: (sum.percent || 0) + '%' }]} />
-      <DataTable saving={savingStudentAttendance} loading={loadingAttendance}
+      <DataTable loading={loadingAttendance}
         searchPlaceholder="Cari tanggal atau kelas..."
         title="Rekap Absensi"
-        addLabel="Tambah Rekap"
-        fields={[
-          { key: 'date', label: 'Tanggal', required: true, placeholder: '15-12-2026' },
-          { key: 'class', label: 'Kelas', type: 'select', options: gradeLevels, required: true },
-          { key: 'present', label: 'Hadir', type: 'number' },
-          { key: 'sick', label: 'Sakit', type: 'number' },
-          { key: 'excused', label: 'Izin', type: 'number' },
-          { key: 'absent', label: 'Alpa', type: 'number' },
-          { key: 'percent', label: 'Kehadiran %', type: 'number' },
-        ]}
-        onAdd={addSummary} onEdit={updSummary} onDelete={delSummary}
         columns={[
           { key: 'date', label: 'Tanggal' }, { key: 'class', label: 'Kelas', render: (v) => <Badge>{v}</Badge> },
           { key: 'present', label: 'Hadir' }, { key: 'sick', label: 'Sakit' }, { key: 'excused', label: 'Izin' }, { key: 'absent', label: 'Alpa' },
@@ -104,20 +93,9 @@ export function StudentAttendancePage() {
         rows={summary}
       />
       <h2 className="mb-3 mt-6 font-semibold text-[#0c4a6e]">Daftar hadir per siswa - {kelas}</h2>
-      <DataTable saving={savingStudentAttendanceDetail} loading={loadingAttendanceDetail}
-        searchPlaceholder="Cari nama atau NIS siswa..."
+      <DataTable loading={loadingAttendanceDetail}
+        searchPlaceholder="Cari nama, NIS, atau tanggal..."
         title="Absensi Siswa"
-        addLabel="Tambah Siswa"
-        fields={[
-          { key: 'name', label: 'Nama Siswa', required: true },
-          { key: 'nis', label: 'NIS' },
-          { key: 'date', label: 'Tanggal' },
-          { key: 'class', label: 'Kelas', type: 'select', options: gradeLevels, required: true },
-          { key: 'status', label: 'Kehadiran', type: 'select', options: ['Hadir', 'Sakit', 'Izin', 'Alpa'] },
-          { key: 'note', label: 'Keterangan', full: true },
-        ]}
-        onAdd={(v) => addDetail({ ...v, class: v.class || kelas })}
-        onEdit={updDetail} onDelete={delDetail}
         columns={[
           { key: 'name', label: 'Nama Siswa' }, { key: 'nis', label: 'NIS' }, { key: 'date', label: 'Tanggal' },
           { key: 'status', label: 'Kehadiran', badge: true }, { key: 'note', label: 'Keterangan' },
@@ -129,22 +107,13 @@ export function StudentAttendancePage() {
 }
 
 export function TeacherAttendancePage() {
-  const { rows, add, update, remove, loadingTeacherAttendance, savingTeacherAttendance } = useCollection('teacherAttendance', seedTeacherAttendance);
+  const { rows, loading: loadingTeacherAttendance } = useCollection('teacherAttendance', seedTeacherAttendance);
   return (
     <div>
-      <PageHeader title="Absensi Guru" subtitle="Jam masuk dan pulang guru." />
-      <DataTable saving={savingTeacherAttendance} loading={loadingTeacherAttendance}
-        searchPlaceholder="Cari nama guru atau status..."
+      <PageHeader title="Riwayat Absensi Guru" subtitle="Riwayat jam masuk dan pulang guru." />
+      <DataTable loading={loadingTeacherAttendance}
+        searchPlaceholder="Cari nama guru, tanggal, atau status..."
         title="Absensi Guru"
-        addLabel="Tambah Absensi"
-        fields={[
-          { key: 'name', label: 'Nama Guru', required: true },
-          { key: 'date', label: 'Tanggal' },
-          { key: 'in', label: 'Jam Masuk' },
-          { key: 'out', label: 'Jam Pulang' },
-          { key: 'status', label: 'Status', type: 'select', options: ['Hadir', 'Izin', 'Sakit', 'Alpa'] },
-        ]}
-        onAdd={add} onEdit={update} onDelete={remove}
         columns={[
           { key: 'name', label: 'Nama Guru' }, { key: 'date', label: 'Tanggal' }, { key: 'in', label: 'Masuk' },
           { key: 'out', label: 'Pulang' }, { key: 'status', label: 'Status', badge: true },

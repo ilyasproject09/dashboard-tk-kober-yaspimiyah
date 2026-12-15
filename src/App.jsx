@@ -16,11 +16,13 @@ import {
 import {
   ActivitiesPage, AnnouncementsPage, NewsPage, NotificationsPage, ParentInfoPage,
 } from './pages/Komunikasi';
+import { AbsensiGuruPage, AbsensiSiswaPage } from './pages/Absensi';
 import { RolesPage, UsersPage } from './pages/Pengguna';
 import ReportsPage from './pages/Laporan';
 import SettingsPage from './pages/Pengaturan';
 import { school } from './data/dummy';
 import { useCollection } from './lib/crud';
+import { attendanceNotices } from './lib/attendance';
 import { store } from './app/store';
 import { showNotice } from './app/popupSlice';
 import { supabase, supabaseSiap } from './lib/supabase';
@@ -120,7 +122,9 @@ function Login() {
 
 function AuthedRoutes({ user, onLogout }) {
   const { rows: notifications } = useCollection('notifications', []);
-  const unread = notifications.filter((n) => !n.read).length;
+  const { rows: studentAttendance } = useCollection('studentAttendance', []);
+  const { rows: teacherAttendance } = useCollection('teacherAttendance', []);
+  const unread = notifications.filter((n) => !n.read).length + attendanceNotices({ studentAttendance, teacherAttendance }).length;
 
   return (
     <Routes>
@@ -132,8 +136,10 @@ function AuthedRoutes({ user, onLogout }) {
         <Route path="/master/tahun-ajaran" element={<AcademicYearsPage />} />
         <Route path="/master/semester" element={<SemestersPage />} />
         <Route path="/akademik/jadwal" element={<SchedulePage />} />
-        <Route path="/akademik/absensi-siswa" element={<StudentAttendancePage />} />
-        <Route path="/akademik/absensi-guru" element={<TeacherAttendancePage />} />
+        <Route path="/akademik/absensi-siswa" element={<AbsensiSiswaPage />} />
+        <Route path="/akademik/riwayat-absensi-siswa" element={<StudentAttendancePage />} />
+        <Route path="/akademik/absensi-guru" element={<AbsensiGuruPage />} />
+        <Route path="/akademik/riwayat-absensi-guru" element={<TeacherAttendancePage />} />
         <Route path="/akademik/nilai" element={<GradesPage />} />
         <Route path="/akademik/rapor" element={<ReportCardsPage />} />
         <Route path="/akademik/kalender" element={<CalendarPage />} />

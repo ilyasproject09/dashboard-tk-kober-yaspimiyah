@@ -405,6 +405,125 @@ async function syncTeacherHomeroom(teacherId, values, lk) {
   }
 }
 
+const cleanText = (v) => {
+  const s = String(v ?? '').trim();
+  return s === '' || s === '—' || s === '-' ? null : s;
+};
+
+// Simpan absensi siswa satu kelas untuk satu tanggal: buat atau perbarui rekap,
+// lalu samakan daftar hadir per siswa agar tidak ada data ganda.
+export async function saveStudentAttendance({ date, className, rows }) {
+  const lk = await getLookups();
+  const iso = isoDate(date) || todayIso();
+  const classId = lk.classByName[className]?.id;
+  if (!classId) throw new Error(`Kelas "${className || '-'}" belum ada di Data Kelas.`);
+  if (!rows || rows.length === 0) throw new Error('Belum ada siswa di kelas ini.');
+  const count = (st) => rows.filter((r) => (r.status || 'Hadir') === st).length;
+  const present = count('Hadir');
+  const sick = count('Sakit');
+  const excused = count('Izin');
+  const absent = count('Alpa');
+  const percent = Math.round((present / rows.length) * 10000) / 100;
+  const summaryPayload = { date: iso, class_id: classId, present, sick, excused, absent, percent };
+  const { data: sums, error: sumErr } = await supabase.from('student_attendance').select('id').eq('date', iso).eq('class_id', classId).limit(1);
+  if (sumErr) throw sumErr;
+  if (sums && sums.length) {
+    const { error } = await supabase.from('student_attendance').update(summaryPayload).eq('id', sums[0].id);
+    if (error) throw error;
+  } else {
+    const { error } = await supabase.from('student_attendance').insert(summaryPayload);
+    if (error) throw error;
+  }
+  const { data: existing, error: exErr } = await supabase.from('student_attendance_detail')
+    .select('id, student_id, student_name').eq('date', iso).eq('class_id', classId);
+  if (exErr) throw exErr;
+  const list = existing || [];
+  const kept = new Set();
+  const toInsert = [];
+  for (const r of rows) {
+    const student = lk.studentByName[r.name];
+    const payload = {
+      student_id: student?.id ?? null, student_name: r.name || '', nis: r.nis || null,
+      date: iso, class_id: classId, status: r.status || 'Hadir', note: cleanText(r.note),
+    };
+    const found = (student && list.find((x) => x.student_id === student.id)) || list.find((x) => x.student_name === r.name);
+    if (found) {
+      const { error } = await supabase.from('student_attendance_detail').update(payload).eq('id', found.id);
+      if (error) throw error;
+      kept.add(found.id);
+    } else {
+      toInsert.push(payload);
+    }
+  }
+  const toDelete = list.filter((x) => !kept.has(x.id)).map((x) => x.id);
+  if (toDelete.length) {
+    const { error } = await supabase.from('student_attendance_detail').delete().in('id', toDelete);
+    if (error) throw error;
+  }
+  if (toInsert.length) {
+    const { error } = await supabase.from('student_attendance_detail').insert(toInsert);
+    if (error) throw error;
+  }
+}
+
+// Simpan absensi guru untuk satu tanggal: buat atau perbarui per guru,
+// sehingga absensi tanggal yang sama tidak tersimpan dua kali.
+export async function saveTeacherAttendance({ date, rows }) {
+  const lk = await getLookups();
+  const iso = isoDate(date) || todayIso();
+  if (!rows || rows.length === 0) throw new Error('Belum ada data guru.');
+  const { data: existing, error: exErr } = await supabase.from('teacher_attendance')
+    .select('id, teacher_id, teacher_name').eq('date', iso);
+  if (exErr) throw exErr;
+  const list = existing || [];
+  const kept = new Set();
+  const toInsert = [];
+  for (const r of rows) {
+    const teacher = lk.teacherByName[r.name];
+    const payload = {
+      teacher_id: teacher?.id ?? null, teacher_name: r.name || '', date: iso,
+      time_in: cleanText(r.in), time_out: cleanText(r.out), status: r.status || 'Hadir',
+    };
+    const found = (teacher && list.find((x) => x.teacher_id === teacher.id)) || list.find((x) => x.teacher_name === r.name);
+    if (found) {
+      const { error } = await supabase.from('teacher_attendance').update(payload).eq('id', found.id);
+      if (error) throw error;
+      kept.add(found.id);
+    } else {
+      toInsert.push(payload);
+    }
+  }
+  const toDelete = list.filter((x) => !kept.has(x.id)).map((x) => x.id);
+  if (toDelete.length) {
+    const { error } = await supabase.from('teacher_attendance').delete().in('id', toDelete);
+    if (error) throw error;
+  }
+  if (toInsert.length) {
+    const { error } = await supabase.from('teacher_attendance').insert(toInsert);
+    if (error) throw error;
+  }
+}
+
+// Hapus absensi siswa satu kelas pada satu tanggal agar tanggal itu kembali
+// berstatus belum diabsen.
+export async function deleteStudentAttendance({ date, className }) {
+  const lk = await getLookups();
+  const iso = isoDate(date) || todayIso();
+  const classId = lk.classByName[className]?.id;
+  if (!classId) throw new Error(`Kelas "${className || '-'}" belum ada di Data Kelas.`);
+  const detail = await supabase.from('student_attendance_detail').delete().eq('date', iso).eq('class_id', classId);
+  if (detail.error) throw detail.error;
+  const summary = await supabase.from('student_attendance').delete().eq('date', iso).eq('class_id', classId);
+  if (summary.error) throw summary.error;
+}
+
+// Hapus absensi guru pada satu tanggal agar tanggal itu kembali belum diabsen.
+export async function deleteTeacherAttendance({ date }) {
+  const iso = isoDate(date) || todayIso();
+  const { error } = await supabase.from('teacher_attendance').delete().eq('date', iso);
+  if (error) throw error;
+}
+
 export async function saveRow(key, id, values) {
   if (key === 'users') {
     const payload = {
@@ -450,6 +569,18 @@ export async function saveRow(key, id, values) {
   if (!def) throw new Error('Jenis data tidak dikenal: ' + key);
   const lk = await getLookups();
   const payload = def.write(values, lk);
+  if (!id && key === 'studentAttendance') {
+    const { data, error } = await supabase.from('student_attendance').select('id')
+      .eq('date', payload.date).eq('class_id', payload.class_id).limit(1);
+    if (error) throw error;
+    if (data && data.length) throw new Error(`Absensi kelas ${values.class || ''} tanggal ${dispDate(payload.date)} sudah ada. Tidak boleh ganda.`);
+  }
+  if (!id && key === 'teacherAttendance') {
+    const { data, error } = await supabase.from('teacher_attendance').select('id')
+      .eq('date', payload.date).eq('teacher_name', payload.teacher_name).limit(1);
+    if (error) throw error;
+    if (data && data.length) throw new Error(`Absensi ${payload.teacher_name} tanggal ${dispDate(payload.date)} sudah ada. Tidak boleh ganda.`);
+  }
   let res;
   if (id) {
     res = await supabase.from(def.table).update(payload).eq('id', id).select().single();

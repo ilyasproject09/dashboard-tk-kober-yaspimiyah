@@ -71,7 +71,7 @@ export function RolesPage() {
         {rows.length === 0 && <Card className="text-center text-sm font-medium text-[#6b7f8c]">Belum ada role. Tekan Tambah Role untuk membuat role baru.</Card>}
       </div></>)}
       {modal && (
-        <CrudModal saving={savingRoles} title={(modal.mode === 'add' ? 'Tambah' : 'Edit') + ' Role'} fields={fields} initial={modal.row} onClose={() => setModal(null)} onSave={(v) => { if (modal.mode === 'add') add(v); else update(modal.row.id, v); setModal(null); }} />
+        <CrudModal saving={savingRoles} title={(modal.mode === 'add' ? 'Tambah' : 'Edit') + ' Role'} fields={fields} initial={modal.row} onClose={() => setModal(null)} onSave={async (v) => { const ok = modal.mode === 'add' ? await add(v) : await update(modal.row.id, v); if (ok !== false) setModal(null); }} />
       )}
     </div>
   );

@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Loader2, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
 import { isoDateValue } from '../lib/crud';
@@ -55,7 +56,54 @@ export function SearchBox({ value, onChange, placeholder = 'Cari data…' }) {
 }
 
 const inputCls = 'w-full rounded border border-[#e0f2fe] bg-[#f0f9ff] px-3 py-2.5 text-[13px] text-[#0c4a6e] outline-none focus:border-[#0ea5e9] focus:bg-white sm:rounded-md';
+const inputErrCls = 'border-red-400 bg-red-50 focus:border-red-500';
 const labelCls = 'mb-1 block text-[11px] font-semibold uppercase tracking-wide text-[#0369a1]';
+
+const isEmptyVal = (v) => v === undefined || v === null || (typeof v === 'string' && v.trim() === '');
+
+function validateField(f, raw) {
+  const v = typeof raw === 'string' ? raw.trim() : raw;
+  if (isEmptyVal(v)) return f.required ? `${f.label} wajib diisi.` : '';
+  const keyLabel = `${f.key || ''} ${f.label || ''}`;
+  if (f.type === 'tel' || /phone|telepon/i.test(keyLabel)) {
+    const digits = String(v).replace(/[^0-9]/g, '');
+    if (!/^[+0-9][0-9\s\-().]*$/.test(String(v)) || digits.length < 9 || digits.length > 15) {
+      return 'Nomor telepon tidak valid. Isi 9-15 digit angka.';
+    }
+  }
+  if (f.type === 'email' || f.key === 'email' || /^email$/i.test(f.label || '')) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v))) return 'Alamat email tidak valid.';
+  }
+  if (f.type === 'number') {
+    const n = Number(v);
+    if (!Number.isFinite(n)) return `${f.label} harus berupa angka.`;
+    if (/percent|%/i.test(keyLabel) && (n < 0 || n > 100)) return `${f.label} harus 0-100.`;
+    if (n < 0) return `${f.label} tidak boleh kurang dari 0.`;
+  }
+  if (f.key === 'amount') {
+    const n = Number(String(v).replace(/[^0-9]/g, ''));
+    if (!n || n <= 0) return `${f.label} harus lebih dari 0.`;
+  }
+  if (f.type === 'date' && Number.isNaN(new Date(`${v}T00:00:00`).getTime())) return `${f.label} tidak valid.`;
+  if (f.key === 'graduated' && !/^\d{4}$/.test(String(v))) return 'Tahun lulus harus 4 digit angka.';
+  return '';
+}
+
+function inferInputType(f) {
+  if (['number', 'date', 'tel', 'email'].includes(f.type)) return f.type;
+  if (f.key === 'email' || /^email$/i.test(f.label || '')) return 'email';
+  if (/phone|telepon/i.test(`${f.key || ''} ${f.label || ''}`)) return 'tel';
+  return 'text';
+}
+
+function inferInputMode(f) {
+  const t = inferInputType(f);
+  if (t === 'tel') return 'tel';
+  if (t === 'email') return 'email';
+  if (f.type === 'number' || /percent|%/i.test(`${f.key} ${f.label}`)) return 'decimal';
+  if (/^(nis|nisn|nip|year|graduated)$/i.test(f.key || '') || /amount/i.test(f.key || '')) return 'numeric';
+  return undefined;
+}
 
 function ScrollList({ options, value, onChange, labelKelompok }) {
   const ref = useRef(null);
@@ -118,47 +166,76 @@ function DateScrollInput({ value, onChange }) {
 
 export function CrudModal({ title, fields, initial = {}, onClose, onSave, saving = false }) {
   const [values, setValues] = useState(initial);
+  const touchedRef = useRef({});
+  const [submitted, setSubmitted] = useState(false);
   const set = (key, v) => setValues((prev) => ({ ...prev, [key]: v }));
 
+  const errors = useMemo(() => {
+    const m = {};
+    fields.forEach((f) => { m[f.key] = validateField(f, values[f.key]); });
+    return m;
+  }, [fields, values]);
+  const showError = (f) => (submitted || touchedRef.current[f.key]) && errors[f.key] ? errors[f.key] : '';
+
   const submit = async (e) => {
-    e.preventDefault();
-    if (saving) return;
-    await onSave({ ...initial, ...values });
+    e.preventDefault(); if (saving) return;
+    setSubmitted(true); fields.forEach((f) => { touchedRef.current[f.key] = true; });
+    const firstBad = fields.find((f) => errors[f.key]);
+    if (firstBad) { document.getElementById(`field-${firstBad.key}`)?.focus(); return; }
+    const out = { ...initial, ...values };
+    fields.forEach((f) => {
+      let val = out[f.key];
+      if (typeof val === 'string') val = val.trim();
+      if (f.type === 'number' && val !== '' && val !== undefined && val !== null) { const num = Number(String(val).replace(/[^0-9,.-]/g, '').replace(',', '.')); val = Number.isFinite(num) ? num : val; }
+      if (f.key === 'amount' && typeof val === 'string') { const digits = val.replace(/[^0-9]/g, ''); val = digits ? Number(digits) : val; }
+      out[f.key] = val;
+    });
+    await onSave(out);
   };
 
-  return (
+  return createPortal(
     <div className="animate-fade fixed inset-0 z-[70] flex items-end justify-center p-0 sm:items-center sm:p-6">
-      <div className="absolute inset-0 bg-[#0c4a6e]/50" onClick={onClose} />
-      <form onSubmit={submit} className="animate-rise relative max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-lg bg-white p-5 shadow-2xl sm:rounded-lg">
+      <div className="absolute inset-0 bg-[#0c4a6e]/50" onClick={saving ? undefined : onClose} />
+      <form onSubmit={submit} noValidate className="animate-rise relative max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-lg bg-white p-5 shadow-2xl sm:rounded-lg">
         <div className="mb-4 flex items-center justify-between gap-3">
           <h2 className="text-base font-semibold text-[#0c4a6e]">{title}</h2>
-          <button type="button" onClick={onClose} className="rounded-full bg-[#f0f9ff] p-2 text-[#0c4a6e]" aria-label="Tutup"><X size={17} /></button>
+          <button type="button" disabled={saving} onClick={onClose} className="rounded-full bg-[#f0f9ff] p-2 text-[#0c4a6e] disabled:opacity-60" aria-label="Tutup"><X size={17} /></button>
         </div>
         <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
-          {fields.map((f) => (
-            <label key={f.key} className={`block ${f.full ? 'col-span-2' : ''}`}>
-              <span className={labelCls}>{f.label}</span>
+          {fields.map((f) => {
+            const err = showError(f);
+            const cls = err ? `${inputCls} ${inputErrCls}` : inputCls;
+            const common = { id: `field-${f.key}`, 'aria-invalid': err ? true : undefined, 'aria-describedby': err ? `err-${f.key}` : undefined, onBlur: () => { touchedRef.current[f.key] = true; }, onInvalid: (e) => { e.preventDefault(); touchedRef.current[f.key] = true; } };
+            const inputType = inferInputType(f);
+            const inputMode = inferInputMode(f);
+            return (
+            <label key={f.key} className={`block min-w-0 ${f.full ? 'col-span-2' : ''}`}>
+              <span className={labelCls}>{f.label}{f.required && <span className="text-red-500" aria-hidden="true"> *</span>}</span>
               {f.type === 'select' ? (
-                <select required={f.required} value={values[f.key] ?? ''} onChange={(e) => set(f.key, e.target.value)} className={inputCls}>
+                <select {...common} required={f.required} value={values[f.key] ?? ''} onChange={(e) => set(f.key, e.target.value)} className={cls}>
                   <option value="">Pilih {f.label}</option>
                   {(f.options || []).map((o) => <option key={o} value={o}>{o}</option>)}
                 </select>
                             ) : f.type === 'dateScroll' ? (
-                <DateScrollInput value={values[f.key] ?? ''} onChange={(v) => set(f.key, v)} />
+                <div id={`field-${f.key}`}><DateScrollInput value={values[f.key] ?? ''} onChange={(v) => { set(f.key, v); touchedRef.current[f.key] = true; }} /></div>
                              ) : f.type === 'textarea' ? (
-                <textarea required={f.required} rows={3} value={values[f.key] ?? ''} onChange={(e) => set(f.key, e.target.value)} className={inputCls} placeholder={f.placeholder || ''} />
+                <textarea {...common} required={f.required} rows={3} value={values[f.key] ?? ''} onChange={(e) => set(f.key, e.target.value)} className={cls} placeholder={f.placeholder || `Tulis ${f.label.toLowerCase()}…`} />
               ) : (
-                <input required={f.required} type={f.type === 'number' ? 'number' : f.type === 'date' ? 'date' : 'text'} value={f.type === 'date' ? isoDateValue(values[f.key]) : (values[f.key] ?? '')} onChange={(e) => set(f.key, f.type === 'number' ? (e.target.value === '' ? '' : Number(e.target.value)) : e.target.value)} className={inputCls} placeholder={f.placeholder || ''} />
+                <input {...common} required={f.required} inputMode={inputMode} autoComplete={inputType === 'email' ? 'email' : inputType === 'tel' ? 'tel' : 'off'} type={inputType} value={f.type === 'date' ? isoDateValue(values[f.key]) : (values[f.key] ?? '')} onChange={(e) => set(f.key, f.type === 'number' ? (e.target.value === '' ? '' : Number(e.target.value)) : e.target.value)} className={cls} placeholder={f.placeholder || `Tulis ${f.label.toLowerCase()}…`} />
               )}
+              {err && <span id={`err-${f.key}`} role="alert" className="mt-1 block text-[11px] font-semibold text-red-600">{err}</span>}
             </label>
-          ))}
+            );
+          })}
         </div>
+        <div className="mt-2 text-[11px] text-[#6b7f8c]">Kolom bertanda * wajib diisi.</div>
         <div className="mt-5 flex flex-wrap justify-end gap-2">
           <button type="button" disabled={saving} onClick={onClose} className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-[#0c4a6e] ring-1 ring-[#e0f2fe] hover:bg-[#f0f9ff] disabled:opacity-60">Batal</button>
           <button disabled={saving} className="inline-flex items-center gap-2 rounded-full bg-[#0ea5e9] px-5 py-2 text-sm font-semibold text-white shadow-lg shadow-sky-600/25 hover:bg-[#0284c7] disabled:opacity-60">{saving ? <Loader2 size={16} className="animate-spin" /> : <Plus size={16} />} {saving ? 'Memuat data...' : 'Simpan'}</button>
         </div>
       </form>
-    </div>
+    </div>,
+    document.body
   );
 }
 

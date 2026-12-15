@@ -19,14 +19,14 @@ export function PpdbPage() {
           { key: 'ticket', label: 'No. Tiket', required: true, placeholder: 'PPDB-2026-005' },
           { key: 'name', label: 'Nama Calon Siswa', required: true },
           { key: 'origin', label: 'Sekolah Asal' },
-          { key: 'parent', label: 'Orang Tua' },
-          { key: 'phone', label: 'Telepon' },
+          { key: 'parent', label: 'Orang Tua', required: true },
+          { key: 'phone', label: 'Telepon', type: 'tel', required: true, placeholder: '08xxxxxxxxxx' },
           { key: 'status', label: 'Status', type: 'select', options: ['Terdaftar', 'Verifikasi Berkas', 'Tes Seleksi', 'Diterima', 'Ditolak'] },
         ]}
         onAdd={add} onEdit={update} onDelete={remove}
         columns={[
           { key: 'ticket', label: 'No. Tiket', render: (v) => <Badge>{v}</Badge> }, { key: 'name', label: 'Nama Calon Siswa' },
-          { key: 'origin', label: 'Sekolah Asal' }, { key: 'parent', label: 'Orang Tua' }, { key: 'phone', label: 'Telepon' },
+          { key: 'origin', label: 'Sekolah Asal' }, { key: 'parent', label: 'Orang Tua', required: true }, { key: 'phone', label: 'Telepon', type: 'tel', required: true, placeholder: '08xxxxxxxxxx' },
           { key: 'status', label: 'Status', badge: true },
         ]}
         rows={rows}
@@ -75,7 +75,7 @@ export function SppPage() {
           { key: 'date', label: 'Tanggal', placeholder: '15-12-2026' },
           { key: 'student', label: 'Siswa', required: true },
           { key: 'method', label: 'Metode', type: 'select', options: ['Transfer Bank', 'QRIS', 'Tunai di Sekolah', 'E-Wallet'] },
-          { key: 'amount', label: 'Jumlah', placeholder: 'Rp150.000' },
+          { key: 'amount', label: 'Jumlah', required: true, placeholder: '150000' },
           { key: 'reference', label: 'Referensi' },
           { key: 'status', label: 'Status', type: 'select', options: ['Berhasil', 'Proses', 'Gagal'] },
         ]}
@@ -105,7 +105,7 @@ export function BillsPage() {
           { key: 'student', label: 'Siswa', required: true },
           { key: 'class', label: 'Kelas', type: 'select', options: gradeLevels },
           { key: 'month', label: 'Periode', placeholder: 'Desember 2026' },
-          { key: 'amount', label: 'Jumlah', placeholder: 'Rp150.000' },
+          { key: 'amount', label: 'Jumlah', required: true, placeholder: '150000' },
           { key: 'due', label: 'Jatuh Tempo', placeholder: '10-01-2027' },
           { key: 'status', label: 'Status', type: 'select', options: ['Lunas', 'Belum Lunas', 'Jatuh Tempo'] },
         ]}
@@ -135,7 +135,7 @@ export function PaymentHistoryPage() {
           { key: 'date', label: 'Tanggal' },
           { key: 'student', label: 'Siswa', required: true },
           { key: 'method', label: 'Metode', type: 'select', options: ['Transfer Bank', 'QRIS', 'Tunai di Sekolah', 'E-Wallet'] },
-          { key: 'amount', label: 'Jumlah', placeholder: 'Rp150.000' },
+          { key: 'amount', label: 'Jumlah', required: true, placeholder: '150000' },
           { key: 'reference', label: 'Referensi' },
           { key: 'status', label: 'Status', type: 'select', options: ['Berhasil', 'Proses', 'Gagal'] },
         ]}

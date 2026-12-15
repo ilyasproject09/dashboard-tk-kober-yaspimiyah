@@ -32,7 +32,7 @@ export function AnnouncementsPage() {
         <InfoList saving={savingAnnouncements} loading={loadingAnnouncements} items={rows} fields={fields} title="Pengumuman" onEdit={update} onDelete={remove} />
       </Card>
       {modal && (
-        <CrudModal saving={savingAnnouncements} title="Buat Pengumuman" fields={fields} initial={modal.row} onClose={() => setModal(null)} onSave={(v) => { add(v); setModal(null); }} />
+        <CrudModal saving={savingAnnouncements} title="Buat Pengumuman" fields={fields} initial={modal.row} onClose={() => setModal(null)} onSave={async (v) => { const ok = await add(v); if (ok !== false) setModal(null); }} />
       )}
     </div>
   );
@@ -72,7 +72,7 @@ export function NewsPage() {
         {rows.length === 0 && !loadingNews && <Card className="text-center text-sm font-medium text-[#6b7f8c]">Belum ada berita. Tekan Tulis Berita untuk membuat berita baru.</Card>}
       </div>)}
       {modal && (
-        <CrudModal saving={savingNews} title={(modal.mode === 'add' ? 'Tulis' : 'Edit') + ' Berita'} fields={fields} initial={modal.row} onClose={() => setModal(null)} onSave={(v) => { if (modal.mode === 'add') add(v); else update(modal.row.id, v); setModal(null); }} />
+        <CrudModal saving={savingNews} title={(modal.mode === 'add' ? 'Tulis' : 'Edit') + ' Berita'} fields={fields} initial={modal.row} onClose={() => setModal(null)} onSave={async (v) => { const ok = modal.mode === 'add' ? await add(v) : await update(modal.row.id, v); if (ok !== false) setModal(null); }} />
       )}
     </div>
   );
@@ -142,7 +142,7 @@ export function NotificationsPage() {
         {rows.length === 0 && !loadingNotifications && <Card className="text-center text-sm font-medium text-[#6b7f8c]">Belum ada notifikasi.</Card>}
       </div>)}
       {modal && (
-        <CrudModal saving={savingNotifications} title={(modal.mode === 'add' ? 'Tambah' : 'Edit') + ' Notifikasi'} fields={fields} initial={modal.row} onClose={() => setModal(null)} onSave={(v) => { if (modal.mode === 'add') { add({ ...v, read: false }); } else update(modal.row.id, v); setModal(null); }} />
+        <CrudModal saving={savingNotifications} title={(modal.mode === 'add' ? 'Tambah' : 'Edit') + ' Notifikasi'} fields={fields} initial={modal.row} onClose={() => setModal(null)} onSave={async (v) => { const ok = modal.mode === 'add' ? await add({ ...v, read: false }) : await update(modal.row.id, v); if (ok !== false) setModal(null); }} />
       )}
     </div>
   );
@@ -164,7 +164,7 @@ export function ParentInfoPage() {
       </div>
       <Card><InfoList saving={savingParentInfo} loading={loadingParentInfo} items={rows} fields={fields} title="Info Orang Tua" onEdit={update} onDelete={remove} /></Card>
       {modal && (
-        <CrudModal saving={savingParentInfo} title="Buat Info Orang Tua" fields={fields} initial={modal.row} onClose={() => setModal(null)} onSave={(v) => { add(v); setModal(null); }} />
+        <CrudModal saving={savingParentInfo} title="Buat Info Orang Tua" fields={fields} initial={modal.row} onClose={() => setModal(null)} onSave={async (v) => { const ok = await add(v); if (ok !== false) setModal(null); }} />
       )}
     </div>
   );

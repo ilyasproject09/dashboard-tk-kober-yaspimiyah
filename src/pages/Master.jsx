@@ -40,12 +40,12 @@ const studentFields = [
   { key: 'nis', label: 'NIS', required: true },
   { key: 'nisn', label: 'NISN' },
   { key: 'class', label: 'Kelas', type: 'select', options: gradeLevels, required: true },
-  { key: 'gender', label: 'Jenis Kelamin', type: 'select', options: ['Laki-laki', 'Perempuan'] },
+  { key: 'gender', label: 'Jenis Kelamin', type: 'select', options: ['Laki-laki', 'Perempuan'], required: true },
   { key: 'birthPlace', label: 'Tempat Lahir' },
   { key: 'birth', label: 'Tanggal Lahir', type: 'dateScroll' },
   { key: 'address', label: 'Alamat', full: true, required: true },
   { key: 'parent', label: 'Nama Orang Tua / Wali', required: true },
-  { key: 'parentPhone', label: 'No. Telepon Wali', required: true },
+  { key: 'parentPhone', label: 'No. Telepon Wali', type: 'tel', required: true, placeholder: '08xxxxxxxxxx' },
   { key: 'status', label: 'Status', type: 'select', options: statusOptions },
 ];
 
@@ -163,7 +163,7 @@ export function TeachersPage() {
           { key: 'nip', label: 'NIP', required: true },
           { key: 'subject', label: 'Mata Pelajaran', required: true },
           { key: 'homeroom', label: 'Wali Kelas', type: 'select', options: [...gradeLevels, '-'] },
-          { key: 'phone', label: 'Telepon', required: true },
+          { key: 'phone', label: 'Telepon', type: 'tel', required: true, placeholder: '08xxxxxxxxxx' },
         ]}
         onAdd={add} onEdit={update} onDelete={remove}
         columns={[

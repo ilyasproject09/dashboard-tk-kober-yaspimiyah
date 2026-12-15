@@ -6,6 +6,7 @@ import {
   students as seedStudents, teacherAttendance as seedTeacherAttendance, teachers as seedTeachers,
 } from '../data/dummy';
 import { Badge, Card, DataTable, PageHeader } from '../components/ui';
+import { downloadStudentReportPdf } from '../lib/studentPdf';
 
 export default function Laporan() {
   const { rows: students, loadingStudents, savingStudents } = useCollection('students', seedStudents);
@@ -20,8 +21,14 @@ export default function Laporan() {
 
   const reports = useMemo(() => [
     {
-      name: 'Laporan Siswa', desc: 'Daftar siswa per kelas', filename: 'laporan-siswa.csv',
-      columns: [{ key: 'name', label: 'Nama' }, { key: 'nis', label: 'NIS' }, { key: 'nisn', label: 'NISN' }, { key: 'class', label: 'Kelas' }, { key: 'gender', label: 'Jenis Kelamin' }, { key: 'status', label: 'Status' }],
+      name: 'Laporan Siswa', desc: 'Daftar lengkap siswa per kelas dalam bentuk PDF', filename: 'laporan-siswa.pdf', pdf: true,
+      columns: [
+        { key: 'name', label: 'Nama' }, { key: 'nis', label: 'NIS' }, { key: 'nisn', label: 'NISN' },
+        { key: 'class', label: 'Kelas' }, { key: 'gender', label: 'Jenis Kelamin' },
+        { key: 'birthPlace', label: 'Tempat Lahir' }, { key: 'birth', label: 'Tanggal Lahir' },
+        { key: 'parent', label: 'Orang Tua / Wali' }, { key: 'parentPhone', label: 'No. Telepon' },
+        { key: 'address', label: 'Alamat' }, { key: 'status', label: 'Status' },
+      ],
       rows: students.map((s) => ({ ...s, gender: s.gender === 'L' ? 'Laki-laki' : s.gender === 'P' ? 'Perempuan' : s.gender })),
     },
     {
@@ -67,11 +74,11 @@ export default function Laporan() {
   ], [students, teachers, attendance, teacherAttendance, grades, payments]);
 
   const current = reports[active];
-  const download = (r) => downloadText(r.filename, rowsToCsv(r.rows, r.columns));
+  const download = (r) => (r.pdf ? downloadStudentReportPdf(r.rows) : downloadText(r.filename, rowsToCsv(r.rows, r.columns)));
 
   return (
     <div>
-      <PageHeader title="Laporan Sekolah" subtitle="Pratinjau dan unduh CSV." actionLabel="Unduh CSV Aktif" onAction={() => download(current)} />
+      <PageHeader title="Laporan Sekolah" subtitle="Pratinjau dan unduh laporan." actionLabel={current.pdf ? 'Unduh PDF Aktif' : 'Unduh CSV Aktif'} onAction={() => download(current)} />
 
       <div className="grid grid-cols-2 gap-2.5 sm:gap-3 xl:grid-cols-4">
         {reports.map((r, i) => (
@@ -81,7 +88,7 @@ export default function Laporan() {
               <p className="mt-1 text-[13px] leading-5 text-[#6b7f8c]">{r.desc}</p>
               <p className="mt-2"><Badge>{r.rows.length} data</Badge></p>
             </button>
-            <button type="button" onClick={() => download(r)} className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#0ea5e9] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#0284c7]"><Download size={13} /> Unduh CSV</button>
+            <button type="button" onClick={() => download(r)} className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#0ea5e9] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#0284c7]"><Download size={13} /> {r.pdf ? 'Unduh PDF' : 'Unduh CSV'}</button>
           </Card>
         ))}
       </div>

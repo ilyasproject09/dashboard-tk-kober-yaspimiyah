@@ -164,9 +164,13 @@ const COLLECTIONS = {
       status: r.status || 'Aktif',
       homeroom: lk.classes.filter((c) => c.homeroom_teacher_id === r.id).map((c) => c.name).join(', ') || '-',
     }),
-    write: (v) => ({
-      name: v.name || '', nip: v.nip || null, subject: v.subject || null, phone: v.phone || null, status: v.status || 'Aktif',
-    }),
+    write: (v) => {
+      const phone = String(v.phone || '').trim();
+      if (!phone) throw new Error('No. telepon guru tidak boleh kosong.');
+      return {
+        name: v.name || '', nip: v.nip || null, subject: v.subject || null, phone, status: v.status || 'Aktif',
+      };
+    },
   },
   subjects: {
     table: 'subjects',

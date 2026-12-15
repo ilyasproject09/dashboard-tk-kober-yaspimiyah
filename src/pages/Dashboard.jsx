@@ -6,7 +6,7 @@ import {
   notifications as seedNotifications, calendarEvents as seedCalendar, subjects as seedSubjects, teachers as seedTeachers,
   students as seedStudents,
 } from '../data/dummy';
-import { Badge, Card, PageHeader } from '../components/ui';
+import { Badge, Card, PageHeader, SkeletonBox, SkeletonCards, SkeletonList } from '../components/ui';
 
 const barColors = ['bg-sky-500', 'bg-violet-500', 'bg-amber-500'];
 
@@ -80,6 +80,7 @@ export default function Dashboard() {
     <div>
       <PageHeader title="Dashboard Utama" subtitle="Tahun ajaran 2026/2027 · Semester ganjil" />
 
+      {(loadingClasses || loadingTeachers || loadingSubjects || loadingStudents) ? <SkeletonCards count={4} /> : (
       <div className="grid grid-cols-2 gap-2.5 sm:gap-4 xl:grid-cols-4">
         {cards.map((c) => (
           <Card key={c.label} className="!p-3 sm:!p-4">
@@ -93,7 +94,7 @@ export default function Dashboard() {
             </div>
           </Card>
         ))}
-      </div>
+      </div>)}
 
       <div className="mt-2.5 grid items-start gap-2.5 sm:mt-4 sm:gap-4 lg:grid-cols-3">
         <div className="flex flex-col gap-2.5 sm:gap-4 lg:col-span-2">
@@ -103,6 +104,9 @@ export default function Dashboard() {
             <Badge tone="green">{unread} belum dibaca</Badge>
           </div>
           <div className="mt-5 space-y-4 sm:space-y-5">
+            {(loadingClasses || loadingStudents) ? (
+              <div role="status" aria-label="Memuat data..." className="space-y-4"><span className="sr-only">Memuat data...</span>{[0,1].map((i)=>(<div key={i} className="grid grid-cols-[64px_1fr_72px] items-center gap-3 sm:grid-cols-[80px_1fr_88px]"><SkeletonBox className="h-3" /><SkeletonBox className="h-3 rounded-full" /><SkeletonBox className="h-3" /></div>))}</div>
+            ) : (<>
             {perClass.map((c, i) => {
               const total = c.total;
               const pct = maxStudents ? Math.max(8, Math.round((total / maxStudents) * 100)) : 0;
@@ -116,7 +120,8 @@ export default function Dashboard() {
                 </div>
               );
             })}
-            {perClass.length === 0 && <p className="text-sm text-[#6b7f8c]">Belum ada data kelas.</p>}
+            {perClass.length === 0 && !loadingClasses && !loadingStudents && <p className="text-sm text-[#6b7f8c]">Belum ada data kelas.</p>}
+            </>)}
           </div>
           <p className="mt-3 text-xs text-[#6b7f8c]">Ikuti Data Siswa.</p>
         </Card>
@@ -124,6 +129,7 @@ export default function Dashboard() {
         <Card>
           <h2 className="font-semibold text-[#0c4a6e]">Kegiatan mendatang</h2>
           <div className="mt-3 space-y-3">
+            {loadingActivities ? <SkeletonList rows={3} /> : (<>
             {activities.slice(0, 3).map((a) => (
               <article key={a.id} className="flex items-center justify-between gap-3 rounded-md bg-[#f0f9ff] p-3">
                 <div>
@@ -136,7 +142,8 @@ export default function Dashboard() {
                 </div>
               </article>
             ))}
-            {activities.length === 0 && <p className="text-sm text-[#6b7f8c]">Belum ada kegiatan.</p>}
+            {activities.length === 0 && !loadingActivities && <p className="text-sm text-[#6b7f8c]">Belum ada kegiatan.</p>}
+            </>)}
           </div>
         </Card>
         </div>
@@ -144,6 +151,7 @@ export default function Dashboard() {
         <Card>
           <h2 className="flex items-center gap-2 font-semibold text-[#0c4a6e]"><Bell size={18} className="text-[#0ea5e9]" /> Notifikasi terbaru</h2>
           <div className="mt-3 space-y-3">
+            {loadingNotifications ? <SkeletonList rows={3} /> : (<>
             {notifications.slice(0, 4).map((n) => (
               <div key={n.id} className="rounded-md bg-[#f0f9ff] p-3">
                 <p className="text-[13px] font-semibold text-[#0c4a6e]">{n.title}</p>
@@ -151,7 +159,8 @@ export default function Dashboard() {
                 <p className="mt-1 text-[11px] font-semibold text-[#0ea5e9]">{n.time}</p>
               </div>
             ))}
-            {notifications.length === 0 && <p className="text-sm text-[#6b7f8c]">Belum ada notifikasi.</p>}
+            {notifications.length === 0 && !loadingNotifications && <p className="text-sm text-[#6b7f8c]">Belum ada notifikasi.</p>}
+            </>)}
           </div>
         </Card>
       </div>
@@ -160,6 +169,7 @@ export default function Dashboard() {
         <Card>
           <h2 className="font-semibold text-[#0c4a6e]">Pengumuman terbaru</h2>
           <div className="mt-3 space-y-3">
+            {loadingAnnouncements ? <SkeletonList rows={3} /> : (<>
             {announcements.slice(0, 3).map((a) => (
               <article key={a.id} className="rounded-md border border-[#e0f2fe] p-3">
                 <div className="flex items-center justify-between gap-2">
@@ -170,14 +180,15 @@ export default function Dashboard() {
                 <p className="mt-1 text-[11px] font-semibold text-[#0ea5e9]">{a.date}</p>
               </article>
             ))}
-            {announcements.length === 0 && <p className="text-sm text-[#6b7f8c]">Belum ada pengumuman.</p>}
+            {announcements.length === 0 && !loadingAnnouncements && <p className="text-sm text-[#6b7f8c]">Belum ada pengumuman.</p>}
+            </>)}
           </div>
         </Card>
 
         <Card>
           <h2 className="flex items-center gap-2 font-semibold text-[#0c4a6e]"><CalendarDays size={18} className="text-[#0ea5e9]" /> Kalender</h2>
           <div className="mt-3">
-            <MiniCalendar events={calendar} />
+            {loadingCalendar ? (<div role="status" aria-label="Memuat data..." className="space-y-2"><span className="sr-only">Memuat data...</span><SkeletonBox className="h-8 w-full" /><div className="grid grid-cols-7 gap-1">{Array.from({length:35}).map((_,i)=><SkeletonBox key={i} className="aspect-square" />)}</div><SkeletonBox className="h-3 w-2/3" /></div>) : <MiniCalendar events={calendar} />}
           </div>
           <p className="mt-3 text-xs text-[#6b7f8c]">Tanggal kuning = ada agenda.</p>
         </Card>

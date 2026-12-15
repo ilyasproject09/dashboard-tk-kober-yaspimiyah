@@ -78,14 +78,14 @@ function Logo({ compact = false }) {
   if (broken) {
     return (
       <div className="flex items-center gap-3">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded bg-white text-xs font-semibold text-[#0284c7]">TK<br />IT</div>
+        <div className="school-logo flex h-11 w-11 shrink-0 items-center justify-center bg-white text-xs font-semibold text-[#0284c7]">TK<br />IT</div>
         {!compact && <div><p className="font-semibold leading-tight text-white">TK Kober</p><p className="text-[11px] font-semibold text-[#e0f2fe]">YASPIMIYAH</p></div>}
       </div>
     );
   }
   return (
     <div className="flex items-center gap-3">
-      <img src="/logo-tk.png" alt="Logo TK Kober Yaspimiyah" onError={() => setBroken(true)} className="h-12 w-12 shrink-0 rounded border border-[#e0f2fe] bg-white object-contain p-1" />
+      <img src="/logo-tk.png" alt="Logo TK Kober Yaspimiyah" onError={() => setBroken(true)} className="school-logo h-12 w-12 shrink-0 border border-[#e0f2fe] bg-white object-contain p-1" />
       {!compact && <div><p className="font-semibold leading-tight text-white">TK Kober Yaspimiyah</p><p className="text-[11px] font-semibold tracking-wide text-[#e0f2fe]">SISTEM INFORMASI SEKOLAH</p></div>}
     </div>
   );
@@ -133,8 +133,8 @@ export default function Layout({ user, onLogout, unread = 2 }) {
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-[280px] border-r border-sky-900 bg-[#075985] lg:block">{sidebar}</aside>
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden">
-          <div className="absolute inset-0 bg-[#0c4a6e]/40" onClick={() => setOpen(false)} />
-          <aside className="absolute inset-y-0 left-0 w-[85vw] max-w-[280px] bg-[#075985] shadow-2xl">{sidebar}</aside>
+          <div className="animate-fade absolute inset-0 bg-[#0c4a6e]/40" onClick={() => setOpen(false)} />
+          <aside className="animate-slide absolute inset-y-0 left-0 w-[85vw] max-w-[280px] bg-[#075985] shadow-2xl">{sidebar}</aside>
         </div>
       )}
       <div className="lg:pl-[280px]">
@@ -159,7 +159,7 @@ export default function Layout({ user, onLogout, unread = 2 }) {
             </div>
           </div>
         </header>
-        <main className="mx-auto w-full max-w-7xl px-2.5 py-4 sm:px-4 sm:py-6 md:px-6"><Outlet /></main>
+        <main key={location.pathname} className="page-transition mx-auto w-full max-w-7xl px-2.5 py-4 sm:px-4 sm:py-6 md:px-6"><Outlet /></main>
       </div>
     </div>
   );

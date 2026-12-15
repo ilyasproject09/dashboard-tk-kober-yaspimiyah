@@ -163,7 +163,7 @@ export function TeachersPage() {
           { key: 'nip', label: 'NIP', required: true },
           { key: 'subject', label: 'Mata Pelajaran', required: true },
           { key: 'homeroom', label: 'Wali Kelas', type: 'select', options: [...gradeLevels, '-'] },
-          { key: 'phone', label: 'Telepon' },
+          { key: 'phone', label: 'Telepon', required: true },
         ]}
         onAdd={add} onEdit={update} onDelete={remove}
         columns={[

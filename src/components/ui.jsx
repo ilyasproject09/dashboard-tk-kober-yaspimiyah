@@ -5,7 +5,7 @@ import { store } from '../app/store';
 import { confirmWithStore } from '../app/popupSlice';
 
 export function Card({ children, className = '' }) {
-  return <section className={`rounded border border-[#e0f2fe] bg-white p-3 shadow-[0_10px_30px_-18px_rgba(20,83,45,0.35)] sm:rounded-lg sm:p-5 ${className}`}>{children}</section>;
+  return <section className={`animate-rise rounded border border-[#e0f2fe] bg-white p-3 shadow-[0_10px_30px_-18px_rgba(20,83,45,0.35)] transition hover:shadow-[0_14px_36px_-18px_rgba(20,83,45,0.45)] sm:rounded-lg sm:p-5 ${className}`}>{children}</section>;
 }
 
 export function PageHeader({ title, subtitle, actionLabel, onAction }) {
@@ -127,9 +127,9 @@ export function CrudModal({ title, fields, initial = {}, onClose, onSave, saving
   };
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-end justify-center p-0 sm:items-center sm:p-6">
+    <div className="animate-fade fixed inset-0 z-[70] flex items-end justify-center p-0 sm:items-center sm:p-6">
       <div className="absolute inset-0 bg-[#0c4a6e]/50" onClick={onClose} />
-      <form onSubmit={submit} className="relative max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-lg bg-white p-5 shadow-2xl sm:rounded-lg">
+      <form onSubmit={submit} className="animate-rise relative max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-lg bg-white p-5 shadow-2xl sm:rounded-lg">
         <div className="mb-4 flex items-center justify-between gap-3">
           <h2 className="text-base font-semibold text-[#0c4a6e]">{title}</h2>
           <button type="button" onClick={onClose} className="rounded-full bg-[#f0f9ff] p-2 text-[#0c4a6e]" aria-label="Tutup"><X size={17} /></button>
@@ -174,25 +174,76 @@ export function useCrudModal() {
 
 export function LoadingData({ label = 'Memuat data...' }) {
   return (
-    <div role="status" aria-live="polite" className="flex items-center gap-2 text-[13px] font-semibold text-[#0369a1]">
+    <div role="status" aria-live="polite" className="animate-fade flex items-center gap-2 text-[13px] font-semibold text-[#0369a1]">
       <Loader2 size={15} className="animate-spin" /> {label}
     </div>
   );
 }
 
-export function SkeletonLoading({ label = 'Memuat data...', rows = 5 }) {
+export function SkeletonBox({ className = '' }) {
+  return <div aria-hidden="true" className={`animate-pulse rounded-sm bg-[#e0f2fe] ${className}`} />;
+}
+
+export function SkeletonLoading({ label = 'Memuat data...', rows = 5, columns = 3 }) {
+  const cols = Math.max(1, columns || 1);
   return (
-    <div role="status" aria-live="polite" className="overflow-hidden rounded border border-[#e0f2fe] bg-white p-4 shadow-[0_10px_30px_-18px_rgba(20,83,45,0.35)] sm:rounded-lg sm:p-5">
-      <p className="mb-4 text-[13px] font-semibold text-[#0369a1]">{label}</p>
-      <div className="space-y-3">
-        {Array.from({ length: rows }).map((_, i) => (
-          <div key={i} className="flex items-center gap-3">
-            <div className="h-4 w-24 animate-pulse rounded-full bg-[#e0f2fe] sm:w-40" />
-            <div className="h-4 flex-1 animate-pulse rounded-full bg-[#f0f9ff]" />
-            <div className="hidden h-4 w-28 animate-pulse rounded-full bg-[#e0f2fe] sm:block" />
-          </div>
-        ))}
+    <div role="status" aria-label={label} className="animate-fade overflow-hidden rounded border border-[#e0f2fe] bg-white shadow-[0_10px_30px_-18px_rgba(20,83,45,0.35)] sm:rounded-lg">
+      <span className="sr-only">{label}</span>
+      <div className="flex items-center justify-between gap-3 border-b border-[#e0f2fe] p-3 sm:p-4">
+        <SkeletonBox className="h-9 flex-1 sm:max-w-sm" />
+        <SkeletonBox className="h-7 w-24 shrink-0" />
       </div>
+      <div className="overflow-x-auto [-webkit-overflow-scrolling:touch]">
+        <div className="min-w-[560px] space-y-3 p-3 sm:min-w-[680px] sm:p-4">
+          <div className="flex gap-3">
+            {Array.from({ length: cols }).map((_, i) => <SkeletonBox key={i} className="h-8 flex-1 opacity-60" />)}
+          </div>
+          {Array.from({ length: rows }).map((_, r) => (
+            <div key={r} className="flex items-center gap-3">
+              {Array.from({ length: cols }).map((_, i) => <SkeletonBox key={i} className={`h-4 flex-1 ${i % 2 ? 'opacity-60' : ''}`} />)}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function SkeletonCards({ count = 4, className = 'grid grid-cols-2 gap-2.5 sm:gap-4 xl:grid-cols-4' }) {
+  return (
+    <div role="status" aria-label="Memuat data..." className={`animate-fade ${className}`}>
+      <span className="sr-only">Memuat data...</span>
+      {Array.from({ length: count }).map((_, i) => (
+        <div key={i} className="rounded border border-[#e0f2fe] bg-white p-4 shadow-[0_10px_30px_-18px_rgba(20,83,45,0.35)] sm:rounded-lg">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex-1 space-y-2">
+              <SkeletonBox className="h-3 w-2/3" />
+              <SkeletonBox className="h-7 w-1/2" />
+              <SkeletonBox className="h-3 w-3/4 opacity-60" />
+            </div>
+            <SkeletonBox className="h-10 w-10 shrink-0" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function SkeletonList({ rows = 3 }) {
+  return (
+    <div role="status" aria-label="Memuat data..." className="animate-fade space-y-3">
+      <span className="sr-only">Memuat data...</span>
+      {Array.from({ length: rows }).map((_, i) => (
+        <div key={i} className="rounded-md border border-[#e0f2fe] bg-[#f0f9ff] p-4">
+          <div className="flex items-center justify-between gap-2">
+            <SkeletonBox className="h-4 w-1/3" />
+            <SkeletonBox className="h-5 w-16 rounded-full" />
+          </div>
+          <SkeletonBox className="mt-3 h-3 w-full opacity-60" />
+          <SkeletonBox className="mt-2 h-3 w-2/3 opacity-60" />
+          <SkeletonBox className="mt-3 h-3 w-1/4" />
+        </div>
+      ))}
     </div>
   );
 }
@@ -222,7 +273,7 @@ export function DataTable({ columns, rows, searchPlaceholder, onAdd, onEdit, onD
     if (ok) onDelete(row.id);
   };
 
-  if (loading) return <SkeletonLoading label="Memuat data..." rows={6} />;
+  if (loading) return <SkeletonLoading label="Memuat data..." rows={6} columns={columns.length + (canCrud ? 1 : 0)} />;
 
   return (
     <Card className="overflow-hidden !p-0">
@@ -243,7 +294,7 @@ export function DataTable({ columns, rows, searchPlaceholder, onAdd, onEdit, onD
           </thead>
           <tbody>
             {filtered.map((row, i) => (
-              <tr key={row.id || i} className="border-t border-[#f0f9ff] transition hover:bg-[#f0f9ff]">
+              <tr key={row.id || i} style={{ animationDelay: `${Math.min(i * 28, 240)}ms` }} className="animate-row border-t border-[#f0f9ff] transition hover:bg-[#f0f9ff]">
                 {columns.map((col) => (
                   <td key={col.key} className="max-w-44 px-3 py-2 align-middle text-[13px] leading-5 text-[#33523f]">
                     {col.render ? col.render(row[col.key], row) : (col.badge ? <Badge tone={statusTone(row[col.key])}>{row[col.key]}</Badge> : <span title={String(row[col.key] ?? '')} className="block truncate font-medium">{row[col.key] ?? '—'}</span>)}
@@ -286,11 +337,11 @@ export function InfoList({ items, onEdit, onDelete, fields = null, title = 'Info
     const ok = await confirmWithStore(store, { title: 'Hapus Data', message: 'Hapus "' + (item.title || item.id) + '"? Tindakan ini tidak bisa dibatalkan.', confirmLabel: 'Ya, Hapus' });
     if (ok) onDelete(item.id);
   };
-  if (loading) return <SkeletonLoading label="Memuat data..." rows={4} />;
+  if (loading) return <SkeletonList rows={4} />;
   return (
     <div className="space-y-3">
       {items.map((item) => (
-        <article key={item.id || item.title} className="rounded-md border border-[#e0f2fe] bg-[#f0f9ff] p-4">
+        <article key={item.id || item.title} style={{ animationDelay: `${Math.min(items.indexOf(item) * 40, 280)}ms` }} className="animate-row rounded-md border border-[#e0f2fe] bg-[#f0f9ff] p-4 transition hover:shadow-[0_12px_28px_-16px_rgba(20,83,45,0.4)]">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-sm font-semibold text-[#0c4a6e]">{item.title}</h3>
             <span className="inline-flex items-center gap-2">

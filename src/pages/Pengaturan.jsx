@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { DatabaseBackup, RotateCcw, Save } from 'lucide-react';
 import { downloadText, useCollection } from '../lib/crud';
 import { academicYears as seedYears, semesters as seedSemesters } from '../data/dummy';
-import { Badge, Card, PageHeader } from '../components/ui';
+import { Badge, Card, PageHeader, SkeletonBox } from '../components/ui';
 import { store } from '../app/store';
 import { confirmWithStore } from '../app/popupSlice';
 
@@ -84,6 +84,9 @@ export default function Pengaturan() {
 
       <form onSubmit={save}>
         <Card>
+          {(tab === 'Tahun Aktif' && loadingYears) || (tab === 'Semester Aktif' && loadingSemesters) ? (
+            <div role="status" aria-label="Memuat data..." className="grid grid-cols-2 gap-2.5 sm:gap-4"><span className="sr-only">Memuat data...</span><SkeletonBox className="h-11 w-full" /><SkeletonBox className="h-20 w-full" /></div>
+          ) : (<>
           {tab === 'Profil Sekolah' && (
             <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
               <Field label="Nama Sekolah" value={values.schoolName} onChange={(e) => set('schoolName', e.target.value)} />
@@ -137,7 +140,7 @@ export default function Pengaturan() {
               <Field label="Alamat Resmi" value={values.address} onChange={(e) => set('address', e.target.value)} />
               <div className="rounded-md bg-[#f0f9ff] p-4">
                 <p className="text-[11px] font-semibold uppercase tracking-wide text-[#0369a1]">Logo</p>
-                <p className="mt-1 flex items-center gap-2 font-semibold text-[#0c4a6e]"><img src="/logo-tk.png" alt="Logo" className="h-9 w-9 rounded bg-white object-contain p-1" /> Logo TK Kober Yaspimiyah</p>
+                <p className="mt-1 flex items-center gap-2 font-semibold text-[#0c4a6e]"><img src="/logo-tk.png" alt="Logo" className="school-logo h-9 w-9 bg-white object-contain p-1" /> Logo TK Kober Yaspimiyah</p>
               </div>
             </div>
           )}
@@ -178,6 +181,7 @@ export default function Pengaturan() {
             </div>
           )}
           {tab === 'Backup' && saved && <p className="mt-3 text-sm font-semibold text-[#0369a1]">Tersimpan di browser ini.</p>}
+          </>)}
         </Card>
       </form>
     </div>

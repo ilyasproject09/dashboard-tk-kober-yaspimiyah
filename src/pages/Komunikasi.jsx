@@ -5,7 +5,7 @@ import {
   activities as seedActivities, announcements as seedAnnouncements, news as seedNews,
   notifications as seedNotifications, parentInfo as seedParentInfo,
 } from '../data/dummy';
-import { Badge, Card, CrudModal, DataTable, InfoList, PageHeader } from '../components/ui';
+import { Badge, Card, CrudModal, DataTable, InfoList, PageHeader, SkeletonList } from '../components/ui';
 import { store } from '../app/store';
 import { confirmWithStore } from '../app/popupSlice';
 
@@ -53,7 +53,7 @@ export function NewsPage() {
       <PageHeader title="Berita Sekolah" subtitle="Berita dan prestasi sekolah." actionLabel="Tulis Berita" onAction={() => setModal({ mode: 'add', row: {} })} />
       <div className="mb-3 flex justify-end">
       </div>
-      <div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-3">
+      {loadingNews ? <SkeletonList rows={3} /> : (<div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-3">
         {rows.map((n) => (
           <Card key={n.id} className="flex flex-col">
             <div className="mb-3 flex items-center justify-between gap-2">
@@ -69,8 +69,8 @@ export function NewsPage() {
             </div>
           </Card>
         ))}
-        {rows.length === 0 && <Card className="text-center text-sm font-medium text-[#6b7f8c]">Belum ada berita. Tekan Tulis Berita untuk membuat berita baru.</Card>}
-      </div>
+        {rows.length === 0 && !loadingNews && <Card className="text-center text-sm font-medium text-[#6b7f8c]">Belum ada berita. Tekan Tulis Berita untuk membuat berita baru.</Card>}
+      </div>)}
       {modal && (
         <CrudModal saving={savingNews} title={(modal.mode === 'add' ? 'Tulis' : 'Edit') + ' Berita'} fields={fields} initial={modal.row} onClose={() => setModal(null)} onSave={(v) => { if (modal.mode === 'add') add(v); else update(modal.row.id, v); setModal(null); }} />
       )}
@@ -120,7 +120,7 @@ export function NotificationsPage() {
       <div className="mb-3 flex flex-wrap justify-end gap-2">
         <button type="button" onClick={() => setModal({ mode: 'add', row: {} })} className="rounded-full bg-[#0ea5e9] px-3.5 py-1.5 text-xs font-semibold text-white shadow hover:bg-[#0284c7]">Tambah Notifikasi</button>
       </div>
-      <div className="space-y-3">
+      {loadingNotifications ? <SkeletonList rows={3} /> : (<div className="space-y-3">
         {rows.map((n) => (
           <Card key={n.id} className={`flex gap-3 ${n.read ? '' : 'border-[#6ee7b7] bg-[#f0f9ff]'}`}>
             <span className={`mt-1 h-3 w-3 shrink-0 rounded-full ${n.read ? 'bg-slate-300' : 'bg-[#0ea5e9]'}`} />
@@ -139,8 +139,8 @@ export function NotificationsPage() {
             </div>
           </Card>
         ))}
-        {rows.length === 0 && <Card className="text-center text-sm font-medium text-[#6b7f8c]">Belum ada notifikasi.</Card>}
-      </div>
+        {rows.length === 0 && !loadingNotifications && <Card className="text-center text-sm font-medium text-[#6b7f8c]">Belum ada notifikasi.</Card>}
+      </div>)}
       {modal && (
         <CrudModal saving={savingNotifications} title={(modal.mode === 'add' ? 'Tambah' : 'Edit') + ' Notifikasi'} fields={fields} initial={modal.row} onClose={() => setModal(null)} onSave={(v) => { if (modal.mode === 'add') { add({ ...v, read: false }); } else update(modal.row.id, v); setModal(null); }} />
       )}

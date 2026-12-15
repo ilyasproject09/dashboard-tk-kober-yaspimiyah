@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useCollection } from '../lib/crud';
 import { roles as seedRoles, users as seedUsers } from '../data/dummy';
-import { Badge, Card, CrudModal, DataTable, PageHeader, SkeletonLoading } from '../components/ui';
+import { Badge, Card, CrudModal, DataTable, PageHeader, SkeletonBox } from '../components/ui';
 import { store } from '../app/store';
 import { confirmWithStore } from '../app/popupSlice';
 
@@ -47,7 +47,7 @@ export function RolesPage() {
   return (
     <div>
       <PageHeader title="Role dan Hak Akses" subtitle="Peran dan batas aksesnya." actionLabel="Tambah Role" onAction={() => setModal({ mode: 'add', row: {} })} />
-      {loadingRoles ? <SkeletonLoading label="Memuat data..." rows={4} /> : (<>
+      {loadingRoles ? (<div role="status" aria-label="Memuat data..." className="grid grid-cols-2 gap-2.5 sm:gap-4 xl:grid-cols-3"><span className="sr-only">Memuat data...</span>{[0,1,2].map((i)=>(<div key={i} className="rounded border border-[#e0f2fe] bg-white p-4 sm:rounded-lg"><div className="flex justify-between gap-2"><SkeletonBox className="h-4 w-1/2" /><SkeletonBox className="h-5 w-16 rounded-full" /></div><SkeletonBox className="mt-3 h-3 w-full opacity-60" /><SkeletonBox className="mt-3 h-14 w-full" /><SkeletonBox className="mt-3 h-7 w-24" /></div>))}</div>) : (<>
       <div className="mb-3 flex justify-end">
       </div>
       <div className="grid grid-cols-2 gap-2.5 sm:gap-4 xl:grid-cols-3">

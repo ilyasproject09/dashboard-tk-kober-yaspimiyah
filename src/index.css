@@ -27,12 +27,33 @@ body {
   text-rendering: optimizeLegibility;
 }
 button, input, select, textarea { font-weight: 400; }
-button { transition: background-color .25s ease, color .25s ease, box-shadow .25s ease, transform .25s ease, opacity .25s ease; }
+button { transition: background-color .25s ease, color .25s ease, box-shadow .25s ease, border-color .25s ease, transform .25s ease, opacity .25s ease; }
 button:active { transform: scale(.985); }
-a { transition: background-color .25s ease, color .25s ease, box-shadow .25s ease; }
+a { transition: background-color .25s ease, color .25s ease, box-shadow .25s ease, opacity .25s ease, transform .25s ease; }
+a:active { transform: scale(.99); }
+input, select, textarea { transition: border-color .25s ease, background-color .25s ease, box-shadow .25s ease; }
 * { scrollbar-width: thin; scrollbar-color: #6ee7b7 transparent; }
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-thumb { background: #6ee7b7; border-radius: 999px; }
+
+/* Animasi masuk halus. Dipakai saat halaman, modal, dan popup tampil. */
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes riseIn { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes slideInLeft { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes popIn { from { opacity: 0; transform: scale(.92) translateY(8px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+@keyframes rowIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+.animate-fade { animation: fadeIn .28s ease both; }
+.animate-rise { animation: riseIn .32s ease both; }
+.animate-slide { animation: slideInLeft .32s ease both; }
+.animate-pop { animation: popIn .28s ease both; }
+.animate-row { animation: rowIn .3s ease both; }
+
+/* Perubahan halaman: konten naik dan muncul perlahan. */
+.page-transition { animation: riseIn .34s ease both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
 
 /* Radius kecil di semua layar. Kelas rounded-full (tombol pil, badge) tidak diubah. */
 .rounded-3xl,
@@ -42,3 +63,6 @@ a { transition: background-color .25s ease, color .25s ease, box-shadow .25s eas
 .rounded-2xl { border-radius: 0.375rem !important; }
 .rounded-xl { border-radius: 0.25rem !important; }
 .rounded-lg { border-radius: 0.1875rem !important; }
+
+/* Logo sekolah: sudut lebih bulat dari elemen lain. */
+.school-logo { border-radius: 30% !important; }

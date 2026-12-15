@@ -84,7 +84,7 @@ function Login() {
       <div className="w-full max-w-md">
         <div className="rounded-md border border-[#e0f2fe] bg-white p-6 shadow-[0_24px_60px_-24px_rgba(20,83,45,0.45)] sm:rounded-lg md:p-8">
           <div className="mb-6 text-center">
-            <img src="/logo-tk.png" alt="Logo TK Kober Yaspimiyah" className="mx-auto h-24 w-24 rounded-md border border-[#e0f2fe] bg-white object-contain p-2 sm:rounded-lg" />
+            <img src="/logo-tk.png" alt="Logo TK Kober Yaspimiyah" className="school-logo mx-auto h-24 w-24 border border-[#e0f2fe] bg-white object-contain p-2" />
             <h1 className="mt-4 text-2xl font-semibold text-[#0c4a6e]">Dashboard {school.name}</h1>
             <p className="mt-1 text-sm font-semibold text-[#6b7f8c]">Sistem Informasi Manajemen Sekolah</p>
             <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#e0f2fe] px-3 py-1 text-[11px] font-semibold text-[#0369a1]">

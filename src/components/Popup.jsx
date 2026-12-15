@@ -8,8 +8,8 @@ export function LoadingPopup() {
   const label = useSelector((s) => s.popup?.loadingLabel) || 'Memuat data...';
   if (!loading) return null;
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#0c4a6e]/45 px-4" role="status" aria-live="polite">
-      <div className="flex flex-col items-center gap-3 rounded-md bg-white px-8 py-6 shadow-2xl">
+    <div className="animate-fade fixed inset-0 z-[100] flex items-center justify-center bg-[#0c4a6e]/45 px-4" role="status" aria-live="polite">
+      <div className="animate-pop flex flex-col items-center gap-3 rounded-md bg-white px-8 py-6 shadow-2xl">
         <Loader2 className="animate-spin text-[#0ea5e9]" size={36} />
         <p className="text-sm font-semibold text-[#0369a1]">{label}</p>
       </div>
@@ -46,9 +46,9 @@ export function NoticePopup() {
   const iconCls = isSuccess ? 'text-emerald-500' : isWarning || isConfirm ? 'text-amber-500' : 'text-red-500';
 
   return (
-    <div className="fixed inset-0 z-[110] flex items-end justify-center p-3 sm:items-center sm:p-6">
+    <div className="animate-fade fixed inset-0 z-[110] flex items-end justify-center p-3 sm:items-center sm:p-6">
       <div className="absolute inset-0 bg-[#0c4a6e]/50" onClick={() => close(false)} />
-      <div role="alertdialog" aria-modal="true" aria-label={title} className="relative w-full max-w-md rounded-md bg-white p-5 shadow-2xl sm:rounded-lg">
+      <div role="alertdialog" aria-modal="true" aria-label={title} className="animate-pop relative w-full max-w-md rounded-md bg-white p-5 shadow-2xl sm:rounded-lg">
         <div className="flex items-start gap-3">
           <Icon className={`mt-0.5 shrink-0 ${iconCls}`} size={26} />
           <div className="min-w-0 flex-1">

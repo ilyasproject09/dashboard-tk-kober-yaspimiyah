@@ -122,7 +122,7 @@ const COLLECTIONS = {
     }),
     write: (v, lk) => ({
       name: v.name || '', nis: v.nis || null, nisn: v.nisn || null,
-      class_id: lk.classByName[v.class]?.id ?? null, gender: normGender(v.gender),
+      class_id: needClass(v, lk), gender: normGender(v.gender),
       birth_place: v.birthPlace || null, birth_date: isoDate(v.birth), religion: v.religion || null,
       prev_school: v.prevSchool || null, address: v.address || null, father: v.father || null, mother: v.mother || null,
       parent_name: v.parent || null, parent_phone: v.parentPhone || null, status: v.status || 'Aktif',

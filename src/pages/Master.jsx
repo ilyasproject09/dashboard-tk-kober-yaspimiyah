@@ -6,11 +6,11 @@ import {
 } from '../data/dummy';
 import { Badge, Card, DataTable, PageHeader } from '../components/ui';
 
-function ClassFilter({ value, onChange }) {
+function ClassFilter({ value, onChange, options = gradeLevels }) {
   return (
     <div className="mb-4 flex flex-wrap items-center gap-2">
       <span className="mr-1 text-xs font-semibold uppercase tracking-wide text-[#0369a1]">Pilih Kelompok</span>
-      {gradeLevels.map((g) => (
+      {options.map((g) => (
         <button key={g} type="button" onClick={() => onChange(g)} className={value === g ? 'rounded-full bg-[#0ea5e9] px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-sky-600/25' : 'rounded-full bg-white px-4 py-2 text-sm font-semibold text-[#0c4a6e] ring-1 ring-[#e0f2fe] hover:bg-[#f0f9ff]'}>
           {g}
         </button>
@@ -58,25 +58,34 @@ const normStudent = (r) => ({ ...r, gender: r.gender === 'Laki-laki' ? 'L' : r.g
 export function StudentsPage() {
   const { rows: allStudents, add, update, remove, reset } = useCollection('students', seedStudents);
   const { rows: allClasses } = useCollection('classes', seedClasses);
+  const classNames = useMemo(
+    () => (allClasses.length ? allClasses.map((c) => c.name) : [...gradeLevels]),
+    [allClasses]
+  );
   const [kelas, setKelas] = useState('Kelompok Bermain');
   const [selected, setSelected] = useState(null);
   const [gender, setGender] = useState('Semua');
-  const classInfo = allClasses.find((c) => c.name === kelas) || {};
+  const activeKelas = classNames.includes(kelas) ? kelas : (classNames[0] || kelas);
+  const classInfo = allClasses.find((c) => c.name === activeKelas) || {};
+  const fields = useMemo(
+    () => studentFields.map((f) => (f.key === 'class' ? { ...f, options: classNames } : f)),
+    [classNames]
+  );
   const rows = useMemo(
-    () => allStudents.filter((st) => st.class === kelas && (gender === 'Semua' || (gender === 'Laki-laki' ? st.gender === 'L' : st.gender === 'P'))),
-    [allStudents, kelas, gender]
+    () => allStudents.filter((st) => st.class === activeKelas && (gender === 'Semua' || (gender === 'Laki-laki' ? st.gender === 'L' : st.gender === 'P'))),
+    [allStudents, activeKelas, gender]
   );
   const male = rows.filter((r) => r.gender === 'L').length;
   const female = rows.filter((r) => r.gender === 'P').length;
 
   return (
     <div>
-      <PageHeader title={'Data Siswa ' + kelas} subtitle={'Daftar siswa ' + kelas + ' tahun ajaran 2026/2027. Pilih kelas untuk melihat siswanya sendiri. Klik nama siswa untuk melihat detailnya. Tambah, edit, dan hapus tersimpan di database.'} actionLabel="Tambah Siswa" onAction={() => document.getElementById('btn-students-add')?.click()} />
-      <ClassFilter value={kelas} onChange={(g) => { setKelas(g); setSelected(null); }} />
+      <PageHeader title={'Data Siswa ' + activeKelas} subtitle={'Daftar siswa ' + activeKelas + ' tahun ajaran 2026/2027. Pilih kelas untuk melihat siswanya sendiri. Klik nama siswa untuk melihat detailnya. Tambah, edit, dan hapus tersimpan di database.'} actionLabel="Tambah Siswa" onAction={() => document.getElementById('btn-students-add')?.click()} />
+      <ClassFilter value={activeKelas} options={classNames} onChange={(g) => { setKelas(g); setSelected(null); }} />
       <SummaryCards items={[
-        { label: 'Jumlah siswa ' + kelas, value: rows.length + ' siswa' },
+        { label: 'Jumlah siswa ' + activeKelas, value: rows.length + ' siswa' },
         { label: 'Laki-laki / Perempuan', value: male + ' / ' + female },
-        { label: 'Wali kelas ' + kelas, value: classInfo.homeroom || '-' },
+        { label: 'Wali kelas ' + activeKelas, value: classInfo.homeroom || '-' },
       ]} />
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
@@ -93,8 +102,8 @@ export function StudentsPage() {
         title="Siswa"
         addLabel="Tambah Siswa"
         addButtonId="btn-students-add"
-        fields={studentFields}
-        onAdd={(v) => add(normStudent({ ...v, class: v.class || kelas }))}
+        fields={fields}
+        onAdd={(v) => add(normStudent({ ...v, class: v.class || activeKelas }))}
         onEdit={(id, v) => update(id, normStudent(v))}
         onDelete={remove}
         onReset={reset}

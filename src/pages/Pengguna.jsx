@@ -7,7 +7,7 @@ export function UsersPage() {
   const { rows, add, update, remove, reset } = useCollection('users', seedUsers);
   return (
     <div>
-      <PageHeader title="Manajemen Akun Pengguna" subtitle="Akun pengguna sistem beserta peran dan status aktifnya. Login saat ini masih contoh. Perubahan akun tersimpan di browser ini." />
+      <PageHeader title="Manajemen Akun Pengguna" subtitle="Akun pengguna sistem beserta peran dan status aktifnya. Login saat ini masih contoh. Perubahan akun tersimpan di database." />
       <DataTable
         searchPlaceholder="Cari nama, username, email, atau peran…"
         title="Akun Pengguna"
@@ -46,7 +46,7 @@ export function RolesPage() {
     <div>
       <PageHeader title="Role dan Hak Akses" subtitle="Peran pengguna di sistem: Admin, Kepala Sekolah, Guru, Siswa, dan Orang Tua, beserta batas aksesnya." actionLabel="Tambah Role" onAction={() => setModal({ mode: 'add', row: {} })} />
       <div className="mb-3 flex justify-end">
-        <button type="button" onClick={() => { if (window.confirm('Kembalikan data contoh awal? Perubahan Anda akan hilang.')) reset(); }} className="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#0c4a6e] ring-1 ring-[#e0f2fe] hover:bg-[#f0f9ff]">Contoh awal</button>
+        <button type="button" onClick={() => reset()} className="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#0c4a6e] ring-1 ring-[#e0f2fe] hover:bg-[#f0f9ff]">Muat ulang</button>
       </div>
       <div className="grid grid-cols-2 gap-2.5 sm:gap-4 xl:grid-cols-3">
         {rows.map((role) => (

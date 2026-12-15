@@ -18,9 +18,9 @@ export function AnnouncementsPage() {
   ];
   return (
     <div>
-      <PageHeader title="Pengumuman Sekolah" subtitle="Pengumuman resmi sekolah untuk siswa, guru, dan orang tua. Perubahan tersimpan di browser ini." actionLabel="Buat Pengumuman" onAction={() => setModal({ mode: 'add', row: {} })} />
+      <PageHeader title="Pengumuman Sekolah" subtitle="Pengumuman resmi sekolah untuk siswa, guru, dan orang tua. Perubahan tersimpan di database." actionLabel="Buat Pengumuman" onAction={() => setModal({ mode: 'add', row: {} })} />
       <div className="mb-3 flex justify-end">
-        <button type="button" onClick={() => { if (window.confirm('Kembalikan data contoh awal? Perubahan Anda akan hilang.')) reset(); }} className="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#0c4a6e] ring-1 ring-[#e0f2fe] hover:bg-[#f0f9ff]">Contoh awal</button>
+        <button type="button" onClick={() => reset()} className="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#0c4a6e] ring-1 ring-[#e0f2fe] hover:bg-[#f0f9ff]">Muat ulang</button>
       </div>
       <Card>
         <InfoList items={rows} fields={fields} title="Pengumuman" onEdit={update} onDelete={remove} />
@@ -46,7 +46,7 @@ export function NewsPage() {
     <div>
       <PageHeader title="Berita Sekolah" subtitle="Berita dan prestasi terbaru TK Kober Yaspimiyah." actionLabel="Tulis Berita" onAction={() => setModal({ mode: 'add', row: {} })} />
       <div className="mb-3 flex justify-end">
-        <button type="button" onClick={() => { if (window.confirm('Kembalikan data contoh awal? Perubahan Anda akan hilang.')) reset(); }} className="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#0c4a6e] ring-1 ring-[#e0f2fe] hover:bg-[#f0f9ff]">Contoh awal</button>
+        <button type="button" onClick={() => reset()} className="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#0c4a6e] ring-1 ring-[#e0f2fe] hover:bg-[#f0f9ff]">Muat ulang</button>
       </div>
       <div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-3">
         {rows.map((n) => (
@@ -114,7 +114,7 @@ export function NotificationsPage() {
       <PageHeader title="Notifikasi" subtitle="Pemberitahuan sistem untuk admin, guru, siswa, dan orang tua." actionLabel="Tandai Semua Dibaca" onAction={markAllRead} />
       <div className="mb-3 flex flex-wrap justify-end gap-2">
         <button type="button" onClick={() => setModal({ mode: 'add', row: {} })} className="rounded-full bg-[#0ea5e9] px-3.5 py-1.5 text-xs font-semibold text-white shadow hover:bg-[#0284c7]">Tambah Notifikasi</button>
-        <button type="button" onClick={() => { if (window.confirm('Kembalikan data contoh awal? Perubahan Anda akan hilang.')) reset(); }} className="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#0c4a6e] ring-1 ring-[#e0f2fe] hover:bg-[#f0f9ff]">Contoh awal</button>
+        <button type="button" onClick={() => reset()} className="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#0c4a6e] ring-1 ring-[#e0f2fe] hover:bg-[#f0f9ff]">Muat ulang</button>
       </div>
       <div className="space-y-3">
         {rows.map((n) => (
@@ -157,7 +157,7 @@ export function ParentInfoPage() {
     <div>
       <PageHeader title="Informasi untuk Orang Tua" subtitle="Informasi khusus orang tua dan wali siswa: hasil belajar, pembayaran, dan pembinaan anak di rumah." actionLabel="Buat Info Orang Tua" onAction={() => setModal({ mode: 'add', row: {} })} />
       <div className="mb-3 flex justify-end">
-        <button type="button" onClick={() => { if (window.confirm('Kembalikan data contoh awal? Perubahan Anda akan hilang.')) reset(); }} className="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#0c4a6e] ring-1 ring-[#e0f2fe] hover:bg-[#f0f9ff]">Contoh awal</button>
+        <button type="button" onClick={() => reset()} className="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#0c4a6e] ring-1 ring-[#e0f2fe] hover:bg-[#f0f9ff]">Muat ulang</button>
       </div>
       <Card><InfoList items={rows} fields={fields} title="Info Orang Tua" onEdit={update} onDelete={remove} /></Card>
       {modal && (

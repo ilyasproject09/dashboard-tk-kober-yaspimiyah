@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
-import { Lock, LogIn, Mail, ShieldCheck } from 'lucide-react';
+import { AlertTriangle, Loader2, Lock, LogIn, LogOut, Mail, ShieldCheck } from 'lucide-react';
 import Layout from './components/Layout';
 import Dashboard from './pages/Dashboard';
 import {
@@ -21,19 +21,53 @@ import ReportsPage from './pages/Laporan';
 import SettingsPage from './pages/Pengaturan';
 import { school } from './data/dummy';
 import { useCollection } from './lib/crud';
+import { supabase, supabaseSiap } from './lib/supabase';
 
-function Login({ onLogin }) {
-  const [email, setEmail] = useState('admin@tkkober-yaspimiyah.sch.id');
-  const [password, setPassword] = useState('admin123');
+const ROLE_LABEL = {
+  admin: 'Admin', kepala_sekolah: 'Kepala Sekolah', guru: 'Guru',
+  wali_kelas: 'Wali Kelas', orang_tua: 'Orang Tua', siswa: 'Siswa',
+};
+
+function ConfigNotice() {
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-[#f0f9ff] px-4">
+      <div className="w-full max-w-lg rounded-3xl border border-[#e0f2fe] bg-white p-6 shadow-xl">
+        <AlertTriangle className="text-amber-500" size={30} />
+        <h1 className="mt-3 text-xl font-semibold text-[#0c4a6e]">Supabase belum diatur</h1>
+        <p className="mt-2 text-sm leading-6 text-[#57707f]">
+          File <b>.env</b> belum berisi <b>VITE_SUPABASE_URL</b> dan <b>VITE_SUPABASE_ANON_KEY</b>.
+          Salin <b>.env.example</b> menjadi <b>.env</b>, isi dari Supabase Dashboard, lalu jalankan ulang aplikasi.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function LoadingScreen() {
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-[#f0f9ff]">
+      <Loader2 className="animate-spin text-[#0ea5e9]" size={34} />
+    </div>
+  );
+}
+
+function Login() {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
-    if (email.trim().length < 3 || password.trim().length < 4) {
-      setError('Isi email dan kata sandi contoh terlebih dahulu.');
+    setError('');
+    if (email.trim().length < 3 || password.length < 4) {
+      setError('Isi email dan kata sandi terlebih dahulu.');
       return;
     }
-    onLogin({ name: 'Admin Sekolah', role: 'Admin', email: email.trim() });
+    setBusy(true);
+    const { error: authError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+    setBusy(false);
+    if (authError) setError('Email atau kata sandi salah.');
   };
 
   return (
@@ -45,7 +79,7 @@ function Login({ onLogin }) {
             <h1 className="mt-4 text-2xl font-semibold text-[#0c4a6e]">Dashboard {school.name}</h1>
             <p className="mt-1 text-sm font-semibold text-[#6b7f8c]">Sistem Informasi Manajemen Sekolah</p>
             <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#e0f2fe] px-3 py-1 text-[11px] font-semibold text-[#0369a1]">
-              <ShieldCheck size={13} /> Login contoh — belum terhubung database
+              <ShieldCheck size={13} /> Terhubung database — khusus admin
             </span>
           </div>
           <form onSubmit={submit} className="space-y-3">
@@ -53,23 +87,23 @@ function Login({ onLogin }) {
               <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-[#0369a1]">Email</span>
               <span className="flex items-center gap-2 rounded-2xl border border-[#e0f2fe] bg-[#f0f9ff] px-4 focus-within:border-[#0ea5e9] focus-within:bg-white">
                 <Mail size={17} className="shrink-0 text-[#0ea5e9]" />
-                <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="w-full bg-transparent py-3 text-sm font-semibold text-[#0c4a6e] outline-none" placeholder="admin@tkkober-yaspimiyah.sch.id" />
+                <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="w-full bg-transparent py-3 text-sm font-semibold text-[#0c4a6e] outline-none" placeholder="admin@wali.tkkober-yaspimiyah.sch.id" autoComplete="username" />
               </span>
             </label>
             <label className="block">
               <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-[#0369a1]">Kata Sandi</span>
               <span className="flex items-center gap-2 rounded-2xl border border-[#e0f2fe] bg-[#f0f9ff] px-4 focus-within:border-[#0ea5e9] focus-within:bg-white">
                 <Lock size={17} className="shrink-0 text-[#0ea5e9]" />
-                <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} className="w-full bg-transparent py-3 text-sm font-semibold text-[#0c4a6e] outline-none" placeholder="Kata sandi contoh" />
+                <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} className="w-full bg-transparent py-3 text-sm font-semibold text-[#0c4a6e] outline-none" placeholder="Kata sandi akun admin" autoComplete="current-password" />
               </span>
             </label>
             {error && <p className="rounded-2xl bg-red-50 px-4 py-2.5 text-sm font-semibold text-red-600">{error}</p>}
-            <button className="flex w-full items-center justify-center gap-2 rounded-full bg-[#0ea5e9] py-3 text-sm font-semibold text-white shadow-lg shadow-sky-600/25 transition hover:bg-[#0284c7]">
-              <LogIn size={17} /> Masuk ke Dashboard
+            <button disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-full bg-[#0ea5e9] py-3 text-sm font-semibold text-white shadow-lg shadow-sky-600/25 transition hover:bg-[#0284c7] disabled:opacity-60">
+              {busy ? <Loader2 size={17} className="animate-spin" /> : <LogIn size={17} />} Masuk ke Dashboard
             </button>
           </form>
           <p className="mt-4 rounded-2xl bg-[#f0f9ff] p-3 text-center text-xs font-semibold leading-5 text-[#57707f]">
-            Contoh login: email dan kata sandi sudah terisi. Tekan tombol masuk untuk melihat dashboard.
+            Gunakan akun admin yang dibuat lewat SQL Editor Supabase, contoh: fn_buat_akun_admin('admin', 'Admin@2026').
           </p>
         </div>
         <p className="mt-4 text-center text-xs font-semibold text-[#6b7f8c]">{school.foundation}</p>
@@ -78,25 +112,13 @@ function Login({ onLogin }) {
   );
 }
 
-export default function App() {
-  const [user, setUser] = useState(() => {
-    try { return JSON.parse(localStorage.getItem('tk-user') || 'null'); } catch { return null; }
-  });
-
-  useEffect(() => {
-    if (user) localStorage.setItem('tk-user', JSON.stringify(user));
-    else localStorage.removeItem('tk-user');
-  }, [user]);
-
+function AuthedRoutes({ user, onLogout }) {
   const { rows: notifications } = useCollection('notifications', []);
-
-  if (!user) return <Login onLogin={setUser} />;
-
   const unread = notifications.filter((n) => !n.read).length;
 
   return (
     <Routes>
-      <Route element={<Layout user={user} unread={unread} onLogout={() => setUser(null)} />}>
+      <Route element={<Layout user={user} unread={unread} onLogout={onLogout} />}>
         <Route path="/" element={<Dashboard />} />
         <Route path="/master/siswa" element={<StudentsPage />} />
         <Route path="/master/guru" element={<TeachersPage />} />
@@ -132,4 +154,77 @@ export default function App() {
       </Route>
     </Routes>
   );
+}
+
+export default function App() {
+  const [session, setSession] = useState(undefined);
+  const [profile, setProfile] = useState(null);
+  const [profileLoading, setProfileLoading] = useState(false);
+  const [profileError, setProfileError] = useState('');
+
+  useEffect(() => {
+    if (!supabaseSiap) return;
+    supabase.auth.getSession().then(({ data }) => setSession(data.session ?? null));
+    const { data } = supabase.auth.onAuthStateChange((_event, s) => setSession(s ?? null));
+    return () => data.subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    if (!session) {
+      setProfile(null);
+      setProfileError('');
+      return;
+    }
+    let active = true;
+    setProfileLoading(true);
+    setProfileError('');
+    supabase.from('profiles')
+      .select('id, username, full_name, role, is_active')
+      .eq('id', session.user.id)
+      .single()
+      .then(({ data, error }) => {
+        if (!active) return;
+        setProfileLoading(false);
+        if (error || !data) {
+          setProfileError('Profil akun tidak ditemukan: ' + (error?.message || 'tidak ada data'));
+          return;
+        }
+        if (!data.is_active || data.role !== 'admin') {
+          setProfileError('Dashboard ini hanya untuk akun admin yang aktif.');
+          return;
+        }
+        setProfile({ ...data, email: session.user.email || '' });
+      });
+    return () => { active = false; };
+  }, [session]);
+
+  const logout = async () => {
+    await supabase.auth.signOut();
+    setProfile(null);
+    setProfileError('');
+    setSession(null);
+  };
+
+  if (!supabaseSiap) return <ConfigNotice />;
+  if (session === undefined) return <LoadingScreen />;
+  if (!session) return <Login />;
+  if (profileLoading || (!profile && !profileError)) return <LoadingScreen />;
+
+  if (profileError) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#f0f9ff] px-4">
+        <div className="w-full max-w-md rounded-3xl border border-[#e0f2fe] bg-white p-6 text-center shadow-xl">
+          <ShieldCheck className="mx-auto text-red-500" size={34} />
+          <h1 className="mt-3 text-lg font-semibold text-[#0c4a6e]">Akses ditolak</h1>
+          <p className="mt-2 text-sm leading-6 text-[#57707f]">{profileError}</p>
+          <button onClick={logout} className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#0ea5e9] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#0284c7]">
+            <LogOut size={16} /> Kembali ke Login
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const user = { name: profile.full_name || profile.username || 'Admin', role: ROLE_LABEL[profile.role] || profile.role, email: profile.email };
+  return <AuthedRoutes user={user} onLogout={logout} />;
 }

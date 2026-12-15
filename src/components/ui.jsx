@@ -135,7 +135,7 @@ export function DataTable({ columns, rows, searchPlaceholder, onAdd, onEdit, onD
         <SearchBox value={query} onChange={setQuery} placeholder={searchPlaceholder} />
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-semibold text-[#6b7f8c]">{filtered.length} data ditampilkan</span>
-          {onReset && <button type="button" onClick={() => { if (window.confirm('Kembalikan data contoh awal? Perubahan Anda akan hilang.')) onReset(); }} className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#0c4a6e] ring-1 ring-[#e0f2fe] hover:bg-[#f0f9ff]"><RotateCcw size={13} /> Contoh awal</button>}
+          {onReset && <button type="button" onClick={() => onReset()} className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#0c4a6e] ring-1 ring-[#e0f2fe] hover:bg-[#f0f9ff]"><RotateCcw size={13} /> Contoh awal</button>}
           {canCrud && <button type="button" onClick={openAdd} className="inline-flex items-center gap-1.5 rounded-full bg-[#0ea5e9] px-3.5 py-1.5 text-xs font-semibold text-white shadow hover:bg-[#0284c7]"><Plus size={14} /> {addLabel}</button>}
         </div>
       </div>

@@ -10,7 +10,7 @@ export function PpdbPage() {
   const { rows, add, update, remove, reset } = useCollection('ppdbApplicants', seedPpdb);
   return (
     <div>
-      <PageHeader title="Pendaftaran Siswa Baru (PPDB)" subtitle="Calon siswa baru tahun ajaran 2027/2028 beserta status pendaftaran dan seleksinya. Perubahan tersimpan di browser ini." />
+      <PageHeader title="Pendaftaran Siswa Baru (PPDB)" subtitle="Calon siswa baru tahun ajaran 2027/2028 beserta status pendaftaran dan seleksinya. Perubahan tersimpan di database." />
       <DataTable
         searchPlaceholder="Cari nama, sekolah asal, atau status…"
         title="Pendaftar PPDB"

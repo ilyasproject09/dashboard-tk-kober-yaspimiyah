@@ -71,7 +71,7 @@ export function StudentsPage() {
 
   return (
     <div>
-      <PageHeader title={'Data Siswa ' + kelas} subtitle={'Daftar siswa ' + kelas + ' tahun ajaran 2026/2027. Pilih kelas untuk melihat siswanya sendiri. Klik nama siswa untuk melihat detailnya. Tambah, edit, dan hapus tersimpan di browser ini.'} actionLabel="Tambah Siswa" onAction={() => document.getElementById('btn-students-add')?.click()} />
+      <PageHeader title={'Data Siswa ' + kelas} subtitle={'Daftar siswa ' + kelas + ' tahun ajaran 2026/2027. Pilih kelas untuk melihat siswanya sendiri. Klik nama siswa untuk melihat detailnya. Tambah, edit, dan hapus tersimpan di database.'} actionLabel="Tambah Siswa" onAction={() => document.getElementById('btn-students-add')?.click()} />
       <ClassFilter value={kelas} onChange={(g) => { setKelas(g); setSelected(null); }} />
       <SummaryCards items={[
         { label: 'Jumlah siswa ' + kelas, value: rows.length + ' siswa' },
@@ -145,7 +145,7 @@ export function TeachersPage() {
   const { rows, add, update, remove, reset } = useCollection('teachers', seedTeachers);
   return (
     <div>
-      <PageHeader title="Data Guru" subtitle="Guru dan tenaga pendidik beserta mata pelajaran dan kelas binaannya. Perubahan tersimpan di browser ini." />
+      <PageHeader title="Data Guru" subtitle="Guru dan tenaga pendidik beserta mata pelajaran dan kelas binaannya. Perubahan tersimpan di database." />
       <DataTable
         searchPlaceholder="Cari nama, NIP, atau mata pelajaran…"
         title="Guru"

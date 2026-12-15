@@ -40,7 +40,7 @@ $$;
 -- Email internal untuk Supabase Auth.
 create or replace function public.fn_email_login(p_username text)
 returns text language sql immutable as $$
-  select lowercase(trim(p_username)) || '@wali.tkkober-yaspimiyah.sch.id';
+  select lower(trim(p_username)) || '@wali.tkkober-yaspimiyah.sch.id';
 $$;
 
 -- Password awal baku akun wali kelas.

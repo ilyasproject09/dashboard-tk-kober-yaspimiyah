@@ -233,3 +233,10 @@ drop trigger if exists trg_profiles_self_guard on public.profiles;
 create trigger trg_profiles_self_guard
   before update on public.profiles
   for each row execute function public.fn_profile_self_guard();
+
+-- ---------------------------------------------------------------------
+-- Izin tabel untuk user login (akses tetap dibatasi RLS di atas).
+-- Jalankan bagian ini juga jika muncul error "permission denied for table".
+-- ---------------------------------------------------------------------
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;

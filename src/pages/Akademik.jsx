@@ -42,7 +42,7 @@ export function SchedulePage() {
   const rows = useMemo(() => all.filter((s) => s.class === kelas), [all, kelas]);
   return (
     <div>
-      <PageHeader title={'Jadwal Pelajaran ' + kelas} subtitle="Jadwal pelajaran mingguan dirinci per kelas. Pilih kelas untuk melihat jadwalnya sendiri. Perubahan tersimpan di browser ini." />
+      <PageHeader title={'Jadwal Pelajaran ' + kelas} subtitle="Jadwal pelajaran mingguan dirinci per kelas. Pilih kelas untuk melihat jadwalnya sendiri. Perubahan tersimpan di database." />
       <ClassFilter value={kelas} onChange={setKelas} />
       <SummaryCards items={[{ label: 'Total jadwal ' + kelas, value: rows.length }, { label: 'Hari pelajaran', value: new Set(rows.map((r) => r.day)).size }, { label: 'Ruangan', value: new Set(rows.map((r) => r.room)).size }]} />
       <DataTable

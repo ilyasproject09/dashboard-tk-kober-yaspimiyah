@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Download } from 'lucide-react';
-import { downloadText, readCollection, rowsToCsv, useCollection } from '../lib/crud';
+import { downloadText, rowsToCsv, useCollection } from '../lib/crud';
 import {
   grades as seedGrades, paymentHistory as seedPayments, studentAttendance as seedAttendance,
   students as seedStudents, teacherAttendance as seedTeacherAttendance, teachers as seedTeachers,
@@ -13,7 +13,7 @@ export default function Laporan() {
   const { rows: attendance } = useCollection('studentAttendance', seedAttendance);
   const { rows: teacherAttendance } = useCollection('teacherAttendance', seedTeacherAttendance);
   const { rows: grades } = useCollection('grades', seedGrades);
-  const payments = readCollection('paymentHistory', seedPayments);
+  const { rows: payments } = useCollection('paymentHistory', seedPayments);
 
   const [active, setActive] = useState(0);
 

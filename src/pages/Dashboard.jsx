@@ -70,7 +70,7 @@ export default function Dashboard() {
   const unread = notifications.filter((n) => !n.read).length;
 
   const cards = [
-    { label: 'Total Siswa', value: totalStudents, note: 'Kelompok Bermain, A, dan B', bg: 'bg-sky-500', icon: UserRound },
+    { label: 'Total Siswa', value: totalStudents, note: 'TK dan Kober', bg: 'bg-sky-500', icon: UserRound },
     { label: 'Guru dan Staf', value: teachers.length, note: 'Tenaga pendidik aktif', bg: 'bg-teal-500', icon: BarChart3 },
     { label: 'Jumlah Kelas', value: classes.length, note: 'Rombel tahun ini', bg: 'bg-violet-500', icon: CalendarDays },
     { label: 'Mata Pelajaran', value: subjects.length, note: 'Kurikulum sekolah', bg: 'bg-amber-500', icon: Megaphone },
@@ -116,9 +116,9 @@ export default function Dashboard() {
                 </div>
               );
             })}
-            {perClass.length === 0 && <p className="text-sm text-[#6b7f8c]">Belum ada data kelas. Tambah kelas di menu Data Master.</p>}
+            {perClass.length === 0 && <p className="text-sm text-[#6b7f8c]">Belum ada data kelas.</p>}
           </div>
-          <p className="mt-4 text-xs text-[#6b7f8c]">Jumlah tiap kelas dihitung langsung dari Data Siswa, jadi selalu sama dengan halaman Data Siswa. Laki-laki dan perempuan tampil pada Data Kelas.</p>
+          <p className="mt-4 text-xs text-[#6b7f8c]">Jumlah tiap kelas dihitung langsung dari Data Siswa, jadi selalu sama dengan halaman Data Siswa. Data dirinci pada Data Siswa.</p>
         </Card>
 
         <Card>

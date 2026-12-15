@@ -33,6 +33,10 @@ function isoDate(v) {
   return null;
 }
 
+export function isoDateValue(v) {
+  return isoDate(v) || '';
+}
+
 function todayIso() {
   const d = new Date();
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -115,16 +119,16 @@ const COLLECTIONS = {
     read: (r, lk) => ({
       id: r.id, name: r.name || '', nis: r.nis || '', nisn: r.nisn || '',
       class: lk.classById[r.class_id]?.name || '', gender: r.gender || '',
-      birth: dispDate(r.birth_date), birthPlace: r.birth_place || '', religion: r.religion || '',
-      prevSchool: r.prev_school || '', address: r.address || '', father: r.father || '', mother: r.mother || '',
-      parent: r.parent_name || r.father || r.mother || '', parentPhone: r.parent_phone || '', phone: r.parent_phone || '',
+      birth: dispDate(r.birth_date), birthPlace: r.birth_place || '',
+      address: r.address || '',
+      parent: r.parent_name || '', parentPhone: r.parent_phone || '', phone: r.parent_phone || '',
       status: r.status || 'Aktif',
     }),
     write: (v, lk) => ({
       name: v.name || '', nis: v.nis || null, nisn: v.nisn || null,
       class_id: needClass(v, lk), gender: normGender(v.gender),
-      birth_place: v.birthPlace || null, birth_date: isoDate(v.birth), religion: v.religion || null,
-      prev_school: v.prevSchool || null, address: v.address || null, father: v.father || null, mother: v.mother || null,
+      birth_place: v.birthPlace || null, birth_date: isoDate(v.birth),
+      address: v.address || null,
       parent_name: v.parent || null, parent_phone: v.parentPhone || null, status: v.status || 'Aktif',
     }),
   },
@@ -136,11 +140,17 @@ const COLLECTIONS = {
       male: lk.students.filter((s) => s.class_id === r.id && s.gender === 'L').length,
       female: lk.students.filter((s) => s.class_id === r.id && s.gender === 'P').length,
     }),
-    write: (v, lk) => ({
-      name: v.name || '', level: v.level || null, room: v.room || null,
+    write: (v, lk) => {
+      const namaKelas = String(v.name || '').trim();
+      if (!['TK', 'Kober'].includes(namaKelas)) {
+        throw new Error('Nama kelas hanya boleh TK atau Kober.');
+      }
+      return {
+      name: namaKelas, level: namaKelas, room: v.room || null,
       capacity: v.capacity === '' || v.capacity === null || v.capacity === undefined ? null : toInt(v.capacity),
       homeroom_teacher_id: lk.teacherByName[v.homeroom]?.id ?? null,
-    }),
+      };
+    },
   },
   teachers: {
     table: 'teachers',
@@ -504,7 +514,7 @@ export function useCollection(key, seed) {
     catch (e) { window.alert('Gagal menghapus: ' + (e.message || e)); return false; }
   };
 
-  return { rows, setRows, add, update, remove, reset: refresh, loading, error };
+  return { rows, setRows, add, update, remove, loading, error };
 }
 
 export function downloadText(filename, text, type = 'text/csv;charset=utf-8') {

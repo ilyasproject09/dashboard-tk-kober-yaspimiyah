@@ -8,7 +8,7 @@ import {
 import { Badge, Card, CrudModal, DataTable, InfoList, PageHeader } from '../components/ui';
 
 export function AnnouncementsPage() {
-  const { rows, add, update, remove, reset } = useCollection('announcements', seedAnnouncements);
+  const { rows, add, update, remove } = useCollection('announcements', seedAnnouncements);
   const [modal, setModal] = useState(null);
   const fields = [
     { key: 'title', label: 'Judul Pengumuman', required: true, full: true },
@@ -20,7 +20,6 @@ export function AnnouncementsPage() {
     <div>
       <PageHeader title="Pengumuman Sekolah" subtitle="Pengumuman resmi sekolah untuk siswa, guru, dan orang tua. Perubahan tersimpan di database." actionLabel="Buat Pengumuman" onAction={() => setModal({ mode: 'add', row: {} })} />
       <div className="mb-3 flex justify-end">
-        <button type="button" onClick={() => reset()} className="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#0c4a6e] ring-1 ring-[#e0f2fe] hover:bg-[#f0f9ff]">Muat ulang</button>
       </div>
       <Card>
         <InfoList items={rows} fields={fields} title="Pengumuman" onEdit={update} onDelete={remove} />
@@ -33,7 +32,7 @@ export function AnnouncementsPage() {
 }
 
 export function NewsPage() {
-  const { rows, add, update, remove, reset } = useCollection('news', seedNews);
+  const { rows, add, update, remove } = useCollection('news', seedNews);
   const [modal, setModal] = useState(null);
   const fields = [
     { key: 'title', label: 'Judul Berita', required: true, full: true },
@@ -46,7 +45,6 @@ export function NewsPage() {
     <div>
       <PageHeader title="Berita Sekolah" subtitle="Berita dan prestasi terbaru TK Kober Yaspimiyah." actionLabel="Tulis Berita" onAction={() => setModal({ mode: 'add', row: {} })} />
       <div className="mb-3 flex justify-end">
-        <button type="button" onClick={() => reset()} className="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#0c4a6e] ring-1 ring-[#e0f2fe] hover:bg-[#f0f9ff]">Muat ulang</button>
       </div>
       <div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-3">
         {rows.map((n) => (
@@ -74,7 +72,7 @@ export function NewsPage() {
 }
 
 export function ActivitiesPage() {
-  const { rows, add, update, remove, reset } = useCollection('activities', seedActivities);
+  const { rows, add, update, remove } = useCollection('activities', seedActivities);
   return (
     <div>
       <PageHeader title="Informasi Kegiatan Sekolah" subtitle="Agenda kegiatan sekolah yang akan datang untuk seluruh warga sekolah." />
@@ -88,7 +86,7 @@ export function ActivitiesPage() {
           { key: 'place', label: 'Tempat' },
           { key: 'category', label: 'Kategori', type: 'select', options: ['Olahraga', 'Seni', 'Edukasi', 'Keagamaan', 'Akademik'] },
         ]}
-        onAdd={add} onEdit={update} onDelete={remove} onReset={reset}
+        onAdd={add} onEdit={update} onDelete={remove}
         columns={[
           { key: 'title', label: 'Kegiatan' }, { key: 'date', label: 'Tanggal' }, { key: 'place', label: 'Tempat' },
           { key: 'category', label: 'Kategori', render: (v) => <Badge>{v}</Badge> },
@@ -100,7 +98,7 @@ export function ActivitiesPage() {
 }
 
 export function NotificationsPage() {
-  const { rows, add, update, remove, reset } = useCollection('notifications', seedNotifications);
+  const { rows, add, update, remove } = useCollection('notifications', seedNotifications);
   const [modal, setModal] = useState(null);
   const fields = [
     { key: 'title', label: 'Judul Notifikasi', required: true, full: true },
@@ -114,7 +112,6 @@ export function NotificationsPage() {
       <PageHeader title="Notifikasi" subtitle="Pemberitahuan sistem untuk admin, guru, siswa, dan orang tua." actionLabel="Tandai Semua Dibaca" onAction={markAllRead} />
       <div className="mb-3 flex flex-wrap justify-end gap-2">
         <button type="button" onClick={() => setModal({ mode: 'add', row: {} })} className="rounded-full bg-[#0ea5e9] px-3.5 py-1.5 text-xs font-semibold text-white shadow hover:bg-[#0284c7]">Tambah Notifikasi</button>
-        <button type="button" onClick={() => reset()} className="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#0c4a6e] ring-1 ring-[#e0f2fe] hover:bg-[#f0f9ff]">Muat ulang</button>
       </div>
       <div className="space-y-3">
         {rows.map((n) => (
@@ -145,7 +142,7 @@ export function NotificationsPage() {
 }
 
 export function ParentInfoPage() {
-  const { rows, add, update, remove, reset } = useCollection('parentInfo', seedParentInfo);
+  const { rows, add, update, remove } = useCollection('parentInfo', seedParentInfo);
   const [modal, setModal] = useState(null);
   const fields = [
     { key: 'title', label: 'Judul Info', required: true, full: true },
@@ -157,7 +154,6 @@ export function ParentInfoPage() {
     <div>
       <PageHeader title="Informasi untuk Orang Tua" subtitle="Informasi khusus orang tua dan wali siswa: hasil belajar, pembayaran, dan pembinaan anak di rumah." actionLabel="Buat Info Orang Tua" onAction={() => setModal({ mode: 'add', row: {} })} />
       <div className="mb-3 flex justify-end">
-        <button type="button" onClick={() => reset()} className="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#0c4a6e] ring-1 ring-[#e0f2fe] hover:bg-[#f0f9ff]">Muat ulang</button>
       </div>
       <Card><InfoList items={rows} fields={fields} title="Info Orang Tua" onEdit={update} onDelete={remove} /></Card>
       {modal && (

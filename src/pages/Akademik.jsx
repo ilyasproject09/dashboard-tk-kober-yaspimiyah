@@ -11,7 +11,7 @@ import { Badge, Card, DataTable, PageHeader } from '../components/ui';
 function ClassFilter({ value, onChange }) {
   return (
     <div className="mb-4 flex flex-wrap items-center gap-2">
-      <span className="mr-1 text-xs font-semibold uppercase tracking-wide text-[#0369a1]">Pilih Kelompok</span>
+      <span className="mr-1 text-xs font-semibold uppercase tracking-wide text-[#0369a1]">Pilih Kelas</span>
       {gradeLevels.map((g) => (
         <button key={g} type="button" onClick={() => onChange(g)} className={value === g ? 'rounded-full bg-[#0ea5e9] px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-sky-600/25' : 'rounded-full bg-white px-4 py-2 text-sm font-semibold text-[#0c4a6e] ring-1 ring-[#e0f2fe] hover:bg-[#f0f9ff]'}>
           {g}
@@ -37,8 +37,8 @@ function SummaryCards({ items }) {
 const dayOptions = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 
 export function SchedulePage() {
-  const { rows: all, add, update, remove, reset } = useCollection('schedule', seedSchedule);
-  const [kelas, setKelas] = useState('Kelompok Bermain');
+  const { rows: all, add, update, remove } = useCollection('schedule', seedSchedule);
+  const [kelas, setKelas] = useState('TK');
   const rows = useMemo(() => all.filter((s) => s.class === kelas), [all, kelas]);
   return (
     <div>
@@ -58,7 +58,7 @@ export function SchedulePage() {
           { key: 'room', label: 'Ruangan' },
         ]}
         onAdd={(v) => add({ ...v, class: v.class || kelas })}
-        onEdit={update} onDelete={remove} onReset={reset}
+        onEdit={update} onDelete={remove}
         columns={[
           { key: 'day', label: 'Hari', render: (v) => <Badge>{v}</Badge> }, { key: 'time', label: 'Jam' },
           { key: 'subject', label: 'Mata Pelajaran' }, { key: 'teacher', label: 'Guru' },
@@ -71,9 +71,9 @@ export function SchedulePage() {
 }
 
 export function StudentAttendancePage() {
-  const { rows: allSummary, add: addSummary, update: updSummary, remove: delSummary, reset: resetSummary } = useCollection('studentAttendance', seedAttendance);
-  const { rows: allDetail, add: addDetail, update: updDetail, remove: delDetail, reset: resetDetail } = useCollection('studentAttendanceDetail', seedAttendanceDetail);
-  const [kelas, setKelas] = useState('Kelompok Bermain');
+  const { rows: allSummary, add: addSummary, update: updSummary, remove: delSummary } = useCollection('studentAttendance', seedAttendance);
+  const { rows: allDetail, add: addDetail, update: updDetail, remove: delDetail } = useCollection('studentAttendanceDetail', seedAttendanceDetail);
+  const [kelas, setKelas] = useState('TK');
   const summary = useMemo(() => allSummary.filter((s) => s.class === kelas), [allSummary, kelas]);
   const detail = useMemo(() => allDetail.filter((s) => s.class === kelas), [allDetail, kelas]);
   const sum = summary[0] || { present: 0, sick: 0, excused: 0, absent: 0, percent: 0 };
@@ -95,7 +95,7 @@ export function StudentAttendancePage() {
           { key: 'absent', label: 'Alpa', type: 'number' },
           { key: 'percent', label: 'Kehadiran %', type: 'number' },
         ]}
-        onAdd={addSummary} onEdit={updSummary} onDelete={delSummary} onReset={resetSummary}
+        onAdd={addSummary} onEdit={updSummary} onDelete={delSummary}
         columns={[
           { key: 'date', label: 'Tanggal' }, { key: 'class', label: 'Kelas', render: (v) => <Badge>{v}</Badge> },
           { key: 'present', label: 'Hadir' }, { key: 'sick', label: 'Sakit' }, { key: 'excused', label: 'Izin' }, { key: 'absent', label: 'Alpa' },
@@ -117,7 +117,7 @@ export function StudentAttendancePage() {
           { key: 'note', label: 'Keterangan', full: true },
         ]}
         onAdd={(v) => addDetail({ ...v, class: v.class || kelas })}
-        onEdit={updDetail} onDelete={delDetail} onReset={resetDetail}
+        onEdit={updDetail} onDelete={delDetail}
         columns={[
           { key: 'name', label: 'Nama Siswa' }, { key: 'nis', label: 'NIS' }, { key: 'date', label: 'Tanggal' },
           { key: 'status', label: 'Kehadiran', badge: true }, { key: 'note', label: 'Keterangan' },
@@ -129,7 +129,7 @@ export function StudentAttendancePage() {
 }
 
 export function TeacherAttendancePage() {
-  const { rows, add, update, remove, reset } = useCollection('teacherAttendance', seedTeacherAttendance);
+  const { rows, add, update, remove } = useCollection('teacherAttendance', seedTeacherAttendance);
   return (
     <div>
       <PageHeader title="Absensi Guru" subtitle="Kehadiran guru dan tenaga pendidik beserta jam masuk dan pulang." />
@@ -144,7 +144,7 @@ export function TeacherAttendancePage() {
           { key: 'out', label: 'Jam Pulang' },
           { key: 'status', label: 'Status', type: 'select', options: ['Hadir', 'Izin', 'Sakit', 'Alpa'] },
         ]}
-        onAdd={add} onEdit={update} onDelete={remove} onReset={reset}
+        onAdd={add} onEdit={update} onDelete={remove}
         columns={[
           { key: 'name', label: 'Nama Guru' }, { key: 'date', label: 'Tanggal' }, { key: 'in', label: 'Masuk' },
           { key: 'out', label: 'Pulang' }, { key: 'status', label: 'Status', badge: true },
@@ -156,8 +156,8 @@ export function TeacherAttendancePage() {
 }
 
 export function GradesPage() {
-  const { rows: all, add, update, remove, reset } = useCollection('grades', seedGrades);
-  const [kelas, setKelas] = useState('Kelompok Bermain');
+  const { rows: all, add, update, remove } = useCollection('grades', seedGrades);
+  const [kelas, setKelas] = useState('TK');
   const rows = useMemo(() => all.filter((g) => g.class === kelas), [all, kelas]);
   const avg = rows.length ? Math.round(rows.reduce((n, r) => n + (Number(r.total) || 0), 0) / rows.length) : 0;
   const best = rows.length ? Math.max(...rows.map((r) => Number(r.total) || 0)) : 0;
@@ -182,7 +182,7 @@ export function GradesPage() {
           { key: 'predikat', label: 'Predikat', type: 'select', options: ['A', 'B', 'C', 'D'] },
         ]}
         onAdd={(v) => add({ ...v, class: v.class || kelas })}
-        onEdit={update} onDelete={remove} onReset={reset}
+        onEdit={update} onDelete={remove}
         columns={[
           { key: 'name', label: 'Nama Siswa' }, { key: 'class', label: 'Kelas', render: (v) => <Badge>{v}</Badge> },
           { key: 'subject', label: 'Mata Pelajaran' }, { key: 'daily', label: 'Harian' }, { key: 'mid', label: 'UTS' }, { key: 'final', label: 'UAS' },
@@ -196,8 +196,8 @@ export function GradesPage() {
 }
 
 export function ReportCardsPage() {
-  const { rows: all, add, update, remove, reset } = useCollection('reportCards', seedReports);
-  const [kelas, setKelas] = useState('Kelompok Bermain');
+  const { rows: all, add, update, remove } = useCollection('reportCards', seedReports);
+  const [kelas, setKelas] = useState('TK');
   const rows = useMemo(() => all.filter((r) => r.class === kelas), [all, kelas]);
   const published = rows.filter((r) => r.status === 'Sudah Terbit').length;
   const avg = rows.length ? Math.round(rows.reduce((n, r) => n + (Number(r.average) || 0), 0) / rows.length) : 0;
@@ -220,7 +220,7 @@ export function ReportCardsPage() {
           { key: 'status', label: 'Status', type: 'select', options: ['Sudah Terbit', 'Proses', 'Belum Terbit'] },
         ]}
         onAdd={(v) => add({ ...v, class: v.class || kelas })}
-        onEdit={update} onDelete={remove} onReset={reset}
+        onEdit={update} onDelete={remove}
         columns={[
           { key: 'name', label: 'Nama Siswa' }, { key: 'class', label: 'Kelas', render: (v) => <Badge>{v}</Badge> },
           { key: 'average', label: 'Rata-rata', render: (v) => <strong className="text-[#0c4a6e]">{v}</strong> },
@@ -234,7 +234,7 @@ export function ReportCardsPage() {
 }
 
 export function CalendarPage() {
-  const { rows, add, update, remove, reset } = useCollection('calendarEvents', seedCalendar);
+  const { rows, add, update, remove } = useCollection('calendarEvents', seedCalendar);
   return (
     <div>
       <PageHeader title="Kalender Akademik" subtitle="Agenda akademik, ujian, libur, dan kegiatan keagamaan sekolah tahun ajaran ini." />
@@ -247,7 +247,7 @@ export function CalendarPage() {
           { key: 'title', label: 'Judul Agenda', required: true, full: true },
           { key: 'category', label: 'Kategori', type: 'select', options: ['Akademik', 'Ujian', 'Libur', 'Keagamaan', 'Kegiatan'] },
         ]}
-        onAdd={add} onEdit={update} onDelete={remove} onReset={reset}
+        onAdd={add} onEdit={update} onDelete={remove}
         columns={[
           { key: 'date', label: 'Tanggal' },
           { key: 'title', label: 'Agenda' },
@@ -260,7 +260,7 @@ export function CalendarPage() {
 }
 
 export function HomeroomPage() {
-  const { rows, add, update, remove, reset } = useCollection('homeroomAssignments', seedHomeroom);
+  const { rows, add, update, remove } = useCollection('homeroomAssignments', seedHomeroom);
   return (
     <div>
       <PageHeader title="Pengelolaan Wali Kelas" subtitle="Penunjukan wali kelas untuk setiap kelas pada tahun ajaran aktif." />
@@ -274,7 +274,7 @@ export function HomeroomPage() {
           { key: 'room', label: 'Ruangan' },
           { key: 'students', label: 'Jumlah Siswa', type: 'number' },
         ]}
-        onAdd={add} onEdit={update} onDelete={remove} onReset={reset}
+        onAdd={add} onEdit={update} onDelete={remove}
         columns={[
           { key: 'class', label: 'Kelas', render: (v) => <Badge>{v}</Badge> }, { key: 'teacher', label: 'Wali Kelas' },
           { key: 'room', label: 'Ruangan' }, { key: 'students', label: 'Jumlah Siswa', render: (v) => v + ' siswa' },
@@ -286,7 +286,7 @@ export function HomeroomPage() {
 }
 
 export function TeachingAssignmentsPage() {
-  const { rows, add, update, remove, reset } = useCollection('teachingAssignments', seedTeaching);
+  const { rows, add, update, remove } = useCollection('teachingAssignments', seedTeaching);
   return (
     <div>
       <PageHeader title="Pengelolaan Guru Pengampu" subtitle="Penugasan guru pengampu mata pelajaran per kelas dan jadwal mengajarnya." />
@@ -301,7 +301,7 @@ export function TeachingAssignmentsPage() {
           { key: 'day', label: 'Hari', type: 'select', options: dayOptions },
           { key: 'time', label: 'Jam' },
         ]}
-        onAdd={add} onEdit={update} onDelete={remove} onReset={reset}
+        onAdd={add} onEdit={update} onDelete={remove}
         columns={[
           { key: 'subject', label: 'Mata Pelajaran' }, { key: 'teacher', label: 'Guru Pengampu' },
           { key: 'class', label: 'Kelas', render: (v) => <Badge>{v}</Badge> }, { key: 'day', label: 'Hari' }, { key: 'time', label: 'Jam' },

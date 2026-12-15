@@ -4,7 +4,7 @@ import { roles as seedRoles, users as seedUsers } from '../data/dummy';
 import { Badge, Card, CrudModal, DataTable, PageHeader } from '../components/ui';
 
 export function UsersPage() {
-  const { rows, add, update, remove, reset } = useCollection('users', seedUsers);
+  const { rows, add, update, remove } = useCollection('users', seedUsers);
   return (
     <div>
       <PageHeader title="Manajemen Akun Pengguna" subtitle="Akun pengguna sistem beserta peran dan status aktifnya. Login saat ini masih contoh. Perubahan akun tersimpan di database." />
@@ -20,7 +20,7 @@ export function UsersPage() {
           { key: 'status', label: 'Status', type: 'select', options: ['Aktif', 'Nonaktif'] },
           { key: 'lastLogin', label: 'Login Terakhir' },
         ]}
-        onAdd={add} onEdit={update} onDelete={remove} onReset={reset}
+        onAdd={add} onEdit={update} onDelete={remove}
         columns={[
           { key: 'name', label: 'Nama' }, { key: 'username', label: 'Username', render: (v) => <Badge tone="blue">{v}</Badge> },
           { key: 'role', label: 'Role', render: (v) => <Badge>{v}</Badge> }, { key: 'email', label: 'Email' },
@@ -33,7 +33,7 @@ export function UsersPage() {
 }
 
 export function RolesPage() {
-  const { rows, add, update, remove, reset } = useCollection('roles', seedRoles);
+  const { rows, add, update, remove } = useCollection('roles', seedRoles);
   const [modal, setModal] = useState(null);
   const fields = [
     { key: 'id', label: 'Kode Role', required: true, placeholder: 'R-GURU' },
@@ -46,7 +46,6 @@ export function RolesPage() {
     <div>
       <PageHeader title="Role dan Hak Akses" subtitle="Peran pengguna di sistem: Admin, Kepala Sekolah, Guru, Siswa, dan Orang Tua, beserta batas aksesnya." actionLabel="Tambah Role" onAction={() => setModal({ mode: 'add', row: {} })} />
       <div className="mb-3 flex justify-end">
-        <button type="button" onClick={() => reset()} className="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#0c4a6e] ring-1 ring-[#e0f2fe] hover:bg-[#f0f9ff]">Muat ulang</button>
       </div>
       <div className="grid grid-cols-2 gap-2.5 sm:gap-4 xl:grid-cols-3">
         {rows.map((role) => (

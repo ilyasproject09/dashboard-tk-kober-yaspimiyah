@@ -54,8 +54,8 @@ create table if not exists public.teachers (
 
 create table if not exists public.classes (
   id uuid primary key default gen_random_uuid(),
-  name text not null unique,
-  level text,
+  name text not null unique check (name in ('TK', 'Kober')),
+  level text check (level is null or level in ('TK', 'Kober')),
   room text,
   capacity integer check (capacity is null or capacity >= 0),
   homeroom_teacher_id uuid references public.teachers(id) on delete set null,
@@ -72,11 +72,7 @@ create table if not exists public.students (
   gender char(1) check (gender in ('L', 'P')),
   birth_place text,
   birth_date date,
-  religion text,
-  prev_school text,
   address text,
-  father text,
-  mother text,
   parent_name text,
   parent_phone text,
   status text not null default 'Aktif',
@@ -101,7 +97,7 @@ create table if not exists public.subjects (
   name text not null,
   teacher_id uuid references public.teachers(id) on delete set null,
   hours integer check (hours is null or hours >= 0),
-  level text,
+  level text check (level is null or level in ('TK', 'Kober')),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );

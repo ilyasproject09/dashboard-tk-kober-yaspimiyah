@@ -9,7 +9,7 @@ import { Badge, Card, DataTable, PageHeader } from '../components/ui';
 function ClassFilter({ value, onChange, options = gradeLevels }) {
   return (
     <div className="mb-4 flex flex-wrap items-center gap-2">
-      <span className="mr-1 text-xs font-semibold uppercase tracking-wide text-[#0369a1]">Pilih Kelompok</span>
+      <span className="mr-1 text-xs font-semibold uppercase tracking-wide text-[#0369a1]">Pilih Kelas</span>
       {options.map((g) => (
         <button key={g} type="button" onClick={() => onChange(g)} className={value === g ? 'rounded-full bg-[#0ea5e9] px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-sky-600/25' : 'rounded-full bg-white px-4 py-2 text-sm font-semibold text-[#0c4a6e] ring-1 ring-[#e0f2fe] hover:bg-[#f0f9ff]'}>
           {g}
@@ -40,14 +40,10 @@ const studentFields = [
   { key: 'nis', label: 'NIS', required: true },
   { key: 'nisn', label: 'NISN' },
   { key: 'class', label: 'Kelas', type: 'select', options: gradeLevels, required: true },
-  { key: 'gender', label: 'Jenis Kelamin', type: 'select', options: ['Laki-laki', 'Perempuan', 'L', 'P'] },
+  { key: 'gender', label: 'Jenis Kelamin', type: 'select', options: ['Laki-laki', 'Perempuan'] },
   { key: 'birthPlace', label: 'Tempat Lahir' },
-  { key: 'birth', label: 'Tanggal Lahir' },
-  { key: 'religion', label: 'Agama' },
-  { key: 'prevSchool', label: 'Sekolah Asal' },
+  { key: 'birth', label: 'Tanggal Lahir', type: 'dateScroll' },
   { key: 'address', label: 'Alamat', full: true },
-  { key: 'father', label: 'Ayah' },
-  { key: 'mother', label: 'Ibu' },
   { key: 'parent', label: 'Orang Tua / Wali' },
   { key: 'parentPhone', label: 'Telepon Orang Tua' },
   { key: 'status', label: 'Status', type: 'select', options: statusOptions },
@@ -56,7 +52,7 @@ const studentFields = [
 const normStudent = (r) => ({ ...r, gender: r.gender === 'Laki-laki' ? 'L' : r.gender === 'Perempuan' ? 'P' : (r.gender || 'L') });
 
 export function StudentsPage() {
-  const { rows: allStudents, add, update, remove, reset, error } = useCollection('students', seedStudents);
+  const { rows: allStudents, add, update, remove, error } = useCollection('students', seedStudents);
   const { rows: allClasses, error: classesError } = useCollection('classes', seedClasses);
   const classOptions = useMemo(
     () => (allClasses.length ? allClasses.map((c) => c.name) : [...gradeLevels]),
@@ -67,7 +63,7 @@ export function StudentsPage() {
     () => (hasNoClass ? [...classOptions, 'Tanpa Kelas'] : classOptions),
     [classOptions, hasNoClass]
   );
-  const [kelas, setKelas] = useState('Kelompok Bermain');
+  const [kelas, setKelas] = useState('TK');
   const [selected, setSelected] = useState(null);
   const [gender, setGender] = useState('Semua');
   const activeKelas = classNames.includes(kelas) ? kelas : (classNames[0] || kelas);
@@ -116,7 +112,6 @@ export function StudentsPage() {
         onAdd={(v) => add(normStudent({ ...v, class: v.class || activeKelas }))}
         onEdit={(id, v) => update(id, normStudent(v))}
         onDelete={remove}
-        onReset={reset}
         columns={[
           { key: 'name', label: 'Nama Siswa', render: (v, row) => <button type="button" onClick={() => setSelected(row)} className="font-semibold text-[#0369a1] underline-offset-2 hover:underline">{v}</button> },
           { key: 'nis', label: 'NIS' },
@@ -125,7 +120,6 @@ export function StudentsPage() {
           { key: 'gender', label: 'Jenis Kelamin', render: (v) => genderLabel(v) },
           { key: 'birth', label: 'Tanggal Lahir' },
           { key: 'parent', label: 'Orang Tua / Wali' },
-          { key: 'prevSchool', label: 'Sekolah Asal' },
           { key: 'status', label: 'Status', badge: true },
         ]}
         rows={rows}
@@ -143,9 +137,8 @@ export function StudentsPage() {
           <div className="mt-3 grid grid-cols-2 gap-2.5 sm:mt-4 sm:gap-3 lg:grid-cols-3">
             {[
               ['NIS', selected.nis], ['NISN', selected.nisn], ['Kelas', selected.class],
-              ['Tanggal lahir', selected.birth], ['Tempat lahir', selected.birthPlace], ['Agama', selected.religion],
-              ['Sekolah asal', selected.prevSchool], ['Alamat', selected.address],
-              ['Ayah', selected.father], ['Ibu', selected.mother], ['Wali / Orang tua', selected.parent], ['Telepon orang tua', selected.parentPhone || selected.phone],
+              ['Tanggal lahir', selected.birth], ['Tempat lahir', selected.birthPlace], ['Alamat', selected.address],
+              ['Wali / Orang tua', selected.parent], ['Telepon orang tua', selected.parentPhone || selected.phone],
             ].map(([label, value]) => (
               <div key={label} className="rounded-2xl bg-[#f0f9ff] p-3">
                 <p className="text-[11px] font-semibold uppercase tracking-wide text-[#0369a1]">{label}</p>
@@ -161,7 +154,7 @@ export function StudentsPage() {
 }
 
 export function TeachersPage() {
-  const { rows, add, update, remove, reset } = useCollection('teachers', seedTeachers);
+  const { rows, add, update, remove } = useCollection('teachers', seedTeachers);
   return (
     <div>
       <PageHeader title="Data Guru" subtitle="Guru dan tenaga pendidik beserta mata pelajaran dan kelas binaannya. Perubahan tersimpan di database." />
@@ -177,7 +170,7 @@ export function TeachersPage() {
           { key: 'phone', label: 'Telepon' },
           { key: 'status', label: 'Status', type: 'select', options: statusOptions },
         ]}
-        onAdd={add} onEdit={update} onDelete={remove} onReset={reset}
+        onAdd={add} onEdit={update} onDelete={remove}
         columns={[
           { key: 'name', label: 'Nama Guru' }, { key: 'nip', label: 'NIP' }, { key: 'subject', label: 'Mata Pelajaran' },
           { key: 'homeroom', label: 'Wali Kelas', render: (v) => v === '-' ? '—' : <Badge>{v}</Badge> },
@@ -189,39 +182,8 @@ export function TeachersPage() {
   );
 }
 
-export function ClassesPage() {
-  const { rows, add, update, remove, reset } = useCollection('classes', seedClasses);
-  const { rows: studentRows } = useCollection('students', seedStudents);
-  const countOf = (cls, g) => studentRows.filter((s) => s.class === cls && (!g || s.gender === g)).length;
-  return (
-    <div>
-      <PageHeader title="Data Kelas" subtitle="Kelompok Bermain, A, dan B beserta wali kelas, ruangan, dan jumlah siswa laki-laki dan perempuan." />
-      <DataTable
-        searchPlaceholder="Cari kelas atau wali kelas…"
-        title="Kelas"
-        addLabel="Tambah Kelas"
-        fields={[
-          { key: 'name', label: 'Nama Kelas', required: true, placeholder: 'Kelompok Bermain' },
-          { key: 'level', label: 'Tingkat' },
-          { key: 'homeroom', label: 'Wali Kelas' },
-          { key: 'room', label: 'Ruangan' },
-          { key: 'capacity', label: 'Kapasitas', type: 'number' },
-        ]}
-        onAdd={add} onEdit={update} onDelete={remove} onReset={reset}
-        columns={[
-          { key: 'name', label: 'Kelas', render: (v) => <Badge>{v}</Badge> }, { key: 'level', label: 'Tingkat' },
-          { key: 'homeroom', label: 'Wali Kelas' }, { key: 'room', label: 'Ruangan' }, { key: 'capacity', label: 'Kapasitas' },
-          { key: 'male', label: 'Laki-laki', render: (_v, row) => countOf(row.name, 'L') }, { key: 'female', label: 'Perempuan', render: (_v, row) => countOf(row.name, 'P') },
-          { key: 'name', label: 'Jumlah Siswa', render: (_v, row) => <strong className="text-[#0c4a6e]">{countOf(row.name)} siswa</strong> },
-        ]}
-        rows={rows}
-      />
-    </div>
-  );
-}
-
 export function SubjectsPage() {
-  const { rows, add, update, remove, reset } = useCollection('subjects', seedSubjects);
+  const { rows, add, update, remove } = useCollection('subjects', seedSubjects);
   return (
     <div>
       <PageHeader title="Data Mata Pelajaran" subtitle="Mata pelajaran yang diajarkan tahun ini beserta guru pengampu dan jumlah jam per minggu." />
@@ -234,9 +196,9 @@ export function SubjectsPage() {
           { key: 'name', label: 'Mata Pelajaran', required: true },
           { key: 'teacher', label: 'Guru Pengampu' },
           { key: 'hours', label: 'Jam / Minggu', type: 'number' },
-          { key: 'level', label: 'Tingkat', type: 'select', options: ['Kelompok Bermain', 'Kelompok A', 'Kelompok B', 'Kelompok Bermain-B'] },
+          { key: 'level', label: 'Tingkat', type: 'select', options: gradeLevels },
         ]}
-        onAdd={add} onEdit={update} onDelete={remove} onReset={reset}
+        onAdd={add} onEdit={update} onDelete={remove}
         columns={[
           { key: 'code', label: 'Kode', render: (v) => <Badge>{v}</Badge> }, { key: 'name', label: 'Mata Pelajaran' },
           { key: 'teacher', label: 'Guru Pengampu' }, { key: 'hours', label: 'Jam / Minggu', render: (v) => `${v} jam` }, { key: 'level', label: 'Tingkat' },
@@ -248,7 +210,7 @@ export function SubjectsPage() {
 }
 
 export function ParentsPage() {
-  const { rows, add, update, remove, reset } = useCollection('parents', seedParents);
+  const { rows, add, update, remove } = useCollection('parents', seedParents);
   return (
     <div>
       <PageHeader title="Data Orang Tua / Wali" subtitle="Orang tua atau wali siswa yang terhubung dengan data siswa untuk komunikasi dan tagihan." />
@@ -263,7 +225,7 @@ export function ParentsPage() {
           { key: 'phone', label: 'Telepon' },
           { key: 'address', label: 'Alamat' },
         ]}
-        onAdd={add} onEdit={update} onDelete={remove} onReset={reset}
+        onAdd={add} onEdit={update} onDelete={remove}
         columns={[
           { key: 'name', label: 'Nama Orang Tua' }, { key: 'relation', label: 'Hubungan' }, { key: 'student', label: 'Siswa' },
           { key: 'phone', label: 'Telepon' }, { key: 'address', label: 'Alamat' },
@@ -275,7 +237,7 @@ export function ParentsPage() {
 }
 
 export function AcademicYearsPage() {
-  const { rows, add, update, remove, reset } = useCollection('academicYears', seedYears);
+  const { rows, add, update, remove } = useCollection('academicYears', seedYears);
   return (
     <div>
       <PageHeader title="Data Tahun Ajaran" subtitle="Tahun ajaran yang pernah dan sedang berjalan di TK Kober Yaspimiyah." />
@@ -290,7 +252,7 @@ export function AcademicYearsPage() {
           { key: 'end', label: 'Selesai' },
           { key: 'status', label: 'Status', type: 'select', options: ['Aktif', 'Selesai', 'Nonaktif'] },
         ]}
-        onAdd={add} onEdit={update} onDelete={remove} onReset={reset}
+        onAdd={add} onEdit={update} onDelete={remove}
         columns={[
           { key: 'year', label: 'Tahun Ajaran', render: (v) => <Badge>{v}</Badge> }, { key: 'semester', label: 'Semester Tahunan' },
           { key: 'start', label: 'Mulai' }, { key: 'end', label: 'Selesai' }, { key: 'status', label: 'Status', badge: true },
@@ -302,7 +264,7 @@ export function AcademicYearsPage() {
 }
 
 export function SemestersPage() {
-  const { rows, add, update, remove, reset } = useCollection('semesters', seedSemesters);
+  const { rows, add, update, remove } = useCollection('semesters', seedSemesters);
   return (
     <div>
       <PageHeader title="Data Semester" subtitle="Semester ganjil dan genap pada tahun ajaran aktif." />
@@ -317,7 +279,7 @@ export function SemestersPage() {
           { key: 'end', label: 'Selesai' },
           { key: 'status', label: 'Status', type: 'select', options: ['Aktif', 'Nonaktif', 'Selesai'] },
         ]}
-        onAdd={add} onEdit={update} onDelete={remove} onReset={reset}
+        onAdd={add} onEdit={update} onDelete={remove}
         columns={[
           { key: 'name', label: 'Semester', render: (v) => <Badge>{v}</Badge> }, { key: 'year', label: 'Tahun Ajaran' },
           { key: 'start', label: 'Mulai' }, { key: 'end', label: 'Selesai' }, { key: 'status', label: 'Status', badge: true },

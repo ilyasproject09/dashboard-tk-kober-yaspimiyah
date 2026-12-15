@@ -51,7 +51,7 @@ export default function Laporan() {
     {
       name: 'Laporan Kelas', desc: 'Ringkasan wali kelas dari data siswa', filename: 'laporan-kelas.csv',
       columns: [{ key: 'name', label: 'Kelas' }, { key: 'total', label: 'Jumlah Siswa' }, { key: 'male', label: 'Laki-laki' }, { key: 'female', label: 'Perempuan' }],
-      rows: ['Kelompok Bermain', 'Kelompok A', 'Kelompok B'].map((c) => ({
+      rows: ['TK', 'Kober'].map((c) => ({
         name: c,
         total: students.filter((s) => s.class === c).length,
         male: students.filter((s) => s.class === c && s.gender === 'L').length,

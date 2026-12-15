@@ -4,7 +4,7 @@ import { AlertTriangle, Loader2, Lock, LogIn, LogOut, Mail, ShieldCheck } from '
 import Layout from './components/Layout';
 import Dashboard from './pages/Dashboard';
 import {
-  AcademicYearsPage, ClassesPage, ParentsPage, SemestersPage, StudentsPage, SubjectsPage, TeachersPage,
+  AcademicYearsPage, ParentsPage, SemestersPage, StudentsPage, SubjectsPage, TeachersPage,
 } from './pages/Master';
 import {
   CalendarPage, GradesPage, HomeroomPage, ReportCardsPage, SchedulePage,
@@ -119,7 +119,6 @@ function AuthedRoutes({ user, onLogout }) {
         <Route path="/" element={<Dashboard />} />
         <Route path="/master/siswa" element={<StudentsPage />} />
         <Route path="/master/guru" element={<TeachersPage />} />
-        <Route path="/master/kelas" element={<ClassesPage />} />
         <Route path="/master/mata-pelajaran" element={<SubjectsPage />} />
         <Route path="/master/orang-tua" element={<ParentsPage />} />
         <Route path="/master/tahun-ajaran" element={<AcademicYearsPage />} />

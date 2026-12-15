@@ -9,6 +9,8 @@ Semua tabel mulai **kosong**.
 | --- | --- | --- |
 | `01_schema.sql` | Semua tabel, trigger `updated_at`, tabel `profiles`, view `v_kelas_ringkasan` | Pertama |
 | `02_rls.sql` | Aturan akses (Row Level Security) per peran | Kedua |
+| `03_kelas_tk_kober.sql` | Batasi kelas hanya TK dan Kober pada database yang sudah terisi | Sekali, bila perlu |
+| `04_hapus_kolom_siswa.sql` | Hapus kolom agama, sekolah asal, ayah, dan ibu dari tabel siswa | Sekali, bila perlu |
 
 ## Langkah setup
 

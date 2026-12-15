@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react';
-import { Pencil, Plus, RotateCcw, Search, Trash2, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Pencil, Plus, Search, Trash2, X } from 'lucide-react';
+import { isoDateValue } from '../lib/crud';
 
 export function Card({ children, className = '' }) {
   return <section className={`rounded-3xl border border-[#e0f2fe] bg-white p-3 shadow-[0_10px_30px_-18px_rgba(20,83,45,0.35)] sm:p-5 ${className}`}>{children}</section>;
@@ -54,6 +55,65 @@ export function SearchBox({ value, onChange, placeholder = 'Cari data…' }) {
 const inputCls = 'w-full rounded-2xl border border-[#e0f2fe] bg-[#f0f9ff] px-3 py-2.5 text-[13px] text-[#0c4a6e] outline-none focus:border-[#0ea5e9] focus:bg-white';
 const labelCls = 'mb-1 block text-[11px] font-semibold uppercase tracking-wide text-[#0369a1]';
 
+function ScrollList({ options, value, onChange, labelKelompok }) {
+  const ref = useRef(null);
+  const itemPx = 36;
+  const [teksKetik, setTeksKetik] = useState(null);
+  useEffect(() => { setTeksKetik(null); }, [value]);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const idx = options.findIndex((o) => String(o.value) === String(value));
+    el.scrollTo({ top: Math.max(0, idx * itemPx - itemPx), behavior: 'instant' });
+  }, [options, value]);
+
+  const pilihDariKetik = (teks) => {
+    setTeksKetik(teks);
+    const k = teks.trim().toLowerCase();
+    if (!k) return;
+    const hit = options.find((o) => String(o.label).toLowerCase().startsWith(k) || String(o.value) === k);
+    if (hit) onChange(hit.value);
+  };
+
+  return (
+    <div>
+      <input aria-label={labelKelompok} value={teksKetik ?? String(options.find((o) => String(o.value) === String(value))?.label ?? '')} onChange={(e) => pilihDariKetik(e.target.value)} onBlur={() => setTeksKetik(null)} className="mb-1 w-full rounded-xl border border-[#bae6fd] bg-white px-2 py-1.5 text-center text-[13px] font-bold text-[#0c4a6e] outline-none focus:border-[#0ea5e9]" placeholder={labelKelompok} />
+      <div className="relative">
+        <div ref={ref} aria-label={labelKelompok} className="relative h-[108px] flex-1 snap-y snap-mandatory overflow-y-auto rounded-2xl border border-[#e0f2fe] bg-[#f0f9ff] [-webkit-overflow-scrolling:touch]">
+          <div className="pointer-events-none sticky top-0 z-10 border-t-2 border-b-2 border-[#0284c7] bg-[#e0f2fe]/30 h-9 -mb-9" />
+          <div className="py-9">
+            {options.map((o) => (
+              <button key={o.value} type="button" onClick={() => onChange(o.value)} className={`block h-9 w-full snap-center px-1 text-center text-[13px] ${String(o.value) === String(value) ? 'font-bold text-[#0c4a6e] bg-sky-100' : 'font-medium text-[#57707f]'}`}>{o.label}</button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function DateScrollInput({ value, onChange }) {
+  const iso = isoDateValue(value);
+  const parts = iso ? iso.split('-') : [];
+  const tahun = parts[0] ? Number(parts[0]) : new Date().getFullYear();
+  const bulan = parts[1] ? Number(parts[1]) : 1;
+  const hari = parts[2] ? Number(parts[2]) : 1;
+  const tahunKeys = useMemo(() => Array.from({ length: 51 }, (_, i) => new Date().getFullYear() - i), []);
+  const bulanKeys = useMemo(() => ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'].map((n,i)=>({value:i+1,label:n})), []);
+  const hariKeys = useMemo(() => {
+    const maks = new Date(tahun, bulan, 0).getDate() || 31;
+    return Array.from({ length: maks }, (_, i) => ({ value: i+1, label: String(i+1) }));
+  }, [tahun, bulan]);
+  const hariDipilih = Math.min(hari, hariKeys.length);
+  return (
+    <div className="grid grid-cols-3 gap-1.5">
+      <ScrollList labelKelompok="Tanggal" options={hariKeys} value={hariDipilih} onChange={(tgl) => onChange(`${tahun}-${String(bulan).padStart(2,'0')}-${String(tgl).padStart(2,'0')}`)} />
+      <ScrollList labelKelompok="Bulan" options={bulanKeys} value={bulan} onChange={(bln) => onChange(`${tahun}-${String(bln).padStart(2,'0')}-${String(hariDipilih).padStart(2,'0')}`)} />
+      <ScrollList labelKelompok="Tahun" options={tahunKeys.map((y)=>({value:y,label:String(y)}))} value={tahun} onChange={(thn) => onChange(`${thn}-${String(bulan).padStart(2,'0')}-${String(hariDipilih).padStart(2,'0')}`)} />
+    </div>
+  );
+}
+
 export function CrudModal({ title, fields, initial = {}, onClose, onSave }) {
   const [values, setValues] = useState(initial);
   const set = (key, v) => setValues((prev) => ({ ...prev, [key]: v }));
@@ -80,10 +140,12 @@ export function CrudModal({ title, fields, initial = {}, onClose, onSave }) {
                   <option value="">Pilih {f.label}</option>
                   {(f.options || []).map((o) => <option key={o} value={o}>{o}</option>)}
                 </select>
+                            ) : f.type === 'dateScroll' ? (
+                <DateScrollInput value={values[f.key] ?? ''} onChange={(v) => set(f.key, v)} />
               ) : f.type === 'textarea' ? (
                 <textarea rows={3} value={values[f.key] ?? ''} onChange={(e) => set(f.key, e.target.value)} className={inputCls} placeholder={f.placeholder || ''} />
               ) : (
-                <input required={f.required} type={f.type === 'number' ? 'number' : f.type === 'date' ? 'date' : 'text'} value={values[f.key] ?? ''} onChange={(e) => set(f.key, f.type === 'number' ? (e.target.value === '' ? '' : Number(e.target.value)) : e.target.value)} className={inputCls} placeholder={f.placeholder || ''} />
+                <input required={f.required} type={f.type === 'number' ? 'number' : f.type === 'date' ? 'date' : 'text'} value={f.type === 'date' ? isoDateValue(values[f.key]) : (values[f.key] ?? '')} onChange={(e) => set(f.key, f.type === 'number' ? (e.target.value === '' ? '' : Number(e.target.value)) : e.target.value)} className={inputCls} placeholder={f.placeholder || ''} />
               )}
             </label>
           ))}
@@ -107,7 +169,7 @@ export function useCrudModal() {
   };
 }
 
-export function DataTable({ columns, rows, searchPlaceholder, onAdd, onEdit, onDelete, onReset, addLabel = 'Tambah', fields = null, title = 'Data', addButtonId = undefined }) {
+export function DataTable({ columns, rows, searchPlaceholder, onAdd, onEdit, onDelete, addLabel = 'Tambah', fields = null, title = 'Data', addButtonId = undefined }) {
   const [query, setQuery] = useState('');
   const [modal, setModal] = useState(null);
   const filtered = useMemo(() => {
@@ -135,7 +197,6 @@ export function DataTable({ columns, rows, searchPlaceholder, onAdd, onEdit, onD
         <SearchBox value={query} onChange={setQuery} placeholder={searchPlaceholder} />
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-semibold text-[#6b7f8c]">{filtered.length} data ditampilkan</span>
-          {onReset && <button type="button" onClick={() => onReset()} className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#0c4a6e] ring-1 ring-[#e0f2fe] hover:bg-[#f0f9ff]"><RotateCcw size={13} /> Contoh awal</button>}
           {canCrud && <button id={addButtonId} type="button" onClick={openAdd} className="inline-flex items-center gap-1.5 rounded-full bg-[#0ea5e9] px-3.5 py-1.5 text-xs font-semibold text-white shadow hover:bg-[#0284c7]"><Plus size={14} /> {addLabel}</button>}
         </div>
       </div>

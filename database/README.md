@@ -32,7 +32,7 @@ VITE_SUPABASE_ANON_KEY=<anon-public-key>
 - Akun baru dari Authentication otomatis mendapat role `admin`.
 - Jika ingin mengatur role lewat metadata, isi **User Metadata** saat membuat user,
   contoh `{"role":"admin"}` atau `{"role":"kepala_sekolah"}`.
-- Role `admin` dan `kepala_sekolah` boleh menulis data di database; peran lain
-  hanya bisa membaca sesuai aturan RLS.
-- Semua akun yang login bisa membuka dashboard, tetapi akun ber-role selain
-  `admin`/`kepala_sekolah` akan ditolak database saat mencoba menulis data.
+- Semua user yang sudah login boleh membaca dan menulis data.
+- Pengunjung tanpa login tidak diberi akses ke tabel.
+- Role di `profiles` hanya informasi; tidak lagi membatasi akses data.
+- Jalankan ulang `02_rls.sql` setelah memperbarui file ini.

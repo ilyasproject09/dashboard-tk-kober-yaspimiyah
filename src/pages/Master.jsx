@@ -56,11 +56,16 @@ const studentFields = [
 const normStudent = (r) => ({ ...r, gender: r.gender === 'Laki-laki' ? 'L' : r.gender === 'Perempuan' ? 'P' : (r.gender || 'L') });
 
 export function StudentsPage() {
-  const { rows: allStudents, add, update, remove, reset } = useCollection('students', seedStudents);
-  const { rows: allClasses } = useCollection('classes', seedClasses);
-  const classNames = useMemo(
+  const { rows: allStudents, add, update, remove, reset, error } = useCollection('students', seedStudents);
+  const { rows: allClasses, error: classesError } = useCollection('classes', seedClasses);
+  const classOptions = useMemo(
     () => (allClasses.length ? allClasses.map((c) => c.name) : [...gradeLevels]),
     [allClasses]
+  );
+  const hasNoClass = allStudents.some((st) => !st.class);
+  const classNames = useMemo(
+    () => (hasNoClass ? [...classOptions, 'Tanpa Kelas'] : classOptions),
+    [classOptions, hasNoClass]
   );
   const [kelas, setKelas] = useState('Kelompok Bermain');
   const [selected, setSelected] = useState(null);
@@ -68,11 +73,11 @@ export function StudentsPage() {
   const activeKelas = classNames.includes(kelas) ? kelas : (classNames[0] || kelas);
   const classInfo = allClasses.find((c) => c.name === activeKelas) || {};
   const fields = useMemo(
-    () => studentFields.map((f) => (f.key === 'class' ? { ...f, options: classNames } : f)),
-    [classNames]
+    () => studentFields.map((f) => (f.key === 'class' ? { ...f, options: classOptions } : f)),
+    [classOptions]
   );
   const rows = useMemo(
-    () => allStudents.filter((st) => st.class === activeKelas && (gender === 'Semua' || (gender === 'Laki-laki' ? st.gender === 'L' : st.gender === 'P'))),
+    () => allStudents.filter((st) => (activeKelas === 'Tanpa Kelas' ? !st.class : st.class === activeKelas) && (gender === 'Semua' || (gender === 'Laki-laki' ? st.gender === 'L' : st.gender === 'P'))),
     [allStudents, activeKelas, gender]
   );
   const male = rows.filter((r) => r.gender === 'L').length;
@@ -81,6 +86,11 @@ export function StudentsPage() {
   return (
     <div>
       <PageHeader title={'Data Siswa ' + activeKelas} subtitle={'Daftar siswa ' + activeKelas + ' tahun ajaran 2026/2027. Pilih kelas untuk melihat siswanya sendiri. Klik nama siswa untuk melihat detailnya. Tambah, edit, dan hapus tersimpan di database.'} actionLabel="Tambah Siswa" onAction={() => document.getElementById('btn-students-add')?.click()} />
+      {(error || classesError) && (
+        <div className="mb-4 rounded-2xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
+          Gagal memuat data siswa: {error || classesError}
+        </div>
+      )}
       <ClassFilter value={activeKelas} options={classNames} onChange={(g) => { setKelas(g); setSelected(null); }} />
       <SummaryCards items={[
         { label: 'Jumlah siswa ' + activeKelas, value: rows.length + ' siswa' },

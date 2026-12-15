@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react';
 
-const PREFIX = 'tk-';
+const PREFIX = 'tk-v2-';
+
+// Data awal sengaja dikosongkan. Data contoh di src/data/dummy.js tetap ada
+// dan bisa ditampilkan lewat tombol "Contoh awal" (reset) di tiap halaman.
+export const PAKAI_DATA_DUMMY = false;
 
 function load(key, seed) {
   try {
@@ -10,7 +14,7 @@ function load(key, seed) {
       if (Array.isArray(parsed)) return parsed;
     }
   } catch { /* abaikan, pakai data awal */ }
-  return seed || [];
+  return PAKAI_DATA_DUMMY ? (seed || []) : [];
 }
 
 export function useCollection(key, seed) {

@@ -19,7 +19,8 @@ import {
 import { RolesPage, UsersPage } from './pages/Pengguna';
 import ReportsPage from './pages/Laporan';
 import SettingsPage from './pages/Pengaturan';
-import { notifications, school } from './data/dummy';
+import { school } from './data/dummy';
+import { useCollection } from './lib/crud';
 
 function Login({ onLogin }) {
   const [email, setEmail] = useState('admin@tkkober-yaspimiyah.sch.id');
@@ -86,6 +87,8 @@ export default function App() {
     if (user) localStorage.setItem('tk-user', JSON.stringify(user));
     else localStorage.removeItem('tk-user');
   }, [user]);
+
+  const { rows: notifications } = useCollection('notifications', []);
 
   if (!user) return <Login onLogin={setUser} />;
 

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { DatabaseBackup, RotateCcw, Save } from 'lucide-react';
 import { downloadText, useCollection } from '../lib/crud';
-import { academicYears as seedYears, school, semesters as seedSemesters } from '../data/dummy';
+import { academicYears as seedYears, semesters as seedSemesters } from '../data/dummy';
 import { Badge, Card, PageHeader } from '../components/ui';
 
 const KEY = 'tk-settings';
@@ -33,9 +33,9 @@ export default function Pengaturan() {
   const { rows: semesters } = useCollection('semesters', seedSemesters);
 
   const defaults = useMemo(() => ({
-    schoolName: school.name, npsn: '12345678', address: school.address, phone: school.phone, email: school.email,
-    headmaster: school.principal, activeYear: '2026/2027', activeSemester: 'Ganjil',
-    backupAuto: 'Aktif', maintenance: 'Mati', allowPpdb: 'Aktif',
+    schoolName: '', npsn: '', address: '', phone: '', email: '',
+    headmaster: '', activeYear: '', activeSemester: '',
+    backupAuto: 'Mati', maintenance: 'Mati', allowPpdb: 'Mati',
   }), []);
 
   const [values, setValues] = useState(() => ({ ...defaults, ...loadSettings() }));
@@ -60,7 +60,7 @@ export default function Pengaturan() {
   };
 
   const resetAll = () => {
-    if (!window.confirm('Hapus semua data ubahan di browser ini dan kembali ke data contoh?')) return;
+    if (!window.confirm('Hapus semua data di browser ini? Tindakan ini tidak bisa dibatalkan.')) return;
     Object.keys(localStorage).filter((k) => k.startsWith('tk-')).forEach((k) => localStorage.removeItem(k));
     window.location.reload();
   };
@@ -113,6 +113,7 @@ export default function Pengaturan() {
               <label className="block">
                 <span className={labelCls}>Semester Aktif</span>
                 <select value={values.activeSemester} onChange={(e) => set('activeSemester', e.target.value)} className={inputCls}>
+                  <option value="">Pilih semester</option>
                   {semesters.map((s) => <option key={s.id} value={s.name}>{s.name}</option>)}
                   <option value="Ganjil">Ganjil</option>
                   <option value="Genap">Genap</option>
@@ -143,7 +144,7 @@ export default function Pengaturan() {
               <p className="max-w-xl text-sm leading-6 text-[#57707f]">Unduh seluruh data (termasuk hasil tambah, edit, dan hapus Anda) sebagai berkas JSON. Simpan berkas itu sebagai cadangan.</p>
               <div className="mt-4 flex flex-wrap gap-2">
                 <button type="button" onClick={backup} className="inline-flex items-center gap-2 rounded-full bg-[#0ea5e9] px-4 py-2.5 text-sm font-semibold text-white shadow hover:bg-[#0284c7]"><DatabaseBackup size={16} /> Unduh Backup JSON</button>
-                <button type="button" onClick={resetAll} className="inline-flex items-center gap-2 rounded-full bg-red-100 px-4 py-2.5 text-sm font-semibold text-red-700 hover:bg-red-200"><RotateCcw size={16} /> Kembalikan Semua Data Contoh</button>
+                <button type="button" onClick={resetAll} className="inline-flex items-center gap-2 rounded-full bg-red-100 px-4 py-2.5 text-sm font-semibold text-red-700 hover:bg-red-200"><RotateCcw size={16} /> Hapus Semua Data</button>
               </div>
             </div>
           )}

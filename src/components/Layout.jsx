@@ -139,8 +139,8 @@ export default function Layout({ user, onLogout, unread = 2 }) {
         </div>
       )}
       <div className="lg:pl-[280px]">
-        <header className="sticky top-0 z-30 border-b border-[#e0f2fe] bg-white/90 backdrop-blur">
-          <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-3 py-3 sm:px-4 md:px-6">
+        <header className="fixed left-0 right-0 top-0 z-30 border-b border-[#e0f2fe] bg-white/90 backdrop-blur lg:left-[280px]">
+          <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-3 sm:px-4 md:px-6">
             <div className="flex items-center gap-3">
               <button onClick={() => setOpen(true)} className="rounded bg-[#e0f2fe] p-2 text-[#0c4a6e] lg:hidden" aria-label="Buka menu"><Menu size={20} /></button>
               <div>
@@ -160,7 +160,7 @@ export default function Layout({ user, onLogout, unread = 2 }) {
             </div>
           </div>
         </header>
-        <main key={location.pathname} className="page-transition mx-auto w-full max-w-7xl px-2.5 py-4 sm:px-4 sm:py-6 md:px-6"><Outlet /></main>
+        <main key={location.pathname} className="page-transition mx-auto w-full max-w-7xl px-2.5 pt-20 pb-4 sm:px-4 sm:pb-6 md:px-6"><Outlet /></main>
       </div>
     </div>
   );

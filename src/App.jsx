@@ -79,7 +79,7 @@ function Login() {
             <h1 className="mt-4 text-2xl font-semibold text-[#0c4a6e]">Dashboard {school.name}</h1>
             <p className="mt-1 text-sm font-semibold text-[#6b7f8c]">Sistem Informasi Manajemen Sekolah</p>
             <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#e0f2fe] px-3 py-1 text-[11px] font-semibold text-[#0369a1]">
-              <ShieldCheck size={13} /> Terhubung database — khusus admin
+              <ShieldCheck size={13} /> Terhubung database
             </span>
           </div>
           <form onSubmit={submit} className="space-y-3">
@@ -94,7 +94,7 @@ function Login() {
               <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-[#0369a1]">Kata Sandi</span>
               <span className="flex items-center gap-2 rounded-2xl border border-[#e0f2fe] bg-[#f0f9ff] px-4 focus-within:border-[#0ea5e9] focus-within:bg-white">
                 <Lock size={17} className="shrink-0 text-[#0ea5e9]" />
-                <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} className="w-full bg-transparent py-3 text-sm font-semibold text-[#0c4a6e] outline-none" placeholder="Kata sandi akun admin" autoComplete="current-password" />
+                <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} className="w-full bg-transparent py-3 text-sm font-semibold text-[#0c4a6e] outline-none" placeholder="Kata sandi akun" autoComplete="current-password" />
               </span>
             </label>
             {error && <p className="rounded-2xl bg-red-50 px-4 py-2.5 text-sm font-semibold text-red-600">{error}</p>}
@@ -103,7 +103,7 @@ function Login() {
             </button>
           </form>
           <p className="mt-4 rounded-2xl bg-[#f0f9ff] p-3 text-center text-xs font-semibold leading-5 text-[#57707f]">
-            Gunakan akun admin yang dibuat lewat SQL Editor Supabase, contoh: fn_buat_akun_admin('admin', 'Admin@2026').
+            Gunakan akun yang dibuat lewat menu Authentication di Supabase.
           </p>
         </div>
         <p className="mt-4 text-center text-xs font-semibold text-[#6b7f8c]">{school.foundation}</p>
@@ -187,10 +187,6 @@ export default function App() {
         setProfileLoading(false);
         if (error || !data) {
           setProfileError('Profil akun tidak ditemukan: ' + (error?.message || 'tidak ada data'));
-          return;
-        }
-        if (!data.is_active || data.role !== 'admin') {
-          setProfileError('Dashboard ini hanya untuk akun admin yang aktif.');
           return;
         }
         setProfile({ ...data, email: session.user.email || '' });

@@ -360,7 +360,7 @@ create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   username text not null unique,
   full_name text not null default '',
-  role text not null default 'wali_kelas'
+  role text not null default 'admin'
     check (role in ('admin', 'kepala_sekolah', 'guru', 'wali_kelas', 'orang_tua', 'siswa')),
   class_id uuid references public.classes(id) on delete set null,
   is_active boolean not null default true,
@@ -379,7 +379,7 @@ begin
     new.id,
     coalesce(nullif(new.raw_user_meta_data->>'username', ''), split_part(new.email, '@', 1)),
     coalesce(new.raw_user_meta_data->>'full_name', ''),
-    coalesce(nullif(new.raw_user_meta_data->>'role', ''), 'wali_kelas'),
+    coalesce(nullif(new.raw_user_meta_data->>'role', ''), 'admin'),
     nullif(new.raw_user_meta_data->>'class_id', '')::uuid
   )
   on conflict (id) do nothing;

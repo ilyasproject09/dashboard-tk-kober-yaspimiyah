@@ -8,13 +8,14 @@ import {
 import { Badge, Card, DataTable, PageHeader } from '../components/ui';
 
 export default function Laporan() {
-  const { rows: students } = useCollection('students', seedStudents);
-  const { rows: teachers } = useCollection('teachers', seedTeachers);
-  const { rows: attendance } = useCollection('studentAttendance', seedAttendance);
-  const { rows: teacherAttendance } = useCollection('teacherAttendance', seedTeacherAttendance);
-  const { rows: grades } = useCollection('grades', seedGrades);
-  const { rows: payments } = useCollection('paymentHistory', seedPayments);
+  const { rows: students, loadingStudents, savingStudents } = useCollection('students', seedStudents);
+  const { rows: teachers, loadingTeachers, savingTeachers } = useCollection('teachers', seedTeachers);
+  const { rows: attendance, loadingAttendance, savingStudentAttendance } = useCollection('studentAttendance', seedAttendance);
+  const { rows: teacherAttendance, loadingTeacherAttendance, savingTeacherAttendance } = useCollection('teacherAttendance', seedTeacherAttendance);
+  const { rows: grades, loadingGrades, savingGrades } = useCollection('grades', seedGrades);
+  const { rows: payments, loadingPayments, savingPaymentHistory } = useCollection('paymentHistory', seedPayments);
 
+  const loadingAny = loadingStudents || loadingTeachers || loadingAttendance || loadingTeacherAttendance || loadingGrades || loadingPayments;
   const [active, setActive] = useState(0);
 
   const reports = useMemo(() => [
@@ -70,7 +71,7 @@ export default function Laporan() {
 
   return (
     <div>
-      <PageHeader title="Laporan Sekolah" subtitle="Pilih jenis laporan untuk melihat pratinjau, lalu unduh sebagai berkas CSV yang bisa dibuka di Excel. Data mengikuti perubahan di halaman lain." actionLabel="Unduh CSV Aktif" onAction={() => download(current)} />
+      <PageHeader title="Laporan Sekolah" subtitle="Pratinjau dan unduh CSV." actionLabel="Unduh CSV Aktif" onAction={() => download(current)} />
 
       <div className="grid grid-cols-2 gap-2.5 sm:gap-3 xl:grid-cols-4">
         {reports.map((r, i) => (
@@ -86,7 +87,7 @@ export default function Laporan() {
       </div>
 
       <h2 className="mb-3 mt-4 font-semibold text-[#0c4a6e] sm:mt-6">Pratinjau: {current.name}</h2>
-      <DataTable columns={current.columns} rows={current.rows} searchPlaceholder="Cari pada pratinjau laporan..." />
+      <DataTable saving={savingStudents} loading={loadingAny} columns={current.columns} rows={current.rows} searchPlaceholder="Cari pada pratinjau laporan..." />
     </div>
   );
 }

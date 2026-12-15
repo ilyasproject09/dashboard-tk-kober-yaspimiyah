@@ -6,9 +6,16 @@ import {
   notifications as seedNotifications, parentInfo as seedParentInfo,
 } from '../data/dummy';
 import { Badge, Card, CrudModal, DataTable, InfoList, PageHeader } from '../components/ui';
+import { store } from '../app/store';
+import { confirmWithStore } from '../app/popupSlice';
+
+const confirmHapus = async (pesan) => {
+  const ok = await confirmWithStore(store, { title: 'Hapus Data', message: pesan, confirmLabel: 'Ya, Hapus' });
+  return ok;
+};
 
 export function AnnouncementsPage() {
-  const { rows, add, update, remove } = useCollection('announcements', seedAnnouncements);
+  const { rows, add, update, remove, loadingAnnouncements, savingAnnouncements } = useCollection('announcements', seedAnnouncements);
   const [modal, setModal] = useState(null);
   const fields = [
     { key: 'title', label: 'Judul Pengumuman', required: true, full: true },
@@ -18,21 +25,21 @@ export function AnnouncementsPage() {
   ];
   return (
     <div>
-      <PageHeader title="Pengumuman Sekolah" subtitle="Pengumuman resmi sekolah untuk siswa, guru, dan orang tua. Perubahan tersimpan di database." actionLabel="Buat Pengumuman" onAction={() => setModal({ mode: 'add', row: {} })} />
+      <PageHeader title="Pengumuman Sekolah" subtitle="Pengumuman resmi sekolah." actionLabel="Buat Pengumuman" onAction={() => setModal({ mode: 'add', row: {} })} />
       <div className="mb-3 flex justify-end">
       </div>
       <Card>
-        <InfoList items={rows} fields={fields} title="Pengumuman" onEdit={update} onDelete={remove} />
+        <InfoList saving={savingAnnouncements} loading={loadingAnnouncements} items={rows} fields={fields} title="Pengumuman" onEdit={update} onDelete={remove} />
       </Card>
       {modal && (
-        <CrudModal title="Buat Pengumuman" fields={fields} initial={modal.row} onClose={() => setModal(null)} onSave={(v) => { add(v); setModal(null); }} />
+        <CrudModal saving={savingAnnouncements} title="Buat Pengumuman" fields={fields} initial={modal.row} onClose={() => setModal(null)} onSave={(v) => { add(v); setModal(null); }} />
       )}
     </div>
   );
 }
 
 export function NewsPage() {
-  const { rows, add, update, remove } = useCollection('news', seedNews);
+  const { rows, add, update, remove, loadingNews, savingNews } = useCollection('news', seedNews);
   const [modal, setModal] = useState(null);
   const fields = [
     { key: 'title', label: 'Judul Berita', required: true, full: true },
@@ -43,7 +50,7 @@ export function NewsPage() {
   ];
   return (
     <div>
-      <PageHeader title="Berita Sekolah" subtitle="Berita dan prestasi terbaru TK Kober Yaspimiyah." actionLabel="Tulis Berita" onAction={() => setModal({ mode: 'add', row: {} })} />
+      <PageHeader title="Berita Sekolah" subtitle="Berita dan prestasi sekolah." actionLabel="Tulis Berita" onAction={() => setModal({ mode: 'add', row: {} })} />
       <div className="mb-3 flex justify-end">
       </div>
       <div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-3">
@@ -58,25 +65,25 @@ export function NewsPage() {
             <p className="mt-3 text-xs font-semibold text-[#0ea5e9]">{n.date}</p>
             <div className="mt-3 flex gap-2">
               <button type="button" onClick={() => setModal({ mode: 'edit', row: n })} className="rounded-full bg-amber-100 px-3 py-1.5 text-xs font-semibold text-amber-800 hover:bg-amber-200">Edit</button>
-              <button type="button" onClick={() => { if (window.confirm('Hapus berita ini?')) remove(n.id); }} className="rounded-full bg-red-100 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-200">Hapus</button>
+              <button type="button" onClick={async () => { if (await confirmHapus('Hapus berita ini? Tindakan ini tidak bisa dibatalkan.')) remove(n.id); }} className="rounded-full bg-red-100 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-200">Hapus</button>
             </div>
           </Card>
         ))}
         {rows.length === 0 && <Card className="text-center text-sm font-medium text-[#6b7f8c]">Belum ada berita. Tekan Tulis Berita untuk membuat berita baru.</Card>}
       </div>
       {modal && (
-        <CrudModal title={(modal.mode === 'add' ? 'Tulis' : 'Edit') + ' Berita'} fields={fields} initial={modal.row} onClose={() => setModal(null)} onSave={(v) => { if (modal.mode === 'add') add(v); else update(modal.row.id, v); setModal(null); }} />
+        <CrudModal saving={savingNews} title={(modal.mode === 'add' ? 'Tulis' : 'Edit') + ' Berita'} fields={fields} initial={modal.row} onClose={() => setModal(null)} onSave={(v) => { if (modal.mode === 'add') add(v); else update(modal.row.id, v); setModal(null); }} />
       )}
     </div>
   );
 }
 
 export function ActivitiesPage() {
-  const { rows, add, update, remove } = useCollection('activities', seedActivities);
+  const { rows, add, update, remove, loadingActivities, savingActivities } = useCollection('activities', seedActivities);
   return (
     <div>
-      <PageHeader title="Informasi Kegiatan Sekolah" subtitle="Agenda kegiatan sekolah yang akan datang untuk seluruh warga sekolah." />
-      <DataTable
+      <PageHeader title="Kegiatan Sekolah" subtitle="Agenda mendatang." />
+      <DataTable saving={savingActivities} loading={loadingActivities}
         searchPlaceholder="Cari kegiatan atau tempat…"
         title="Kegiatan"
         addLabel="Tambah Kegiatan"
@@ -98,7 +105,7 @@ export function ActivitiesPage() {
 }
 
 export function NotificationsPage() {
-  const { rows, add, update, remove } = useCollection('notifications', seedNotifications);
+  const { rows, add, update, remove, loadingNotifications, savingNotifications } = useCollection('notifications', seedNotifications);
   const [modal, setModal] = useState(null);
   const fields = [
     { key: 'title', label: 'Judul Notifikasi', required: true, full: true },
@@ -109,7 +116,7 @@ export function NotificationsPage() {
   const markAllRead = () => rows.forEach((n) => update(n.id, { read: true }));
   return (
     <div>
-      <PageHeader title="Notifikasi" subtitle="Pemberitahuan sistem untuk admin, guru, siswa, dan orang tua." actionLabel="Tandai Semua Dibaca" onAction={markAllRead} />
+      <PageHeader title="Notifikasi" subtitle="Pemberitahuan sistem." actionLabel="Tandai Dibaca" onAction={markAllRead} />
       <div className="mb-3 flex flex-wrap justify-end gap-2">
         <button type="button" onClick={() => setModal({ mode: 'add', row: {} })} className="rounded-full bg-[#0ea5e9] px-3.5 py-1.5 text-xs font-semibold text-white shadow hover:bg-[#0284c7]">Tambah Notifikasi</button>
       </div>
@@ -124,7 +131,7 @@ export function NotificationsPage() {
                   <Badge>{n.target}</Badge>
                   {!n.read && <button type="button" onClick={() => update(n.id, { read: true })} className="rounded-full bg-[#0ea5e9] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#0284c7]">Tandai dibaca</button>}
                   <button type="button" onClick={() => setModal({ mode: 'edit', row: n })} className="rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-semibold text-amber-800 hover:bg-amber-200">Edit</button>
-                  <button type="button" onClick={() => { if (window.confirm('Hapus notifikasi ini?')) remove(n.id); }} className="rounded-full bg-red-100 px-2.5 py-1 text-[11px] font-semibold text-red-700 hover:bg-red-200">Hapus</button>
+                  <button type="button" onClick={async () => { if (await confirmHapus('Hapus notifikasi ini? Tindakan ini tidak bisa dibatalkan.')) remove(n.id); }} className="rounded-full bg-red-100 px-2.5 py-1 text-[11px] font-semibold text-red-700 hover:bg-red-200">Hapus</button>
                 </span>
               </div>
               <p className="mt-1 text-[13px] leading-5 text-[#57707f]">{n.message}</p>
@@ -135,14 +142,14 @@ export function NotificationsPage() {
         {rows.length === 0 && <Card className="text-center text-sm font-medium text-[#6b7f8c]">Belum ada notifikasi.</Card>}
       </div>
       {modal && (
-        <CrudModal title={(modal.mode === 'add' ? 'Tambah' : 'Edit') + ' Notifikasi'} fields={fields} initial={modal.row} onClose={() => setModal(null)} onSave={(v) => { if (modal.mode === 'add') { add({ ...v, read: false }); } else update(modal.row.id, v); setModal(null); }} />
+        <CrudModal saving={savingNotifications} title={(modal.mode === 'add' ? 'Tambah' : 'Edit') + ' Notifikasi'} fields={fields} initial={modal.row} onClose={() => setModal(null)} onSave={(v) => { if (modal.mode === 'add') { add({ ...v, read: false }); } else update(modal.row.id, v); setModal(null); }} />
       )}
     </div>
   );
 }
 
 export function ParentInfoPage() {
-  const { rows, add, update, remove } = useCollection('parentInfo', seedParentInfo);
+  const { rows, add, update, remove, loadingParentInfo, savingParentInfo } = useCollection('parentInfo', seedParentInfo);
   const [modal, setModal] = useState(null);
   const fields = [
     { key: 'title', label: 'Judul Info', required: true, full: true },
@@ -152,12 +159,12 @@ export function ParentInfoPage() {
   ];
   return (
     <div>
-      <PageHeader title="Informasi untuk Orang Tua" subtitle="Informasi khusus orang tua dan wali siswa: hasil belajar, pembayaran, dan pembinaan anak di rumah." actionLabel="Buat Info Orang Tua" onAction={() => setModal({ mode: 'add', row: {} })} />
+      <PageHeader title="Info Orang Tua" subtitle="Info khusus orang tua siswa." actionLabel="Buat Info Orang Tua" onAction={() => setModal({ mode: 'add', row: {} })} />
       <div className="mb-3 flex justify-end">
       </div>
-      <Card><InfoList items={rows} fields={fields} title="Info Orang Tua" onEdit={update} onDelete={remove} /></Card>
+      <Card><InfoList saving={savingParentInfo} loading={loadingParentInfo} items={rows} fields={fields} title="Info Orang Tua" onEdit={update} onDelete={remove} /></Card>
       {modal && (
-        <CrudModal title="Buat Info Orang Tua" fields={fields} initial={modal.row} onClose={() => setModal(null)} onSave={(v) => { add(v); setModal(null); }} />
+        <CrudModal saving={savingParentInfo} title="Buat Info Orang Tua" fields={fields} initial={modal.row} onClose={() => setModal(null)} onSave={(v) => { add(v); setModal(null); }} />
       )}
     </div>
   );

@@ -7,11 +7,11 @@ import {
 import { Badge, DataTable, PageHeader } from '../components/ui';
 
 export function PpdbPage() {
-  const { rows, add, update, remove } = useCollection('ppdbApplicants', seedPpdb);
+  const { rows, add, update, remove, loadingPpdbApplicants, savingPpdbApplicants } = useCollection('ppdbApplicants', seedPpdb);
   return (
     <div>
-      <PageHeader title="Pendaftaran Siswa Baru (PPDB)" subtitle="Calon siswa baru tahun ajaran 2027/2028 beserta status pendaftaran dan seleksinya. Perubahan tersimpan di database." />
-      <DataTable
+      <PageHeader title="PPDB Siswa Baru" subtitle="Calon siswa baru 2027/2028." />
+      <DataTable saving={savingPpdbApplicants} loading={loadingPpdbApplicants}
         searchPlaceholder="Cari nama, sekolah asal, atau status…"
         title="Pendaftar PPDB"
         addLabel="Tambah Pendaftar"
@@ -36,11 +36,11 @@ export function PpdbPage() {
 }
 
 export function AlumniPage() {
-  const { rows, add, update, remove } = useCollection('alumni', seedAlumni);
+  const { rows, add, update, remove, loadingAlumni, savingAlumni } = useCollection('alumni', seedAlumni);
   return (
     <div>
-      <PageHeader title="Data Alumni" subtitle="Siswa lulusan TK Kober Yaspimiyah dan sekolah lanjutannya." />
-      <DataTable
+      <PageHeader title="Data Alumni" subtitle="Lulusan dan sekolah lanjutan." />
+      <DataTable saving={savingAlumni} loading={loadingAlumni}
         searchPlaceholder="Cari nama alumni atau sekolah lanjutan…"
         title="Alumni"
         addLabel="Tambah Alumni"
@@ -63,11 +63,11 @@ export function AlumniPage() {
 }
 
 export function SppPage() {
-  const { rows, add, update, remove } = useCollection('paymentHistory', seedPayments);
+  const { rows, add, update, remove, loadingPayments, savingPaymentHistory } = useCollection('paymentHistory', seedPayments);
   return (
     <div>
-      <PageHeader title="Pembayaran SPP" subtitle="Transaksi pembayaran SPP siswa beserta metode dan nomor referensinya." />
-      <DataTable
+      <PageHeader title="Pembayaran SPP" subtitle="Pembayaran SPP siswa." />
+      <DataTable saving={savingPaymentHistory} loading={loadingPayments}
         searchPlaceholder="Cari nama siswa atau referensi…"
         title="Pembayaran SPP"
         addLabel="Catat Pembayaran"
@@ -92,11 +92,11 @@ export function SppPage() {
 }
 
 export function BillsPage() {
-  const { rows, add, update, remove } = useCollection('sppBills', seedBills);
+  const { rows, add, update, remove, loadingSppBills, savingSppBills } = useCollection('sppBills', seedBills);
   return (
     <div>
-      <PageHeader title="Tagihan Siswa" subtitle="Tagihan SPP siswa per bulan beserta batas waktu dan status pelunasannya." />
-      <DataTable
+      <PageHeader title="Tagihan Siswa" subtitle="Tagihan SPP per bulan." />
+      <DataTable saving={savingSppBills} loading={loadingSppBills}
         searchPlaceholder="Cari nomor invoice atau nama siswa…"
         title="Tagihan"
         addLabel="Buat Tagihan"
@@ -123,11 +123,11 @@ export function BillsPage() {
 }
 
 export function PaymentHistoryPage() {
-  const { rows, add, update, remove } = useCollection('paymentHistory', seedPayments);
+  const { rows, add, update, remove, loadingPayments, savingPaymentHistory } = useCollection('paymentHistory', seedPayments);
   return (
     <div>
-      <PageHeader title="Riwayat Pembayaran" subtitle="Seluruh riwayat pembayaran SPP yang sudah masuk ke sistem." />
-      <DataTable
+      <PageHeader title="Riwayat Pembayaran" subtitle="Semua pembayaran SPP." />
+      <DataTable saving={savingPaymentHistory} loading={loadingPayments}
         searchPlaceholder="Cari siswa, metode, atau referensi…"
         title="Riwayat Pembayaran"
         addLabel="Tambah Riwayat"
@@ -152,11 +152,11 @@ export function PaymentHistoryPage() {
 }
 
 export function LettersPage() {
-  const { rows, add, update, remove } = useCollection('letters', seedLetters);
+  const { rows, add, update, remove, loadingLetters, savingLetters } = useCollection('letters', seedLetters);
   return (
     <div>
-      <PageHeader title="Pengelolaan Surat" subtitle="Surat keterangan, pemberitahuan, dan undangan sekolah beserta nomor dan penandatangannya." />
-      <DataTable
+      <PageHeader title="Surat Sekolah" subtitle="Surat dan undangan sekolah." />
+      <DataTable saving={savingLetters} loading={loadingLetters}
         searchPlaceholder="Cari nomor surat atau judul…"
         title="Surat"
         addLabel="Buat Surat"

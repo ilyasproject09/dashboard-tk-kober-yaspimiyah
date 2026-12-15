@@ -37,15 +37,15 @@ function SummaryCards({ items }) {
 const dayOptions = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 
 export function SchedulePage() {
-  const { rows: all, add, update, remove } = useCollection('schedule', seedSchedule);
+  const { rows: all, add, update, remove, loadingSchedule, savingSchedule } = useCollection('schedule', seedSchedule);
   const [kelas, setKelas] = useState('TK');
   const rows = useMemo(() => all.filter((s) => s.class === kelas), [all, kelas]);
   return (
     <div>
-      <PageHeader title={'Jadwal Pelajaran ' + kelas} subtitle="Jadwal pelajaran mingguan dirinci per kelas. Pilih kelas untuk melihat jadwalnya sendiri. Perubahan tersimpan di database." />
+      <PageHeader title={'Jadwal Pelajaran ' + kelas} subtitle="Jadwal mingguan per kelas." />
       <ClassFilter value={kelas} onChange={setKelas} />
       <SummaryCards items={[{ label: 'Total jadwal ' + kelas, value: rows.length }, { label: 'Hari pelajaran', value: new Set(rows.map((r) => r.day)).size }, { label: 'Ruangan', value: new Set(rows.map((r) => r.room)).size }]} />
-      <DataTable
+      <DataTable saving={savingSchedule} loading={loadingSchedule}
         searchPlaceholder="Cari hari, pelajaran, atau guru..."
         title="Jadwal"
         addLabel="Tambah Jadwal"
@@ -71,18 +71,18 @@ export function SchedulePage() {
 }
 
 export function StudentAttendancePage() {
-  const { rows: allSummary, add: addSummary, update: updSummary, remove: delSummary } = useCollection('studentAttendance', seedAttendance);
-  const { rows: allDetail, add: addDetail, update: updDetail, remove: delDetail } = useCollection('studentAttendanceDetail', seedAttendanceDetail);
+  const { rows: allSummary, add: addSummary, update: updSummary, remove: delSummary, loadingAttendance, savingStudentAttendance } = useCollection('studentAttendance', seedAttendance);
+  const { rows: allDetail, add: addDetail, update: updDetail, remove: delDetail, loadingAttendanceDetail, savingStudentAttendanceDetail } = useCollection('studentAttendanceDetail', seedAttendanceDetail);
   const [kelas, setKelas] = useState('TK');
   const summary = useMemo(() => allSummary.filter((s) => s.class === kelas), [allSummary, kelas]);
   const detail = useMemo(() => allDetail.filter((s) => s.class === kelas), [allDetail, kelas]);
   const sum = summary[0] || { present: 0, sick: 0, excused: 0, absent: 0, percent: 0 };
   return (
     <div>
-      <PageHeader title={'Absensi Siswa ' + kelas} subtitle="Rekap kehadiran dan daftar hadir per siswa dirinci per kelas untuk hari ini." />
+      <PageHeader title={'Absensi Siswa ' + kelas} subtitle="Kehadiran siswa hari ini." />
       <ClassFilter value={kelas} onChange={setKelas} />
       <SummaryCards items={[{ label: 'Hadir', value: sum.present || detail.filter((d) => d.status === 'Hadir').length }, { label: 'Sakit / Izin / Alpa', value: (sum.sick || 0) + (sum.excused || 0) + (sum.absent || 0) }, { label: 'Tingkat kehadiran', value: (sum.percent || 0) + '%' }]} />
-      <DataTable
+      <DataTable saving={savingStudentAttendance} loading={loadingAttendance}
         searchPlaceholder="Cari tanggal atau kelas..."
         title="Rekap Absensi"
         addLabel="Tambah Rekap"
@@ -104,7 +104,7 @@ export function StudentAttendancePage() {
         rows={summary}
       />
       <h2 className="mb-3 mt-6 font-semibold text-[#0c4a6e]">Daftar hadir per siswa - {kelas}</h2>
-      <DataTable
+      <DataTable saving={savingStudentAttendanceDetail} loading={loadingAttendanceDetail}
         searchPlaceholder="Cari nama atau NIS siswa..."
         title="Absensi Siswa"
         addLabel="Tambah Siswa"
@@ -129,11 +129,11 @@ export function StudentAttendancePage() {
 }
 
 export function TeacherAttendancePage() {
-  const { rows, add, update, remove } = useCollection('teacherAttendance', seedTeacherAttendance);
+  const { rows, add, update, remove, loadingTeacherAttendance, savingTeacherAttendance } = useCollection('teacherAttendance', seedTeacherAttendance);
   return (
     <div>
-      <PageHeader title="Absensi Guru" subtitle="Kehadiran guru dan tenaga pendidik beserta jam masuk dan pulang." />
-      <DataTable
+      <PageHeader title="Absensi Guru" subtitle="Jam masuk dan pulang guru." />
+      <DataTable saving={savingTeacherAttendance} loading={loadingTeacherAttendance}
         searchPlaceholder="Cari nama guru atau status..."
         title="Absensi Guru"
         addLabel="Tambah Absensi"
@@ -156,17 +156,17 @@ export function TeacherAttendancePage() {
 }
 
 export function GradesPage() {
-  const { rows: all, add, update, remove } = useCollection('grades', seedGrades);
+  const { rows: all, add, update, remove, loadingGrades, savingGrades } = useCollection('grades', seedGrades);
   const [kelas, setKelas] = useState('TK');
   const rows = useMemo(() => all.filter((g) => g.class === kelas), [all, kelas]);
   const avg = rows.length ? Math.round(rows.reduce((n, r) => n + (Number(r.total) || 0), 0) / rows.length) : 0;
   const best = rows.length ? Math.max(...rows.map((r) => Number(r.total) || 0)) : 0;
   return (
     <div>
-      <PageHeader title={'Nilai Siswa ' + kelas} subtitle="Nilai harian, tengah semester, dan akhir semester dirinci per kelas beserta nilai akhir dan predikat." />
+      <PageHeader title={'Nilai Siswa ' + kelas} subtitle="Nilai harian, UTS, dan UAS." />
       <ClassFilter value={kelas} onChange={setKelas} />
       <SummaryCards items={[{ label: 'Data nilai ' + kelas, value: rows.length }, { label: 'Rata-rata nilai', value: avg || '-' }, { label: 'Nilai tertinggi', value: best || '-' }]} />
-      <DataTable
+      <DataTable saving={savingGrades} loading={loadingGrades}
         searchPlaceholder="Cari nama, NIS, atau pelajaran..."
         title="Nilai"
         addLabel="Tambah Nilai"
@@ -196,17 +196,17 @@ export function GradesPage() {
 }
 
 export function ReportCardsPage() {
-  const { rows: all, add, update, remove } = useCollection('reportCards', seedReports);
+  const { rows: all, add, update, remove, loadingReportCards, savingReportCards } = useCollection('reportCards', seedReports);
   const [kelas, setKelas] = useState('TK');
   const rows = useMemo(() => all.filter((r) => r.class === kelas), [all, kelas]);
   const published = rows.filter((r) => r.status === 'Sudah Terbit').length;
   const avg = rows.length ? Math.round(rows.reduce((n, r) => n + (Number(r.average) || 0), 0) / rows.length) : 0;
   return (
     <div>
-      <PageHeader title={'Manajemen Rapor ' + kelas} subtitle="Penerbitan rapor siswa per kelas dan per semester beserta rata-rata, peringkat, dan kehadiran." />
+      <PageHeader title={'Manajemen Rapor ' + kelas} subtitle="Rapor per kelas dan semester." />
       <ClassFilter value={kelas} onChange={setKelas} />
       <SummaryCards items={[{ label: 'Rapor ' + kelas, value: rows.length }, { label: 'Sudah terbit', value: published }, { label: 'Rata-rata kelas', value: avg || '-' }]} />
-      <DataTable
+      <DataTable saving={savingReportCards} loading={loadingReportCards}
         searchPlaceholder="Cari nama siswa..."
         title="Rapor"
         addLabel="Tambah Rapor"
@@ -234,11 +234,11 @@ export function ReportCardsPage() {
 }
 
 export function CalendarPage() {
-  const { rows, add, update, remove } = useCollection('calendarEvents', seedCalendar);
+  const { rows, add, update, remove, loadingCalendar, savingCalendarEvents } = useCollection('calendarEvents', seedCalendar);
   return (
     <div>
-      <PageHeader title="Kalender Akademik" subtitle="Agenda akademik, ujian, libur, dan kegiatan keagamaan sekolah tahun ajaran ini." />
-      <DataTable
+      <PageHeader title="Kalender Akademik" subtitle="Agenda tahun ajaran ini." />
+      <DataTable saving={savingCalendarEvents} loading={loadingCalendar}
         searchPlaceholder="Cari agenda..."
         title="Agenda"
         addLabel="Tambah Agenda"
@@ -260,11 +260,11 @@ export function CalendarPage() {
 }
 
 export function HomeroomPage() {
-  const { rows, add, update, remove } = useCollection('homeroomAssignments', seedHomeroom);
+  const { rows, add, update, remove, loadingHomeroomAssignments, savingHomeroomAssignments } = useCollection('homeroomAssignments', seedHomeroom);
   return (
     <div>
-      <PageHeader title="Pengelolaan Wali Kelas" subtitle="Penunjukan wali kelas untuk setiap kelas pada tahun ajaran aktif." />
-      <DataTable
+      <PageHeader title="Wali Kelas" subtitle="Wali kelas tahun aktif." />
+      <DataTable saving={savingHomeroomAssignments} loading={loadingHomeroomAssignments}
         searchPlaceholder="Cari kelas atau nama wali kelas..."
         title="Wali Kelas"
         addLabel="Tambah Wali Kelas"
@@ -286,11 +286,11 @@ export function HomeroomPage() {
 }
 
 export function TeachingAssignmentsPage() {
-  const { rows, add, update, remove } = useCollection('teachingAssignments', seedTeaching);
+  const { rows, add, update, remove, loadingTeachingAssignments, savingTeachingAssignments } = useCollection('teachingAssignments', seedTeaching);
   return (
     <div>
-      <PageHeader title="Pengelolaan Guru Pengampu" subtitle="Penugasan guru pengampu mata pelajaran per kelas dan jadwal mengajarnya." />
-      <DataTable
+      <PageHeader title="Guru Pengampu" subtitle="Guru pengampu per kelas." />
+      <DataTable saving={savingTeachingAssignments} loading={loadingTeachingAssignments}
         searchPlaceholder="Cari guru, pelajaran, atau kelas..."
         title="Guru Pengampu"
         addLabel="Tambah Penugasan"

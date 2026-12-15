@@ -78,11 +78,11 @@ export const subjects = [
 ];
 
 export const parents = [
-  { id: 'OT1', name: 'H. Muhammad Ridwan', relation: 'Ayah', student: 'Aisyah Nurramadhani', phone: '0812-3456-7801', address: 'Garut' },
-  { id: 'OT2', name: 'Agus Setiawan', relation: 'Ayah', student: 'Citra Dewi Lestari', phone: '0857-5678-9013', address: 'Garut' },
-  { id: 'OT3', name: 'Hakim Abdullah', relation: 'Ayah', student: 'Fauzan Hakim Ramadhan', phone: '0821-6789-0124', address: 'Sukabumi' },
-  { id: 'OT4', name: 'Zahra Khairunnisa', relation: 'Ibu', student: 'Salsabila Zahra', phone: '0819-9012-3457', address: 'Garut' },
-  { id: 'OT5', name: 'Maulana Yusuf', relation: 'Ayah', student: 'Yusuf Maulana Iqbal', phone: '0817-2345-6780', address: 'Bandung' },
+  { id: 'OT1', name: 'H. Muhammad Ridwan', student: 'Aisyah Nurramadhani', phone: '0812-3456-7801', address: 'Garut' },
+  { id: 'OT2', name: 'Agus Setiawan', student: 'Citra Dewi Lestari', phone: '0857-5678-9013', address: 'Garut' },
+  { id: 'OT3', name: 'Hakim Abdullah', student: 'Fauzan Hakim Ramadhan', phone: '0821-6789-0124', address: 'Sukabumi' },
+  { id: 'OT4', name: 'Zahra Khairunnisa', student: 'Salsabila Zahra', phone: '0819-9012-3457', address: 'Garut' },
+  { id: 'OT5', name: 'Maulana Yusuf', student: 'Yusuf Maulana Iqbal', phone: '0817-2345-6780', address: 'Bandung' },
 ];
 
 export const academicYears = [

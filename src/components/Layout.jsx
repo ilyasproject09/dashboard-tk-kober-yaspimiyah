@@ -78,14 +78,14 @@ function Logo({ compact = false }) {
   if (broken) {
     return (
       <div className="flex items-center gap-3">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white text-xs font-semibold text-[#0284c7]">TK<br />IT</div>
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded bg-white text-xs font-semibold text-[#0284c7]">TK<br />IT</div>
         {!compact && <div><p className="font-semibold leading-tight text-white">TK Kober</p><p className="text-[11px] font-semibold text-[#e0f2fe]">YASPIMIYAH</p></div>}
       </div>
     );
   }
   return (
     <div className="flex items-center gap-3">
-      <img src="/logo-tk.png" alt="Logo TK Kober Yaspimiyah" onError={() => setBroken(true)} className="h-12 w-12 shrink-0 rounded-2xl border border-[#e0f2fe] bg-white object-contain p-1" />
+      <img src="/logo-tk.png" alt="Logo TK Kober Yaspimiyah" onError={() => setBroken(true)} className="h-12 w-12 shrink-0 rounded border border-[#e0f2fe] bg-white object-contain p-1" />
       {!compact && <div><p className="font-semibold leading-tight text-white">TK Kober Yaspimiyah</p><p className="text-[11px] font-semibold tracking-wide text-[#e0f2fe]">SISTEM INFORMASI SEKOLAH</p></div>}
     </div>
   );
@@ -109,7 +109,7 @@ export default function Layout({ user, onLogout, unread = 2 }) {
                 const Icon = item.icon;
                 const active = location.pathname === item.to;
                 return (
-                  <NavLink key={item.to} to={item.to} onClick={() => setOpen(false)} className={({ isActive }) => `flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-semibold transition ${isActive ? 'bg-white text-[#0c4a6e] shadow-lg shadow-sky-950/30' : 'text-sky-50 hover:bg-white/10 hover:text-white'}`}>
+                  <NavLink key={item.to} to={item.to} onClick={() => setOpen(false)} className={({ isActive }) => `flex items-center gap-3 rounded px-3 py-2.5 text-sm font-semibold transition ${isActive ? 'bg-white text-[#0c4a6e] shadow-lg shadow-sky-950/30' : 'text-sky-50 hover:bg-white/10 hover:text-white'}`}>
                     <span className={`inline-flex shrink-0 ${active ? 'text-[#0369a1]' : (item.color || 'text-sky-300')}`}><Icon size={18} /></span> {item.label}
                   </NavLink>
                 );
@@ -119,7 +119,7 @@ export default function Layout({ user, onLogout, unread = 2 }) {
         ))}
       </nav>
       <div className="border-t border-white/20 p-3">
-        <div className="rounded-2xl bg-white p-3">
+        <div className="rounded bg-white p-3">
           <p className="text-sm font-semibold text-[#0c4a6e]">{user?.name}</p>
           <p className="text-xs font-semibold text-[#0ea5e9]">{user?.role}</p>
           <button onClick={onLogout} className="mt-3 inline-flex items-center gap-2 rounded-full bg-white px-3 py-2 text-xs font-semibold text-red-600 ring-1 ring-red-100 transition hover:bg-red-50"><LogOut size={15} /> Keluar</button>
@@ -141,7 +141,7 @@ export default function Layout({ user, onLogout, unread = 2 }) {
         <header className="sticky top-0 z-30 border-b border-[#e0f2fe] bg-white/90 backdrop-blur">
           <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-3 py-3 sm:px-4 md:px-6">
             <div className="flex items-center gap-3">
-              <button onClick={() => setOpen(true)} className="rounded-xl bg-[#e0f2fe] p-2 text-[#0c4a6e] lg:hidden" aria-label="Buka menu"><Menu size={20} /></button>
+              <button onClick={() => setOpen(true)} className="rounded bg-[#e0f2fe] p-2 text-[#0c4a6e] lg:hidden" aria-label="Buka menu"><Menu size={20} /></button>
               <div>
                 <p className="truncate text-[10px] font-semibold uppercase tracking-wide text-[#0ea5e9] sm:text-[11px]">Tahun Ajaran 2026/2027 · Ganjil</p>
                 <p className="truncate font-semibold text-[#0c4a6e]">{current}</p>

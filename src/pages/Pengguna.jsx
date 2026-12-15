@@ -1,14 +1,16 @@
 import { useState } from 'react';
 import { useCollection } from '../lib/crud';
 import { roles as seedRoles, users as seedUsers } from '../data/dummy';
-import { Badge, Card, CrudModal, DataTable, PageHeader } from '../components/ui';
+import { Badge, Card, CrudModal, DataTable, PageHeader, SkeletonLoading } from '../components/ui';
+import { store } from '../app/store';
+import { confirmWithStore } from '../app/popupSlice';
 
 export function UsersPage() {
-  const { rows, add, update, remove } = useCollection('users', seedUsers);
+  const { rows, add, update, remove, loadingUsers, savingUsers } = useCollection('users', seedUsers);
   return (
     <div>
-      <PageHeader title="Manajemen Akun Pengguna" subtitle="Akun pengguna sistem beserta peran dan status aktifnya. Login saat ini masih contoh. Perubahan akun tersimpan di database." />
-      <DataTable
+      <PageHeader title="Akun Pengguna" subtitle="Akun dan peran pengguna." />
+      <DataTable saving={savingUsers} loading={loadingUsers}
         searchPlaceholder="Cari nama, username, email, atau peran…"
         title="Akun Pengguna"
         addLabel="Tambah Akun"
@@ -33,7 +35,7 @@ export function UsersPage() {
 }
 
 export function RolesPage() {
-  const { rows, add, update, remove } = useCollection('roles', seedRoles);
+  const { rows, add, update, remove, loadingRoles, savingRoles } = useCollection('roles', seedRoles);
   const [modal, setModal] = useState(null);
   const fields = [
     { key: 'id', label: 'Kode Role', required: true, placeholder: 'R-GURU' },
@@ -44,7 +46,8 @@ export function RolesPage() {
   ];
   return (
     <div>
-      <PageHeader title="Role dan Hak Akses" subtitle="Peran pengguna di sistem: Admin, Kepala Sekolah, Guru, Siswa, dan Orang Tua, beserta batas aksesnya." actionLabel="Tambah Role" onAction={() => setModal({ mode: 'add', row: {} })} />
+      <PageHeader title="Role dan Hak Akses" subtitle="Peran dan batas aksesnya." actionLabel="Tambah Role" onAction={() => setModal({ mode: 'add', row: {} })} />
+      {loadingRoles ? <SkeletonLoading label="Memuat data..." rows={4} /> : (<>
       <div className="mb-3 flex justify-end">
       </div>
       <div className="grid grid-cols-2 gap-2.5 sm:gap-4 xl:grid-cols-3">
@@ -55,20 +58,20 @@ export function RolesPage() {
               <Badge>{role.users} pengguna</Badge>
             </div>
             <p className="mt-2 text-[13px] leading-5 text-[#57707f]">{role.description}</p>
-            <div className="mt-3 rounded-2xl bg-[#f0f9ff] p-3 text-sm">
+            <div className="mt-3 rounded-md bg-[#f0f9ff] p-3 text-sm">
               <p className="text-[11px] font-semibold uppercase tracking-wide text-[#0ea5e9]">Hak akses</p>
               <p className="mt-1 font-semibold text-[#0c4a6e]">{role.permissions}</p>
             </div>
             <div className="mt-3 flex gap-2">
               <button type="button" onClick={() => setModal({ mode: 'edit', row: role })} className="rounded-full bg-amber-100 px-3 py-1.5 text-xs font-semibold text-amber-800 hover:bg-amber-200">Edit</button>
-              <button type="button" onClick={() => { if (window.confirm('Hapus role "' + role.name + '"?')) remove(role.id); }} className="rounded-full bg-red-100 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-200">Hapus</button>
+              <button type="button" onClick={async () => { if (await confirmWithStore(store, { title: 'Hapus Data', message: 'Hapus role "' + role.name + '"? Tindakan ini tidak bisa dibatalkan.', confirmLabel: 'Ya, Hapus' })) remove(role.id); }} className="rounded-full bg-red-100 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-200">Hapus</button>
             </div>
           </Card>
         ))}
         {rows.length === 0 && <Card className="text-center text-sm font-medium text-[#6b7f8c]">Belum ada role. Tekan Tambah Role untuk membuat role baru.</Card>}
-      </div>
+      </div></>)}
       {modal && (
-        <CrudModal title={(modal.mode === 'add' ? 'Tambah' : 'Edit') + ' Role'} fields={fields} initial={modal.row} onClose={() => setModal(null)} onSave={(v) => { if (modal.mode === 'add') add(v); else update(modal.row.id, v); setModal(null); }} />
+        <CrudModal saving={savingRoles} title={(modal.mode === 'add' ? 'Tambah' : 'Edit') + ' Role'} fields={fields} initial={modal.row} onClose={() => setModal(null)} onSave={(v) => { if (modal.mode === 'add') add(v); else update(modal.row.id, v); setModal(null); }} />
       )}
     </div>
   );

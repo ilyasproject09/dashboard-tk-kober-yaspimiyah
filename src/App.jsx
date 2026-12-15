@@ -21,6 +21,8 @@ import ReportsPage from './pages/Laporan';
 import SettingsPage from './pages/Pengaturan';
 import { school } from './data/dummy';
 import { useCollection } from './lib/crud';
+import { store } from './app/store';
+import { showNotice } from './app/popupSlice';
 import { supabase, supabaseSiap } from './lib/supabase';
 
 const ROLE_LABEL = {
@@ -31,7 +33,7 @@ const ROLE_LABEL = {
 function ConfigNotice() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-[#f0f9ff] px-4">
-      <div className="w-full max-w-lg rounded-3xl border border-[#e0f2fe] bg-white p-6 shadow-xl">
+      <div className="w-full max-w-lg rounded-md border border-[#e0f2fe] bg-white p-6 shadow-xl sm:rounded-lg">
         <AlertTriangle className="text-amber-500" size={30} />
         <h1 className="mt-3 text-xl font-semibold text-[#0c4a6e]">Supabase belum diatur</h1>
         <p className="mt-2 text-sm leading-6 text-[#57707f]">
@@ -45,8 +47,11 @@ function ConfigNotice() {
 
 function LoadingScreen() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#f0f9ff]">
-      <Loader2 className="animate-spin text-[#0ea5e9]" size={34} />
+    <div className="flex min-h-screen items-center justify-center bg-[#f0f9ff] px-4">
+      <div className="flex flex-col items-center gap-3 text-center">
+        <Loader2 className="animate-spin text-[#0ea5e9]" size={34} />
+        <p className="text-sm font-semibold text-[#0369a1]">Memuat data...</p>
+      </div>
     </div>
   );
 }
@@ -60,22 +65,26 @@ function Login() {
   const submit = async (e) => {
     e.preventDefault();
     setError('');
+    const showLoginError = (message) => {
+      setError(message);
+      store.dispatch(showNotice({ kind: 'warning', title: 'Gagal Masuk', message }));
+    };
     if (email.trim().length < 3 || password.length < 4) {
-      setError('Isi email dan kata sandi terlebih dahulu.');
+      showLoginError('Isi email dan kata sandi terlebih dahulu.');
       return;
     }
     setBusy(true);
     const { error: authError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
     setBusy(false);
-    if (authError) setError('Email atau kata sandi salah.');
+    if (authError) showLoginError('Email atau kata sandi salah.');
   };
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-[#e0f2fe] via-[#f0f9ff] to-white px-4 py-10">
       <div className="w-full max-w-md">
-        <div className="rounded-[2rem] border border-[#e0f2fe] bg-white p-6 shadow-[0_24px_60px_-24px_rgba(20,83,45,0.45)] md:p-8">
+        <div className="rounded-md border border-[#e0f2fe] bg-white p-6 shadow-[0_24px_60px_-24px_rgba(20,83,45,0.45)] sm:rounded-lg md:p-8">
           <div className="mb-6 text-center">
-            <img src="/logo-tk.png" alt="Logo TK Kober Yaspimiyah" className="mx-auto h-24 w-24 rounded-3xl border border-[#e0f2fe] bg-white object-contain p-2" />
+            <img src="/logo-tk.png" alt="Logo TK Kober Yaspimiyah" className="mx-auto h-24 w-24 rounded-md border border-[#e0f2fe] bg-white object-contain p-2 sm:rounded-lg" />
             <h1 className="mt-4 text-2xl font-semibold text-[#0c4a6e]">Dashboard {school.name}</h1>
             <p className="mt-1 text-sm font-semibold text-[#6b7f8c]">Sistem Informasi Manajemen Sekolah</p>
             <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#e0f2fe] px-3 py-1 text-[11px] font-semibold text-[#0369a1]">
@@ -85,19 +94,19 @@ function Login() {
           <form onSubmit={submit} className="space-y-3">
             <label className="block">
               <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-[#0369a1]">Email</span>
-              <span className="flex items-center gap-2 rounded-2xl border border-[#e0f2fe] bg-[#f0f9ff] px-4 focus-within:border-[#0ea5e9] focus-within:bg-white">
+              <span className="flex items-center gap-2 rounded border border-[#e0f2fe] bg-[#f0f9ff] px-4 focus-within:border-[#0ea5e9] focus-within:bg-white sm:rounded-md">
                 <Mail size={17} className="shrink-0 text-[#0ea5e9]" />
                 <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="w-full bg-transparent py-3 text-sm font-semibold text-[#0c4a6e] outline-none" placeholder="admin@wali.tkkober-yaspimiyah.sch.id" autoComplete="username" />
               </span>
             </label>
             <label className="block">
               <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-[#0369a1]">Kata Sandi</span>
-              <span className="flex items-center gap-2 rounded-2xl border border-[#e0f2fe] bg-[#f0f9ff] px-4 focus-within:border-[#0ea5e9] focus-within:bg-white">
+              <span className="flex items-center gap-2 rounded border border-[#e0f2fe] bg-[#f0f9ff] px-4 focus-within:border-[#0ea5e9] focus-within:bg-white sm:rounded-md">
                 <Lock size={17} className="shrink-0 text-[#0ea5e9]" />
                 <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} className="w-full bg-transparent py-3 text-sm font-semibold text-[#0c4a6e] outline-none" placeholder="Kata sandi akun" autoComplete="current-password" />
               </span>
             </label>
-            {error && <p className="rounded-2xl bg-red-50 px-4 py-2.5 text-sm font-semibold text-red-600">{error}</p>}
+            {error && <p className="rounded-md bg-red-50 px-4 py-2.5 text-sm font-semibold text-red-600">{error}</p>}
             <button disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-full bg-[#0ea5e9] py-3 text-sm font-semibold text-white shadow-lg shadow-sky-600/25 transition hover:bg-[#0284c7] disabled:opacity-60">
               {busy ? <Loader2 size={17} className="animate-spin" /> : <LogIn size={17} />} Masuk ke Dashboard
             </button>
@@ -172,7 +181,7 @@ export default function App() {
       return;
     }
     let active = true;
-    setProfileLoading(true);
+    setProfileLoading((prev) => prev || !profile);
     setProfileError('');
     supabase.from('profiles')
       .select('id, username, full_name, role, is_active')
@@ -182,12 +191,14 @@ export default function App() {
         if (!active) return;
         setProfileLoading(false);
         if (error || !data) {
+          if (profile) return;
           setProfileError('Profil akun tidak ditemukan: ' + (error?.message || 'tidak ada data'));
           return;
         }
         setProfile({ ...data, email: session.user.email || '' });
       });
     return () => { active = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session]);
 
   const logout = async () => {
@@ -205,7 +216,7 @@ export default function App() {
   if (profileError) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#f0f9ff] px-4">
-        <div className="w-full max-w-md rounded-3xl border border-[#e0f2fe] bg-white p-6 text-center shadow-xl">
+        <div className="w-full max-w-md rounded-md border border-[#e0f2fe] bg-white p-6 text-center shadow-xl sm:rounded-lg">
           <ShieldCheck className="mx-auto text-red-500" size={34} />
           <h1 className="mt-3 text-lg font-semibold text-[#0c4a6e]">Akses ditolak</h1>
           <p className="mt-2 text-sm leading-6 text-[#57707f]">{profileError}</p>

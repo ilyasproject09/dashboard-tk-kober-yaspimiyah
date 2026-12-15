@@ -3,6 +3,8 @@ import { DatabaseBackup, RotateCcw, Save } from 'lucide-react';
 import { downloadText, useCollection } from '../lib/crud';
 import { academicYears as seedYears, semesters as seedSemesters } from '../data/dummy';
 import { Badge, Card, PageHeader } from '../components/ui';
+import { store } from '../app/store';
+import { confirmWithStore } from '../app/popupSlice';
 
 const KEY = 'tk-settings';
 
@@ -14,7 +16,7 @@ function loadSettings() {
   return {};
 }
 
-const inputCls = 'w-full rounded-2xl border border-[#e0f2fe] bg-[#f0f9ff] px-3 py-2.5 text-[13px] text-[#0c4a6e] outline-none focus:border-[#0ea5e9] focus:bg-white';
+const inputCls = 'w-full rounded-md border border-[#e0f2fe] bg-[#f0f9ff] px-3 py-2.5 text-[13px] text-[#0c4a6e] outline-none focus:border-[#0ea5e9] focus:bg-white';
 const labelCls = 'mb-1 block text-[11px] font-semibold uppercase tracking-wide text-[#0369a1]';
 
 function Field({ label, ...props }) {
@@ -29,8 +31,8 @@ function Field({ label, ...props }) {
 export default function Pengaturan() {
   const [tab, setTab] = useState('Profil Sekolah');
   const [saved, setSaved] = useState(false);
-  const { rows: years } = useCollection('academicYears', seedYears);
-  const { rows: semesters } = useCollection('semesters', seedSemesters);
+  const { rows: years, loadingYears, savingAcademicYears } = useCollection('academicYears', seedYears);
+  const { rows: semesters, loadingSemesters, savingSemesters } = useCollection('semesters', seedSemesters);
 
   const defaults = useMemo(() => ({
     schoolName: '', npsn: '', address: '', phone: '', email: '',
@@ -59,8 +61,9 @@ export default function Pengaturan() {
     downloadText('backup-tk-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify({ tanggal: new Date().toISOString(), data }, null, 2), 'application/json;charset=utf-8');
   };
 
-  const resetAll = () => {
-    if (!window.confirm('Hapus semua data di browser ini? Tindakan ini tidak bisa dibatalkan.')) return;
+  const resetAll = async () => {
+    const ok = await confirmWithStore(store, { title: 'Hapus Semua Data', message: 'Hapus semua data di browser ini? Tindakan ini tidak bisa dibatalkan.', confirmLabel: 'Ya, Hapus Semua' });
+    if (!ok) return;
     Object.keys(localStorage).filter((k) => k.startsWith('tk-')).forEach((k) => localStorage.removeItem(k));
     window.location.reload();
   };
@@ -69,7 +72,7 @@ export default function Pengaturan() {
 
   return (
     <div>
-      <PageHeader title="Pengaturan Sistem" subtitle="Profil sekolah, tahun dan semester aktif, identitas, pencadangan data, dan pengaturan sistem. Perubahan tersimpan di browser ini." />
+      <PageHeader title="Pengaturan Sistem" subtitle="Profil, periode aktif, dan sistem." />
 
       <div className="mb-4 flex flex-wrap gap-2">
         {tabs.map((t) => (
@@ -100,10 +103,10 @@ export default function Pengaturan() {
                   {years.map((y) => <option key={y.id} value={y.year}>{y.year}</option>)}
                 </select>
               </label>
-              <div className="rounded-2xl bg-[#f0f9ff] p-4">
+              <div className="rounded-md bg-[#f0f9ff] p-4">
                 <p className="text-[11px] font-semibold uppercase tracking-wide text-[#0369a1]">Saat ini dipakai</p>
                 <p className="mt-1 font-semibold text-[#0c4a6e]">Tahun ajaran {values.activeYear}</p>
-                <p className="text-sm text-[#57707f]">Diubah dari daftar tahun ajaran pada Data Master bila belum ada.</p>
+                <p className="text-sm text-[#57707f]">Atur di Data Master.</p>
               </div>
             </div>
           )}
@@ -119,10 +122,10 @@ export default function Pengaturan() {
                   <option value="Genap">Genap</option>
                 </select>
               </label>
-              <div className="rounded-2xl bg-[#f0f9ff] p-4">
+              <div className="rounded-md bg-[#f0f9ff] p-4">
                 <p className="text-[11px] font-semibold uppercase tracking-wide text-[#0369a1]">Saat ini dipakai</p>
                 <p className="mt-1 font-semibold text-[#0c4a6e]">Semester {values.activeSemester} · {values.activeYear}</p>
-                <p className="text-sm text-[#57707f]">Judul dan ringkasan memakai tahun dan semester ini.</p>
+                <p className="text-sm text-[#57707f]">Judul memakai periode ini.</p>
               </div>
             </div>
           )}
@@ -132,18 +135,18 @@ export default function Pengaturan() {
               <Field label="Nama Resmi" value={values.schoolName} onChange={(e) => set('schoolName', e.target.value)} />
               <Field label="NPSN" value={values.npsn} onChange={(e) => set('npsn', e.target.value)} />
               <Field label="Alamat Resmi" value={values.address} onChange={(e) => set('address', e.target.value)} />
-              <div className="rounded-2xl bg-[#f0f9ff] p-4">
+              <div className="rounded-md bg-[#f0f9ff] p-4">
                 <p className="text-[11px] font-semibold uppercase tracking-wide text-[#0369a1]">Logo</p>
-                <p className="mt-1 flex items-center gap-2 font-semibold text-[#0c4a6e]"><img src="/logo-tk.png" alt="Logo" className="h-9 w-9 rounded-xl bg-white object-contain p-1" /> Logo TK Kober Yaspimiyah</p>
+                <p className="mt-1 flex items-center gap-2 font-semibold text-[#0c4a6e]"><img src="/logo-tk.png" alt="Logo" className="h-9 w-9 rounded bg-white object-contain p-1" /> Logo TK Kober Yaspimiyah</p>
               </div>
             </div>
           )}
 
           {tab === 'Backup' && (
             <div>
-              <p className="max-w-xl text-sm leading-6 text-[#57707f]">Unduh seluruh data (termasuk hasil tambah, edit, dan hapus Anda) sebagai berkas JSON. Simpan berkas itu sebagai cadangan.</p>
+              <p className="max-w-xl text-sm leading-6 text-[#57707f]">Unduh data sebagai JSON cadangan.</p>
               <div className="mt-4 flex flex-wrap gap-2">
-                <button type="button" onClick={backup} className="inline-flex items-center gap-2 rounded-full bg-[#0ea5e9] px-4 py-2.5 text-sm font-semibold text-white shadow hover:bg-[#0284c7]"><DatabaseBackup size={16} /> Unduh Backup JSON</button>
+                <button type="button" onClick={backup} className="inline-flex items-center gap-2 rounded-full bg-[#0ea5e9] px-4 py-2.5 text-sm font-semibold text-white shadow hover:bg-[#0284c7]"><DatabaseBackup size={16} /> Unduh Backup</button>
                 <button type="button" onClick={resetAll} className="inline-flex items-center gap-2 rounded-full bg-red-100 px-4 py-2.5 text-sm font-semibold text-red-700 hover:bg-red-200"><RotateCcw size={16} /> Hapus Semua Data</button>
               </div>
             </div>
@@ -161,7 +164,7 @@ export default function Pengaturan() {
                   </select>
                 </label>
               ))}
-              <div className="rounded-2xl bg-[#f0f9ff] p-4">
+              <div className="rounded-md bg-[#f0f9ff] p-4">
                 <p className="text-[11px] font-semibold uppercase tracking-wide text-[#0369a1]">Status</p>
                 <p className="mt-1"><Badge tone={values.maintenance === 'Aktif' ? 'yellow' : 'green'}>{values.maintenance === 'Aktif' ? 'Dalam perawatan' : 'Sistem normal'}</Badge></p>
               </div>

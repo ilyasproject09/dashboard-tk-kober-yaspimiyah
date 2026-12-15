@@ -41,7 +41,7 @@ function MiniCalendar({ events }) {
           if (!d) return <span key={'e' + i} />;
           const ev = byDate[keyOf(d)];
           return (
-            <span key={d} title={ev ? ev.title : ''} className={`flex aspect-square items-center justify-center rounded-xl text-xs font-semibold ${isToday(d) ? 'bg-[#0ea5e9] text-white' : ev ? 'bg-amber-100 text-amber-800 ring-1 ring-amber-300' : 'text-[#33523f]'}`}>{d}</span>
+            <span key={d} title={ev ? ev.title : ''} className={`flex aspect-square items-center justify-center rounded text-xs font-semibold ${isToday(d) ? 'bg-[#0ea5e9] text-white' : ev ? 'bg-amber-100 text-amber-800 ring-1 ring-amber-300' : 'text-[#33523f]'}`}>{d}</span>
           );
         })}
       </div>
@@ -55,14 +55,14 @@ function MiniCalendar({ events }) {
 }
 
 export default function Dashboard() {
-  const { rows: classes } = useCollection('classes', seedClasses);
-  const { rows: teachers } = useCollection('teachers', seedTeachers);
-  const { rows: subjects } = useCollection('subjects', seedSubjects);
-  const { rows: students } = useCollection('students', seedStudents);
-  const { rows: announcements } = useCollection('announcements', seedAnnouncements);
-  const { rows: activities } = useCollection('activities', seedActivities);
-  const { rows: notifications } = useCollection('notifications', seedNotifications);
-  const { rows: calendar } = useCollection('calendarEvents', seedCalendar);
+  const { rows: classes, loadingClasses, savingClasses } = useCollection('classes', seedClasses);
+  const { rows: teachers, loadingTeachers, savingTeachers } = useCollection('teachers', seedTeachers);
+  const { rows: subjects, loadingSubjects, savingSubjects } = useCollection('subjects', seedSubjects);
+  const { rows: students, loadingStudents, savingStudents } = useCollection('students', seedStudents);
+  const { rows: announcements, loadingAnnouncements, savingAnnouncements } = useCollection('announcements', seedAnnouncements);
+  const { rows: activities, loadingActivities, savingActivities } = useCollection('activities', seedActivities);
+  const { rows: notifications, loadingNotifications, savingNotifications } = useCollection('notifications', seedNotifications);
+  const { rows: calendar, loadingCalendar, savingCalendarEvents } = useCollection('calendarEvents', seedCalendar);
 
   const perClass = classes.map((c) => { const list = students.filter((s) => s.class === c.name); return { name: c.name, total: list.length, male: list.filter((s) => s.gender === 'L').length, female: list.filter((s) => s.gender === 'P').length }; });
   const totalStudents = students.length;
@@ -72,13 +72,13 @@ export default function Dashboard() {
   const cards = [
     { label: 'Total Siswa', value: totalStudents, note: 'TK dan Kober', bg: 'bg-sky-500', icon: UserRound },
     { label: 'Guru dan Staf', value: teachers.length, note: 'Tenaga pendidik aktif', bg: 'bg-teal-500', icon: BarChart3 },
-    { label: 'Jumlah Kelas', value: classes.length, note: 'Rombel tahun ini', bg: 'bg-violet-500', icon: CalendarDays },
+    { label: 'Jumlah Kelas', value: classes.length, note: 'Kelas tahun ini', bg: 'bg-violet-500', icon: CalendarDays },
     { label: 'Mata Pelajaran', value: subjects.length, note: 'Kurikulum sekolah', bg: 'bg-amber-500', icon: Megaphone },
   ];
 
   return (
     <div>
-      <PageHeader title="Dashboard Utama" subtitle="Ringkasan TK Kober Yaspimiyah tahun ajaran 2026/2027 semester ganjil. Angka mengikuti data yang Anda ubah di halaman lain." />
+      <PageHeader title="Dashboard Utama" subtitle="Tahun ajaran 2026/2027 · Semester ganjil" />
 
       <div className="grid grid-cols-2 gap-2.5 sm:gap-4 xl:grid-cols-4">
         {cards.map((c) => (
@@ -89,7 +89,7 @@ export default function Dashboard() {
                 <p className="mt-1 text-2xl font-semibold text-[#0c4a6e] sm:text-3xl">{c.value}</p>
                 <p className="mt-1 text-xs text-[#6b7f8c]">{c.note}</p>
               </div>
-              <span className={`shrink-0 rounded-2xl ${c.bg} p-2 text-white shadow-lg sm:p-3`}><c.icon size={20} /></span>
+              <span className={`shrink-0 rounded-md ${c.bg} p-2 text-white shadow-lg sm:p-3`}><c.icon size={20} /></span>
             </div>
           </Card>
         ))}
@@ -100,7 +100,7 @@ export default function Dashboard() {
         <Card>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-semibold text-[#0c4a6e]">Siswa per kelas</h2>
-            <Badge tone="green">{unread} notifikasi belum dibaca</Badge>
+            <Badge tone="green">{unread} belum dibaca</Badge>
           </div>
           <div className="mt-5 space-y-4 sm:space-y-5">
             {perClass.map((c, i) => {
@@ -118,14 +118,14 @@ export default function Dashboard() {
             })}
             {perClass.length === 0 && <p className="text-sm text-[#6b7f8c]">Belum ada data kelas.</p>}
           </div>
-          <p className="mt-4 text-xs text-[#6b7f8c]">Jumlah tiap kelas dihitung langsung dari Data Siswa, jadi selalu sama dengan halaman Data Siswa. Data dirinci pada Data Siswa.</p>
+          <p className="mt-3 text-xs text-[#6b7f8c]">Ikuti Data Siswa.</p>
         </Card>
 
         <Card>
           <h2 className="font-semibold text-[#0c4a6e]">Kegiatan mendatang</h2>
           <div className="mt-3 space-y-3">
             {activities.slice(0, 3).map((a) => (
-              <article key={a.id} className="flex items-center justify-between gap-3 rounded-2xl bg-[#f0f9ff] p-3">
+              <article key={a.id} className="flex items-center justify-between gap-3 rounded-md bg-[#f0f9ff] p-3">
                 <div>
                   <h3 className="text-sm font-semibold text-[#0c4a6e]">{a.title}</h3>
                   <p className="text-xs text-[#57707f]">{a.place}</p>
@@ -145,7 +145,7 @@ export default function Dashboard() {
           <h2 className="flex items-center gap-2 font-semibold text-[#0c4a6e]"><Bell size={18} className="text-[#0ea5e9]" /> Notifikasi terbaru</h2>
           <div className="mt-3 space-y-3">
             {notifications.slice(0, 4).map((n) => (
-              <div key={n.id} className="rounded-2xl bg-[#f0f9ff] p-3">
+              <div key={n.id} className="rounded-md bg-[#f0f9ff] p-3">
                 <p className="text-[13px] font-semibold text-[#0c4a6e]">{n.title}</p>
                 <p className="mt-0.5 line-clamp-2 text-xs leading-5 text-[#57707f]">{n.message}</p>
                 <p className="mt-1 text-[11px] font-semibold text-[#0ea5e9]">{n.time}</p>
@@ -161,7 +161,7 @@ export default function Dashboard() {
           <h2 className="font-semibold text-[#0c4a6e]">Pengumuman terbaru</h2>
           <div className="mt-3 space-y-3">
             {announcements.slice(0, 3).map((a) => (
-              <article key={a.id} className="rounded-2xl border border-[#e0f2fe] p-3">
+              <article key={a.id} className="rounded-md border border-[#e0f2fe] p-3">
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="text-sm font-semibold text-[#0c4a6e]">{a.title}</h3>
                   <Badge>{a.category}</Badge>
@@ -179,7 +179,7 @@ export default function Dashboard() {
           <div className="mt-3">
             <MiniCalendar events={calendar} />
           </div>
-          <p className="mt-3 text-xs leading-5 text-[#6b7f8c]">Tanggal berwarna kuning memiliki agenda. Arahkan kursor untuk melihat judul agenda. Tombol panah mengganti bulan.</p>
+          <p className="mt-3 text-xs text-[#6b7f8c]">Tanggal kuning = ada agenda.</p>
         </Card>
       </div>
     </div>

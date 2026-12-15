@@ -43,17 +43,17 @@ const studentFields = [
   { key: 'gender', label: 'Jenis Kelamin', type: 'select', options: ['Laki-laki', 'Perempuan'] },
   { key: 'birthPlace', label: 'Tempat Lahir' },
   { key: 'birth', label: 'Tanggal Lahir', type: 'dateScroll' },
-  { key: 'address', label: 'Alamat', full: true },
-  { key: 'parent', label: 'Orang Tua / Wali' },
-  { key: 'parentPhone', label: 'Telepon Orang Tua' },
+  { key: 'address', label: 'Alamat', full: true, required: true },
+  { key: 'parent', label: 'Nama Orang Tua / Wali', required: true },
+  { key: 'parentPhone', label: 'No. Telepon Wali', required: true },
   { key: 'status', label: 'Status', type: 'select', options: statusOptions },
 ];
 
 const normStudent = (r) => ({ ...r, gender: r.gender === 'Laki-laki' ? 'L' : r.gender === 'Perempuan' ? 'P' : (r.gender || 'L') });
 
 export function StudentsPage() {
-  const { rows: allStudents, add, update, remove, error } = useCollection('students', seedStudents);
-  const { rows: allClasses, error: classesError } = useCollection('classes', seedClasses);
+  const { rows: allStudents, add, update, remove, loadingStudents, savingStudents } = useCollection('students', seedStudents);
+  const { rows: allClasses, loadingClasses, savingClasses } = useCollection('classes', seedClasses);
   const classOptions = useMemo(
     () => (allClasses.length ? allClasses.map((c) => c.name) : [...gradeLevels]),
     [allClasses]
@@ -81,12 +81,8 @@ export function StudentsPage() {
 
   return (
     <div>
-      <PageHeader title={'Data Siswa ' + activeKelas} subtitle={'Daftar siswa ' + activeKelas + ' tahun ajaran 2026/2027. Pilih kelas untuk melihat siswanya sendiri. Klik nama siswa untuk melihat detailnya. Tambah, edit, dan hapus tersimpan di database.'} actionLabel="Tambah Siswa" onAction={() => document.getElementById('btn-students-add')?.click()} />
-      {(error || classesError) && (
-        <div className="mb-4 rounded-2xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
-          Gagal memuat data siswa: {error || classesError}
-        </div>
-      )}
+            <PageHeader title={'Data Siswa ' + activeKelas} subtitle={'Siswa ' + activeKelas + ' · 2026/2027'} actionLabel="Tambah Siswa" onAction={() => document.getElementById('btn-students-add')?.click()} />
+
       <ClassFilter value={activeKelas} options={classNames} onChange={(g) => { setKelas(g); setSelected(null); }} />
       <SummaryCards items={[
         { label: 'Jumlah siswa ' + activeKelas, value: rows.length + ' siswa' },
@@ -103,7 +99,7 @@ export function StudentsPage() {
         ))}
       </div>
 
-      <DataTable
+      <DataTable saving={savingStudents} loading={loadingStudents}
         searchPlaceholder="Cari nama, NIS, atau NISN siswa..."
         title="Siswa"
         addLabel="Tambah Siswa"
@@ -140,7 +136,7 @@ export function StudentsPage() {
               ['Tanggal lahir', selected.birth], ['Tempat lahir', selected.birthPlace], ['Alamat', selected.address],
               ['Wali / Orang tua', selected.parent], ['Telepon orang tua', selected.parentPhone || selected.phone],
             ].map(([label, value]) => (
-              <div key={label} className="rounded-2xl bg-[#f0f9ff] p-3">
+              <div key={label} className="rounded-md bg-[#f0f9ff] p-3">
                 <p className="text-[11px] font-semibold uppercase tracking-wide text-[#0369a1]">{label}</p>
                 <p className="mt-1 text-sm font-semibold text-[#0c4a6e]">{value || '-'}</p>
               </div>
@@ -154,11 +150,11 @@ export function StudentsPage() {
 }
 
 export function TeachersPage() {
-  const { rows, add, update, remove } = useCollection('teachers', seedTeachers);
+  const { rows, add, update, remove, loadingTeachers, savingTeachers } = useCollection('teachers', seedTeachers);
   return (
     <div>
-      <PageHeader title="Data Guru" subtitle="Guru dan tenaga pendidik beserta mata pelajaran dan kelas binaannya. Perubahan tersimpan di database." />
-      <DataTable
+      <PageHeader title="Data Guru" subtitle="Guru dan tenaga pendidik." />
+      <DataTable saving={savingTeachers} loading={loadingTeachers}
         searchPlaceholder="Cari nama, NIP, atau mata pelajaran…"
         title="Guru"
         addLabel="Tambah Guru"
@@ -168,13 +164,12 @@ export function TeachersPage() {
           { key: 'subject', label: 'Mata Pelajaran', required: true },
           { key: 'homeroom', label: 'Wali Kelas', type: 'select', options: [...gradeLevels, '-'] },
           { key: 'phone', label: 'Telepon' },
-          { key: 'status', label: 'Status', type: 'select', options: statusOptions },
         ]}
         onAdd={add} onEdit={update} onDelete={remove}
         columns={[
           { key: 'name', label: 'Nama Guru' }, { key: 'nip', label: 'NIP' }, { key: 'subject', label: 'Mata Pelajaran' },
           { key: 'homeroom', label: 'Wali Kelas', render: (v) => v === '-' ? '—' : <Badge>{v}</Badge> },
-          { key: 'phone', label: 'Telepon' }, { key: 'status', label: 'Status', badge: true },
+          { key: 'phone', label: 'Telepon' },
         ]}
         rows={rows}
       />
@@ -183,52 +178,39 @@ export function TeachersPage() {
 }
 
 export function SubjectsPage() {
-  const { rows, add, update, remove } = useCollection('subjects', seedSubjects);
+  const { rows, loadingSubjects } = useCollection('subjects', seedSubjects);
+  const subjectRows = useMemo(
+    () => rows.map((r, i) => ({ ...r, displayId: i + 1 })),
+    [rows]
+  );
   return (
     <div>
-      <PageHeader title="Data Mata Pelajaran" subtitle="Mata pelajaran yang diajarkan tahun ini beserta guru pengampu dan jumlah jam per minggu." />
-      <DataTable
+      <PageHeader title="Mata Pelajaran" subtitle="Otomatis dari guru." />
+      <DataTable saving={false} loading={loadingSubjects}
         searchPlaceholder="Cari mata pelajaran atau guru…"
         title="Mata Pelajaran"
-        addLabel="Tambah Pelajaran"
-        fields={[
-          { key: 'code', label: 'Kode', required: true },
-          { key: 'name', label: 'Mata Pelajaran', required: true },
-          { key: 'teacher', label: 'Guru Pengampu' },
-          { key: 'hours', label: 'Jam / Minggu', type: 'number' },
-          { key: 'level', label: 'Tingkat', type: 'select', options: gradeLevels },
-        ]}
-        onAdd={add} onEdit={update} onDelete={remove}
         columns={[
-          { key: 'code', label: 'Kode', render: (v) => <Badge>{v}</Badge> }, { key: 'name', label: 'Mata Pelajaran' },
-          { key: 'teacher', label: 'Guru Pengampu' }, { key: 'hours', label: 'Jam / Minggu', render: (v) => `${v} jam` }, { key: 'level', label: 'Tingkat' },
+          { key: 'displayId', label: 'ID', render: (v) => <Badge>{v}</Badge> },
+          { key: 'name', label: 'Mata Pelajaran' },
+          { key: 'teacher', label: 'Guru Pengampu' },
         ]}
-        rows={rows}
+        rows={subjectRows}
       />
     </div>
   );
 }
 
 export function ParentsPage() {
-  const { rows, add, update, remove } = useCollection('parents', seedParents);
+  const { rows, loadingParents } = useCollection('parents', seedParents);
   return (
     <div>
-      <PageHeader title="Data Orang Tua / Wali" subtitle="Orang tua atau wali siswa yang terhubung dengan data siswa untuk komunikasi dan tagihan." />
-      <DataTable
+      <PageHeader title="Orang Tua / Wali" subtitle="Otomatis dari data siswa." />
+      <DataTable saving={false} loading={loadingParents}
         searchPlaceholder="Cari nama orang tua atau siswa…"
-        title="Orang Tua"
-        addLabel="Tambah Orang Tua"
-        fields={[
-          { key: 'name', label: 'Nama Orang Tua', required: true },
-          { key: 'relation', label: 'Hubungan', type: 'select', options: ['Ayah', 'Ibu', 'Wali'] },
-          { key: 'student', label: 'Siswa', required: true },
-          { key: 'phone', label: 'Telepon' },
-          { key: 'address', label: 'Alamat' },
-        ]}
-        onAdd={add} onEdit={update} onDelete={remove}
+        title="Orang Tua / Wali"
         columns={[
-          { key: 'name', label: 'Nama Orang Tua' }, { key: 'relation', label: 'Hubungan' }, { key: 'student', label: 'Siswa' },
-          { key: 'phone', label: 'Telepon' }, { key: 'address', label: 'Alamat' },
+          { key: 'name', label: 'Nama Orang Tua / Wali' }, { key: 'student', label: 'Siswa' },
+          { key: 'phone', label: 'No. Telepon Wali' }, { key: 'address', label: 'Alamat' },
         ]}
         rows={rows}
       />
@@ -237,11 +219,11 @@ export function ParentsPage() {
 }
 
 export function AcademicYearsPage() {
-  const { rows, add, update, remove } = useCollection('academicYears', seedYears);
+  const { rows, add, update, remove, loadingYears, savingAcademicYears } = useCollection('academicYears', seedYears);
   return (
     <div>
-      <PageHeader title="Data Tahun Ajaran" subtitle="Tahun ajaran yang pernah dan sedang berjalan di TK Kober Yaspimiyah." />
-      <DataTable
+      <PageHeader title="Tahun Ajaran" subtitle="Tahun ajaran aktif dan lampau." />
+      <DataTable saving={savingAcademicYears} loading={loadingYears}
         searchPlaceholder="Cari tahun ajaran…"
         title="Tahun Ajaran"
         addLabel="Tambah Tahun Ajaran"
@@ -264,11 +246,11 @@ export function AcademicYearsPage() {
 }
 
 export function SemestersPage() {
-  const { rows, add, update, remove } = useCollection('semesters', seedSemesters);
+  const { rows, add, update, remove, loadingSemesters, savingSemesters } = useCollection('semesters', seedSemesters);
   return (
     <div>
-      <PageHeader title="Data Semester" subtitle="Semester ganjil dan genap pada tahun ajaran aktif." />
-      <DataTable
+      <PageHeader title="Semester" subtitle="Semester ganjil dan genap." />
+      <DataTable saving={savingSemesters} loading={loadingSemesters}
         searchPlaceholder="Cari semester…"
         title="Semester"
         addLabel="Tambah Semester"

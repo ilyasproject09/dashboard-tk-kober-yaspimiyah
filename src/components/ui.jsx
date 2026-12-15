@@ -1,17 +1,19 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Pencil, Plus, Search, Trash2, X } from 'lucide-react';
+import { Loader2, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
 import { isoDateValue } from '../lib/crud';
+import { store } from '../app/store';
+import { confirmWithStore } from '../app/popupSlice';
 
 export function Card({ children, className = '' }) {
-  return <section className={`rounded-3xl border border-[#e0f2fe] bg-white p-3 shadow-[0_10px_30px_-18px_rgba(20,83,45,0.35)] sm:p-5 ${className}`}>{children}</section>;
+  return <section className={`rounded border border-[#e0f2fe] bg-white p-3 shadow-[0_10px_30px_-18px_rgba(20,83,45,0.35)] sm:rounded-lg sm:p-5 ${className}`}>{children}</section>;
 }
 
 export function PageHeader({ title, subtitle, actionLabel, onAction }) {
   return (
-    <div className="mb-4 flex flex-wrap items-start justify-between gap-2 sm:mb-5 sm:gap-3">
-      <div>
-        <h1 className="text-lg font-semibold tracking-tight text-[#0c4a6e] md:text-2xl">{title}</h1>
-        {subtitle && <p className="mt-1 max-w-2xl text-[13px] leading-5 text-[#6b7f8c]">{subtitle}</p>}
+    <div className="mb-3 flex flex-wrap items-center justify-between gap-2 sm:mb-5 sm:gap-3">
+      <div className="min-w-0">
+        <h1 className="truncate text-lg font-semibold tracking-tight text-[#0c4a6e] md:text-2xl">{title}</h1>
+        {subtitle && <p className="mt-0.5 hidden max-w-2xl truncate text-[13px] text-[#6b7f8c] sm:block">{subtitle}</p>}
       </div>
       {actionLabel && (
         <button onClick={onAction} className="inline-flex items-center gap-2 rounded-full bg-[#0ea5e9] px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-sky-600/25 transition hover:bg-[#0284c7]">
@@ -52,7 +54,7 @@ export function SearchBox({ value, onChange, placeholder = 'Cari data…' }) {
   );
 }
 
-const inputCls = 'w-full rounded-2xl border border-[#e0f2fe] bg-[#f0f9ff] px-3 py-2.5 text-[13px] text-[#0c4a6e] outline-none focus:border-[#0ea5e9] focus:bg-white';
+const inputCls = 'w-full rounded border border-[#e0f2fe] bg-[#f0f9ff] px-3 py-2.5 text-[13px] text-[#0c4a6e] outline-none focus:border-[#0ea5e9] focus:bg-white sm:rounded-md';
 const labelCls = 'mb-1 block text-[11px] font-semibold uppercase tracking-wide text-[#0369a1]';
 
 function ScrollList({ options, value, onChange, labelKelompok }) {
@@ -77,9 +79,9 @@ function ScrollList({ options, value, onChange, labelKelompok }) {
 
   return (
     <div>
-      <input aria-label={labelKelompok} value={teksKetik ?? String(options.find((o) => String(o.value) === String(value))?.label ?? '')} onChange={(e) => pilihDariKetik(e.target.value)} onBlur={() => setTeksKetik(null)} className="mb-1 w-full rounded-xl border border-[#bae6fd] bg-white px-2 py-1.5 text-center text-[13px] font-bold text-[#0c4a6e] outline-none focus:border-[#0ea5e9]" placeholder={labelKelompok} />
+      <input aria-label={labelKelompok} value={teksKetik ?? String(options.find((o) => String(o.value) === String(value))?.label ?? '')} onChange={(e) => pilihDariKetik(e.target.value)} onBlur={() => setTeksKetik(null)} className="mb-1 w-full rounded border border-[#bae6fd] bg-white px-2 py-1.5 text-center text-[13px] font-bold text-[#0c4a6e] outline-none focus:border-[#0ea5e9]" placeholder={labelKelompok} />
       <div className="relative">
-        <div ref={ref} aria-label={labelKelompok} className="relative h-[108px] flex-1 snap-y snap-mandatory overflow-y-auto rounded-2xl border border-[#e0f2fe] bg-[#f0f9ff] [-webkit-overflow-scrolling:touch]">
+        <div ref={ref} aria-label={labelKelompok} className="relative h-[108px] flex-1 snap-y snap-mandatory overflow-y-auto rounded-md border border-[#e0f2fe] bg-[#f0f9ff] [-webkit-overflow-scrolling:touch]">
           <div className="pointer-events-none sticky top-0 z-10 border-t-2 border-b-2 border-[#0284c7] bg-[#e0f2fe]/30 h-9 -mb-9" />
           <div className="py-9">
             {options.map((o) => (
@@ -114,19 +116,20 @@ function DateScrollInput({ value, onChange }) {
   );
 }
 
-export function CrudModal({ title, fields, initial = {}, onClose, onSave }) {
+export function CrudModal({ title, fields, initial = {}, onClose, onSave, saving = false }) {
   const [values, setValues] = useState(initial);
   const set = (key, v) => setValues((prev) => ({ ...prev, [key]: v }));
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
-    onSave({ ...initial, ...values });
+    if (saving) return;
+    await onSave({ ...initial, ...values });
   };
 
   return (
     <div className="fixed inset-0 z-[70] flex items-end justify-center p-0 sm:items-center sm:p-6">
       <div className="absolute inset-0 bg-[#0c4a6e]/50" onClick={onClose} />
-      <form onSubmit={submit} className="relative max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white p-5 shadow-2xl sm:rounded-3xl">
+      <form onSubmit={submit} className="relative max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-lg bg-white p-5 shadow-2xl sm:rounded-lg">
         <div className="mb-4 flex items-center justify-between gap-3">
           <h2 className="text-base font-semibold text-[#0c4a6e]">{title}</h2>
           <button type="button" onClick={onClose} className="rounded-full bg-[#f0f9ff] p-2 text-[#0c4a6e]" aria-label="Tutup"><X size={17} /></button>
@@ -142,8 +145,8 @@ export function CrudModal({ title, fields, initial = {}, onClose, onSave }) {
                 </select>
                             ) : f.type === 'dateScroll' ? (
                 <DateScrollInput value={values[f.key] ?? ''} onChange={(v) => set(f.key, v)} />
-              ) : f.type === 'textarea' ? (
-                <textarea rows={3} value={values[f.key] ?? ''} onChange={(e) => set(f.key, e.target.value)} className={inputCls} placeholder={f.placeholder || ''} />
+                             ) : f.type === 'textarea' ? (
+                <textarea required={f.required} rows={3} value={values[f.key] ?? ''} onChange={(e) => set(f.key, e.target.value)} className={inputCls} placeholder={f.placeholder || ''} />
               ) : (
                 <input required={f.required} type={f.type === 'number' ? 'number' : f.type === 'date' ? 'date' : 'text'} value={f.type === 'date' ? isoDateValue(values[f.key]) : (values[f.key] ?? '')} onChange={(e) => set(f.key, f.type === 'number' ? (e.target.value === '' ? '' : Number(e.target.value)) : e.target.value)} className={inputCls} placeholder={f.placeholder || ''} />
               )}
@@ -151,8 +154,8 @@ export function CrudModal({ title, fields, initial = {}, onClose, onSave }) {
           ))}
         </div>
         <div className="mt-5 flex flex-wrap justify-end gap-2">
-          <button type="button" onClick={onClose} className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-[#0c4a6e] ring-1 ring-[#e0f2fe] hover:bg-[#f0f9ff]">Batal</button>
-          <button className="inline-flex items-center gap-2 rounded-full bg-[#0ea5e9] px-5 py-2 text-sm font-semibold text-white shadow-lg shadow-sky-600/25 hover:bg-[#0284c7]"><Plus size={16} /> Simpan</button>
+          <button type="button" disabled={saving} onClick={onClose} className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-[#0c4a6e] ring-1 ring-[#e0f2fe] hover:bg-[#f0f9ff] disabled:opacity-60">Batal</button>
+          <button disabled={saving} className="inline-flex items-center gap-2 rounded-full bg-[#0ea5e9] px-5 py-2 text-sm font-semibold text-white shadow-lg shadow-sky-600/25 hover:bg-[#0284c7] disabled:opacity-60">{saving ? <Loader2 size={16} className="animate-spin" /> : <Plus size={16} />} {saving ? 'Memuat data...' : 'Simpan'}</button>
         </div>
       </form>
     </div>
@@ -169,9 +172,35 @@ export function useCrudModal() {
   };
 }
 
-export function DataTable({ columns, rows, searchPlaceholder, onAdd, onEdit, onDelete, addLabel = 'Tambah', fields = null, title = 'Data', addButtonId = undefined }) {
+export function LoadingData({ label = 'Memuat data...' }) {
+  return (
+    <div role="status" aria-live="polite" className="flex items-center gap-2 text-[13px] font-semibold text-[#0369a1]">
+      <Loader2 size={15} className="animate-spin" /> {label}
+    </div>
+  );
+}
+
+export function SkeletonLoading({ label = 'Memuat data...', rows = 5 }) {
+  return (
+    <div role="status" aria-live="polite" className="overflow-hidden rounded border border-[#e0f2fe] bg-white p-4 shadow-[0_10px_30px_-18px_rgba(20,83,45,0.35)] sm:rounded-lg sm:p-5">
+      <p className="mb-4 text-[13px] font-semibold text-[#0369a1]">{label}</p>
+      <div className="space-y-3">
+        {Array.from({ length: rows }).map((_, i) => (
+          <div key={i} className="flex items-center gap-3">
+            <div className="h-4 w-24 animate-pulse rounded-full bg-[#e0f2fe] sm:w-40" />
+            <div className="h-4 flex-1 animate-pulse rounded-full bg-[#f0f9ff]" />
+            <div className="hidden h-4 w-28 animate-pulse rounded-full bg-[#e0f2fe] sm:block" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function DataTable({ columns, rows, searchPlaceholder, onAdd, onEdit, onDelete, addLabel = 'Tambah', fields = null, title = 'Data', addButtonId = undefined, loading = false, saving = false }) {
   const [query, setQuery] = useState('');
   const [modal, setModal] = useState(null);
+  const [confirmDelete, setConfirmDelete] = useState(null);
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return rows;
@@ -181,15 +210,19 @@ export function DataTable({ columns, rows, searchPlaceholder, onAdd, onEdit, onD
   const canCrud = Boolean(onAdd && onEdit && onDelete && fields);
   const openAdd = () => setModal({ mode: 'add', row: {} });
   const openEdit = (row) => setModal({ mode: 'edit', row });
-  const save = (values) => {
-    if (modal.mode === 'add') onAdd(values);
-    else onEdit(modal.row.id, values);
-    setModal(null);
+  const save = async (values) => {
+    let ok = true;
+    if (modal.mode === 'add') ok = await onAdd(values);
+    else ok = await onEdit(modal.row.id, values);
+    if (ok !== false) setModal(null);
   };
-  const askDelete = (row) => {
+  const askDelete = async (row) => {
     const name = row.name || row.title || row.student || row.class || row.id;
-    if (window.confirm('Hapus data "' + name + '"? Tindakan ini tidak bisa dibatalkan.')) onDelete(row.id);
+    const ok = await confirmWithStore(store, { title: 'Hapus Data', message: 'Hapus data "' + name + '"? Tindakan ini tidak bisa dibatalkan.', confirmLabel: 'Ya, Hapus' });
+    if (ok) onDelete(row.id);
   };
+
+  if (loading) return <SkeletonLoading label="Memuat data..." rows={6} />;
 
   return (
     <Card className="overflow-hidden !p-0">
@@ -233,7 +266,7 @@ export function DataTable({ columns, rows, searchPlaceholder, onAdd, onEdit, onD
         </table>
       </div>
       {modal && (
-        <CrudModal
+        <CrudModal saving={saving}
           title={(modal.mode === 'add' ? 'Tambah ' : 'Edit ') + title}
           fields={fields}
           initial={modal.row}
@@ -245,17 +278,19 @@ export function DataTable({ columns, rows, searchPlaceholder, onAdd, onEdit, onD
   );
 }
 
-export function InfoList({ items, onEdit, onDelete, fields = null, title = 'Info' }) {
+export function InfoList({ items, onEdit, onDelete, fields = null, title = 'Info', loading = false, saving = false }) {
   const [modal, setModal] = useState(null);
   const canCrud = Boolean(onEdit && onDelete && fields);
-  const save = (values) => { onEdit(modal.id, values); setModal(null); };
-  const askDelete = (item) => {
-    if (window.confirm('Hapus "' + (item.title || item.id) + '"?')) onDelete(item.id);
+  const save = async (values) => { const ok = await onEdit(modal.id, values); if (ok !== false) setModal(null); };
+  const askDelete = async (item) => {
+    const ok = await confirmWithStore(store, { title: 'Hapus Data', message: 'Hapus "' + (item.title || item.id) + '"? Tindakan ini tidak bisa dibatalkan.', confirmLabel: 'Ya, Hapus' });
+    if (ok) onDelete(item.id);
   };
+  if (loading) return <SkeletonLoading label="Memuat data..." rows={4} />;
   return (
     <div className="space-y-3">
       {items.map((item) => (
-        <article key={item.id || item.title} className="rounded-2xl border border-[#e0f2fe] bg-[#f0f9ff] p-4">
+        <article key={item.id || item.title} className="rounded-md border border-[#e0f2fe] bg-[#f0f9ff] p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-sm font-semibold text-[#0c4a6e]">{item.title}</h3>
             <span className="inline-flex items-center gap-2">
@@ -273,8 +308,8 @@ export function InfoList({ items, onEdit, onDelete, fields = null, title = 'Info
           <p className="mt-2 text-xs font-semibold text-[#0ea5e9]">{item.date || item.time || ''} {item.place ? `· ${item.place}` : ''} {item.target ? `· ${item.target}` : ''}</p>
         </article>
       ))}
-      {items.length === 0 && <p className="rounded-2xl border border-dashed border-[#e0f2fe] bg-white p-6 text-center text-sm font-medium text-[#6b7f8c]">Belum ada data. Tekan tombol tambah untuk membuat data baru.</p>}
-      {modal && <CrudModal title={'Edit ' + title} fields={fields} initial={modal} onClose={() => setModal(null)} onSave={save} />}
+      {items.length === 0 && <p className="rounded-md border border-dashed border-[#e0f2fe] bg-white p-6 text-center text-sm font-medium text-[#6b7f8c]">Belum ada data. Tekan tombol tambah untuk membuat data baru.</p>}
+      {modal && <CrudModal saving={saving} title={'Edit ' + title} fields={fields} initial={modal} onClose={() => setModal(null)} onSave={save} />}
     </div>
   );
 }

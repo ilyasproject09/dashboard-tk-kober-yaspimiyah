@@ -8,7 +8,7 @@ import {
   students as seedStudents, studentAttendance as seedStudentAttendance,
   teacherAttendance as seedTeacherAttendance,
 } from '../data/dummy';
-import { attendanceNotices } from '../lib/attendance';
+import { activeYearRange, attendanceNotices } from '../lib/attendance';
 import { Badge, Card, PageHeader, SkeletonBox, SkeletonCards, SkeletonList } from '../components/ui';
 
 const barColors = ['bg-sky-500', 'bg-violet-500', 'bg-amber-500'];
@@ -67,12 +67,14 @@ export default function Dashboard() {
   const { rows: studentAttendance, loading: loadingStudentAttendance } = useCollection('studentAttendance', seedStudentAttendance);
   const { rows: teacherAttendance, loading: loadingTeacherAttendance } = useCollection('teacherAttendance', seedTeacherAttendance);
   const { rows: calendar, loadingCalendar, savingCalendarEvents } = useCollection('calendarEvents', seedCalendar);
+  const { rows: years } = useCollection('academicYears', []);
 
   const perClass = classes.map((c) => { const list = students.filter((s) => s.class === c.name); return { name: c.name, total: list.length, male: list.filter((s) => s.gender === 'L').length, female: list.filter((s) => s.gender === 'P').length }; });
   const totalStudents = students.length;
   const maxStudents = Math.max(1, ...perClass.map((c) => c.total));
   const unread = notifications.filter((n) => !n.read).length;
-  const attendanceItems = useMemo(() => attendanceNotices({ studentAttendance, teacherAttendance }), [studentAttendance, teacherAttendance]);
+  const yearRange = activeYearRange(years);
+  const attendanceItems = useMemo(() => attendanceNotices({ studentAttendance, teacherAttendance, range: yearRange }), [studentAttendance, teacherAttendance, yearRange?.start, yearRange?.end]);
   const totalUnread = unread + attendanceItems.length;
   const loadingFeed = loadingNotifications || loadingStudentAttendance || loadingTeacherAttendance;
   const toIso = (v) => { const m = String(v || '').match(/^(\d{2})-(\d{2})-(\d{4})$/); return m ? `${m[3]}-${m[2]}-${m[1]}` : String(v || ''); };

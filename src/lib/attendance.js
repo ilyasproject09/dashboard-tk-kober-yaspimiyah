@@ -70,15 +70,27 @@ export function yearEndInfo(yearRow, today = todayIso()) {
   };
 }
 
+// Rentang tahun ajaran aktif (Ganjil mulai s.d. Genap selesai) dalam format ISO.
+export function activeYearRange(years = []) {
+  const y = (years || []).find((r) => r.status === 'Aktif' && !r.archived);
+  if (!y) return null;
+  const start = isoOf(y.ganjilStart) || isoOf(y.start);
+  const end = isoOf(y.genapEnd) || isoOf(y.end);
+  return start && end ? { start, end } : null;
+}
+
 // Daftar tanggal sekolah (Senin-Sabtu) dalam beberapa hari terakhir yang belum
-// punya data absensi siswa (per kelas) atau absensi guru.
-export function missingAttendanceDates({ studentAttendance = [], teacherAttendance = [], days = 7 }) {
+// punya data absensi siswa (per kelas) atau absensi guru. Jika range diberikan,
+// hanya tanggal di dalam tahun ajaran aktif yang diperiksa.
+export function missingAttendanceDates({ studentAttendance = [], teacherAttendance = [], days = 7, range = undefined }) {
+  if (range === null) return [];
   const base = new Date(todayIso() + 'T00:00:00');
   const result = [];
   for (let i = days - 1; i >= 0; i--) {
     const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() - i);
     if (d.getDay() === 0) continue;
     const iso = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    if (range && (iso < range.start || iso > range.end)) continue;
     const missing = [];
     for (const cls of ['TK', 'Kober']) {
       if (!studentAttendance.some((r) => isoOf(r.date) === iso && r.class === cls)) {
@@ -95,8 +107,8 @@ export function missingAttendanceDates({ studentAttendance = [], teacherAttendan
 
 // Ubah tanggal yang belum diabsen menjadi item notifikasi yang sama untuk
 // halaman Notifikasi dan halaman ringkasan (Dashboard).
-export function attendanceNotices({ studentAttendance = [], teacherAttendance = [] } = {}) {
-  return missingAttendanceDates({ studentAttendance, teacherAttendance }).map((it) => {
+export function attendanceNotices({ studentAttendance = [], teacherAttendance = [], range = undefined } = {}) {
+  return missingAttendanceDates({ studentAttendance, teacherAttendance, range }).map((it) => {
     const kinds = [...new Set(it.missing.map((m) => m.kind))];
     const to = kinds.length === 1 && kinds[0] === 'teacher'
       ? '/akademik/absensi-guru'

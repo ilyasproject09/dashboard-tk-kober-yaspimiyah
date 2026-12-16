@@ -7,7 +7,7 @@ import {
   notifications as seedNotifications, parentInfo as seedParentInfo,
   studentAttendance as seedStudentAttendance, teacherAttendance as seedTeacherAttendance,
 } from '../data/dummy';
-import { missingAttendanceDates } from '../lib/attendance';
+import { activeYearRange, missingAttendanceDates } from '../lib/attendance';
 import { Badge, Card, CrudModal, DataTable, InfoList, PageHeader, SkeletonList } from '../components/ui';
 import { store } from '../app/store';
 import { confirmWithStore } from '../app/popupSlice';
@@ -111,7 +111,9 @@ export function NotificationsPage() {
   const { rows, add, update, remove, loadingNotifications, savingNotifications } = useCollection('notifications', seedNotifications);
   const { rows: studentAttendance } = useCollection('studentAttendance', seedStudentAttendance);
   const { rows: teacherAttendance } = useCollection('teacherAttendance', seedTeacherAttendance);
-  const missing = useMemo(() => missingAttendanceDates({ studentAttendance, teacherAttendance }), [studentAttendance, teacherAttendance]);
+  const { rows: years } = useCollection('academicYears', []);
+  const yearRange = activeYearRange(years);
+  const missing = useMemo(() => missingAttendanceDates({ studentAttendance, teacherAttendance, range: yearRange }), [studentAttendance, teacherAttendance, yearRange?.start, yearRange?.end]);
   const [modal, setModal] = useState(null);
   const fields = [
     { key: 'title', label: 'Judul Notifikasi', required: true, full: true },

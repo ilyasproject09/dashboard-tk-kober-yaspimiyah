@@ -22,7 +22,7 @@ import ReportsPage from './pages/Laporan';
 import SettingsPage from './pages/Pengaturan';
 import { school } from './data/dummy';
 import { useCollection } from './lib/crud';
-import { attendanceNotices, dispOf, yearEndInfo } from './lib/attendance';
+import { activeYearRange, attendanceNotices, dispOf, yearEndInfo } from './lib/attendance';
 import { archiveAcademicYear } from './lib/crud';
 import { store, crudApi } from './app/store';
 import { showNotice } from './app/popupSlice';
@@ -145,7 +145,7 @@ function AuthedRoutes({ user, onLogout }) {
   const location = useLocation();
   const [endedDismissed, setEndedDismissed] = useState(false);
   const [archiving, setArchiving] = useState(false);
-  const unread = notifications.filter((n) => !n.read).length + attendanceNotices({ studentAttendance, teacherAttendance }).length;
+  const unread = notifications.filter((n) => !n.read).length + attendanceNotices({ studentAttendance, teacherAttendance, range: activeYearRange(years) }).length;
 
   // Tahun ajaran aktif = status Aktif dan belum dipatenkan.
   const activeYear = years.find((y) => y.status === 'Aktif' && !y.archived) || null;

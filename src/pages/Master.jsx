@@ -4,7 +4,27 @@ import {
   academicYears as seedYears, classes as seedClasses, gradeLevels, parents as seedParents,
   semesters as seedSemesters, students as seedStudents, teachers as seedTeachers,
 } from '../data/dummy';
+import { Eye, EyeOff } from 'lucide-react';
 import { Badge, Card, DataTable, PageHeader } from '../components/ui';
+
+function PasswordCell({ password }) {
+  const [shown, setShown] = useState(false);
+  if (!password) return <>—</>;
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      <span className="font-mono text-[13px] text-[#0c4a6e]">{shown ? password : '••••••••'}</span>
+      <button
+        type="button"
+        onClick={() => setShown((s) => !s)}
+        title={shown ? 'Sembunyikan password' : 'Lihat password'}
+        aria-label={shown ? 'Sembunyikan password' : 'Lihat password'}
+        className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#e0f2fe] px-2 py-1 text-[11px] font-semibold text-[#0c4a6e] transition hover:bg-[#bae6fd]"
+      >
+        {shown ? <EyeOff size={14} /> : <Eye size={14} />} {shown ? 'Sembunyikan' : 'Lihat'}
+      </button>
+    </span>
+  );
+}
 
 function ClassFilter({ value, onChange, options = gradeLevels }) {
   return (
@@ -170,7 +190,7 @@ export function TeachersPage() {
           { key: 'name', label: 'Nama Guru' }, { key: 'nik', label: 'NIK' },
           { key: 'homeroom', label: 'Wali Kelas', render: (v) => v === '-' ? '—' : <Badge>{v}</Badge> },
           { key: 'phone', label: 'No. Telepon' },
-          { key: 'password', label: 'Password', render: (v) => v ? '••••••••' : '—' },
+          { key: 'password', label: 'Password', render: (v) => <PasswordCell password={v} /> },
         ]}
         rows={rows}
       />

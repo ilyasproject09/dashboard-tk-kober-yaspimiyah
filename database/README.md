@@ -15,6 +15,7 @@ Semua tabel mulai **kosong**.
 | `06_absensi_unik.sql` | Hapus duplikat absensi lalu buat indeks unik per tanggal agar absensi tidak ganda | Sekali, bila perlu |
 | `07_tahun_ajaran.sql` | Hapus tabel semester, tambah kolom `academic_year` di absensi, nilai, dan rapor lalu isi dari tahun ajaran | Sekali, wajib untuk laporan semester |
 | `08_semester_arsip.sql` | Tambah tanggal semester Ganjil/Genap dan arsip permanen pada tahun ajaran | Sekali, wajib untuk input tahun ajaran baru |
+| `09_kosongkan_data.sql` | Kosongkan semua data inputan (siswa, guru, absensi, nilai, notifikasi, dll) tanpa hapus tabel; kelas, akun, dan role tetap | Sekali, bila perlu |
 
 ## Langkah setup
 

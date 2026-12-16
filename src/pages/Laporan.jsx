@@ -132,8 +132,8 @@ export default function Laporan() {
       columns: [{ key: 'name', label: 'Nama' }, { key: 'class', label: 'Kelas' }, { key: 'subject', label: 'Mata Pelajaran' }, { key: 'total', label: 'Nilai Akhir' }, { key: 'predikat', label: 'Predikat' }],
       rows: grades,
     },
+    ];
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    };
   }, [students, teachers, attendance, attendanceDetail, teacherAttendance, grades, payments, semester, yearText, range?.start, range?.end]);
 
   const current = reports[active];

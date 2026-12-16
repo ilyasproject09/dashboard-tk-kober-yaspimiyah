@@ -149,7 +149,7 @@ function YearRangeInput({ value, onChange }) {
   const akhir = m ? Number(m[2]) : now + 1;
   const yearOptions = useMemo(() => {
     const list = [];
-    for (let y = now + 10; y >= now - 20; y--) list.push({ value: y, label: String(y) });
+    for (let y = now + 30; y >= now - 30; y--) list.push({ value: y, label: String(y) });
     if (!list.some((o) => o.value === awal)) list.push({ value: awal, label: String(awal) });
     if (!list.some((o) => o.value === akhir)) list.push({ value: akhir, label: String(akhir) });
     return list.sort((a, b) => b.value - a.value);
@@ -173,7 +173,12 @@ function DateScrollInput({ value, onChange }) {
   const tahun = parts[0] ? Number(parts[0]) : new Date().getFullYear();
   const bulan = parts[1] ? Number(parts[1]) : 1;
   const hari = parts[2] ? Number(parts[2]) : 1;
-  const tahunKeys = useMemo(() => Array.from({ length: 51 }, (_, i) => new Date().getFullYear() - i), []);
+  const tahunKeys = useMemo(() => {
+    const now = new Date().getFullYear();
+    const list = Array.from({ length: 81 }, (_, i) => now + 30 - i);
+    if (!list.includes(tahun)) list.push(tahun);
+    return list.sort((a, b) => b - a);
+  }, [tahun]);
   const bulanKeys = useMemo(() => ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'].map((n,i)=>({value:i+1,label:n})), []);
   const hariKeys = useMemo(() => {
     const maks = new Date(tahun, bulan, 0).getDate() || 31;

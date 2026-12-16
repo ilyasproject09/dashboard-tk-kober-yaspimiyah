@@ -692,6 +692,10 @@ export async function archiveAcademicYear(yearId) {
   const yearRow = (lk.years || []).find((y) => y.id === yearId);
   if (!yearRow) throw new Error('Tahun ajaran tidak ditemukan.');
   if (yearRow.archived) throw new Error('Tahun ajaran ini sudah permanen.');
+  const endDate = yearRow.genap_end || yearRow.end_date;
+  const now = new Date();
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  if (endDate && today <= endDate) throw new Error('Tahun ajaran belum berakhir. Fitur Patenkan aktif setelah tanggal selesai semester Genap.');
   const year = yearRow.year;
   const start = yearRow.ganjil_start || yearRow.start_date;
   const end = yearRow.genap_end || yearRow.end_date;

@@ -4,7 +4,7 @@ import {
   academicYears as seedYears, classes as seedClasses, gradeLevels, parents as seedParents,
   students as seedStudents, teachers as seedTeachers,
 } from '../data/dummy';
-import { dateInRange, isoOf } from '../lib/attendance';
+import { dateInRange, isoOf, yearEndInfo } from '../lib/attendance';
 import { archiveAcademicYear } from '../lib/crud';
 import { store, crudApi } from '../app/store';
 import { confirmWithStore, showNotice } from '../app/popupSlice';
@@ -282,13 +282,18 @@ export function AcademicYearsPage() {
           { key: 'grades', label: 'Nilai', render: (v, row) => gradeCount(row) },
           {
             key: 'archive', label: 'Arsip',
-            render: (v, row) => row.archived
-              ? <span className="text-[11px] font-semibold text-[#0369a1]">Dipatenkan {row.archivedAt || ''}</span>
-              : (
-                <button type="button" disabled={archivingId === row.id} onClick={() => archiveRow(row)} className="inline-flex items-center gap-1 rounded-full bg-[#075985] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#0c4a6e] disabled:opacity-60">
-                  <Lock size={11} /> {archivingId === row.id ? 'Memproses...' : 'Patenkan'}
-                </button>
-              ),
+            render: (v, row) => {
+              if (row.archived) return <span className="text-[11px] font-semibold text-[#0369a1]">Dipatenkan {row.archivedAt || ''}</span>;
+              const ended = yearEndInfo(row).ended;
+              return (
+                <span className="inline-flex flex-col items-start gap-1">
+                  <button type="button" disabled={!ended || archivingId === row.id} title={ended ? undefined : 'Aktif setelah tahun ajaran berakhir'} onClick={() => archiveRow(row)} className="inline-flex items-center gap-1 rounded-full bg-[#075985] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#0c4a6e] disabled:cursor-not-allowed disabled:opacity-50">
+                    <Lock size={11} /> {archivingId === row.id ? 'Memproses...' : 'Patenkan'}
+                  </button>
+                  {!ended && <span className="text-[10px] font-semibold text-[#6b7f8c]">Belum berakhir</span>}
+                </span>
+              );
+            },
           },
         ]}
         rows={rows}

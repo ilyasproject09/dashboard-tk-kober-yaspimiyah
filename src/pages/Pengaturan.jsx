@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { DatabaseBackup, RotateCcw, Save } from 'lucide-react';
+import { useMemo, useRef, useState } from 'react';
+import { DatabaseBackup, RotateCcw, Save, Upload } from 'lucide-react';
 import { downloadText, useCollection, resetAllData } from '../lib/crud';
 import { academicYears as seedYears } from '../data/dummy';
 import { Badge, Card, PageHeader, SkeletonBox } from '../components/ui';
@@ -32,12 +32,14 @@ export default function Pengaturan() {
   const [tab, setTab] = useState('Profil Sekolah');
   const [saved, setSaved] = useState(false);
   const [resetting, setResetting] = useState(false);
+  const [restoring, setRestoring] = useState(false);
+  const fileInputRef = useRef(null);
   const { rows: years, loadingYears } = useCollection('academicYears', seedYears);
 
   const defaults = useMemo(() => ({
     schoolName: '', npsn: '', address: '', phone: '', email: '',
     headmaster: '', activeYear: '', activeSemester: '',
-    backupAuto: 'Mati', maintenance: 'Mati', allowPpdb: 'Mati',
+    backupAuto: 'Mati', maintenance: 'Mati', allowPpdb: 'Mati', devMode: 'Mati',
   }), []);
 
   const [values, setValues] = useState(() => ({ ...defaults, ...loadSettings() }));
@@ -59,6 +61,39 @@ export default function Pengaturan() {
     }
     if (Object.keys(data).length <= 1) data.catatan = 'Belum ada data hasil ubahan. Data contoh dipakai.';
     downloadText('backup-tk-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify({ tanggal: new Date().toISOString(), data }, null, 2), 'application/json;charset=utf-8');
+  };
+
+  const restoreBackup = async (file) => {
+    if (!file) return;
+    setRestoring(true);
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      const data = parsed && typeof parsed === 'object' ? (parsed.data || parsed) : null;
+      if (!data || typeof data !== 'object') throw new Error('Format file backup tidak dikenali.');
+      const keys = Object.keys(data).filter((k) => k.startsWith('tk-'));
+      if (keys.length === 0) throw new Error('File backup tidak berisi data yang bisa dipulihkan.');
+      const ok = await confirmWithStore(store, {
+        title: 'Pulihkan Data Backup',
+        message: `Pulihkan ${keys.length} data dari file backup? Data lokal yang ada akan ditimpa.`,
+        confirmLabel: 'Ya, Pulihkan',
+      });
+      if (!ok) return;
+      keys.forEach((k) => {
+        const value = data[k];
+        localStorage.setItem(k, typeof value === 'string' ? value : JSON.stringify(value));
+      });
+      if (data[KEY]) {
+        try { setValues({ ...defaults, ...JSON.parse(localStorage.getItem(KEY)) }); } catch { /* abaikan */ }
+      }
+      store.dispatch(showNotice({ kind: 'success', title: 'Berhasil', message: 'Data backup berhasil dipulihkan.' }));
+      setSaved(false);
+    } catch (e) {
+      store.dispatch(showNotice({ kind: 'error', title: 'Gagal', message: 'Gagal memulihkan backup.\nAlasan: ' + (e.message || e) }));
+    } finally {
+      setRestoring(false);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
   };
 
   const resetAll = async () => {
@@ -144,8 +179,10 @@ export default function Pengaturan() {
               <p className="max-w-xl text-sm leading-6 text-[#57707f]">Unduh data sebagai JSON cadangan. Tombol Reset Data Database mengosongkan semua tabel data termasuk tahun ajaran dan isinya, kecuali kelas TK/Kober dan akun login.</p>
               <div className="mt-4 flex flex-wrap gap-2">
                 <button type="button" onClick={backup} className="inline-flex items-center gap-2 rounded-full bg-[#0ea5e9] px-4 py-2.5 text-sm font-semibold text-white shadow hover:bg-[#0284c7]"><DatabaseBackup size={16} /> Unduh Backup</button>
+                <button type="button" onClick={() => fileInputRef.current?.click()} disabled={restoring} className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-[#0c4a6e] ring-1 ring-[#e0f2fe] hover:bg-[#f0f9ff] disabled:cursor-not-allowed disabled:opacity-60"><Upload size={16} /> {restoring ? 'Memulihkan...' : 'Unggah Backup'}</button>
                 <button type="button" onClick={resetAll} disabled={resetting} className="inline-flex items-center gap-2 rounded-full bg-red-100 px-4 py-2.5 text-sm font-semibold text-red-700 hover:bg-red-200 disabled:cursor-not-allowed disabled:opacity-60"><RotateCcw size={16} /> {resetting ? 'Mereset Data...' : 'Reset Data Database'}</button>
               </div>
+              <input ref={fileInputRef} type="file" accept="application/json,.json" className="hidden" onChange={(e) => restoreBackup(e.target.files?.[0])} />
             </div>
           )}
 
@@ -153,6 +190,7 @@ export default function Pengaturan() {
             <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
               {[
                 ['backupAuto', 'Cadangan Otomatis'], ['allowPpdb', 'Pendaftaran PPDB Dibuka'], ['maintenance', 'Mode Perawatan'],
+                ['devMode', 'Mode Pengembangan'],
               ].map(([key, label]) => (
                 <label key={key} className="block">
                   <span className={labelCls}>{label}</span>

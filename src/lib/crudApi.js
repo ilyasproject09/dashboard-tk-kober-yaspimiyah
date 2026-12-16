@@ -1,4 +1,19 @@
 import { supabase } from './supabase';
+
+function isDevMode() {
+  try {
+    const raw = localStorage.getItem('tk-settings');
+    if (!raw) return false;
+    const parsed = JSON.parse(raw);
+    return parsed?.devMode === 'Aktif' || parsed?.developmentMode === 'Aktif';
+  } catch {
+    return false;
+  }
+}
+
+function blockIfDevMode() {
+  if (isDevMode()) throw new Error('Sedang dalam mode pengembangan.');
+}
 // Data contoh di src/data/dummy.js tetap ada, tetapi dashboard kini membaca dan
 // menulis langsung ke Supabase. Halaman tetap memakai nama kolom lama; file ini
 // memetakan nama kolom database (snake_case) ke nama yang dipakai halaman.
@@ -386,6 +401,7 @@ const cleanText = (v) => {
 // Simpan absensi siswa satu kelas untuk satu tanggal: buat atau perbarui rekap,
 // lalu samakan daftar hadir per siswa agar tidak ada data ganda.
 export async function saveStudentAttendance({ date, className, rows }) {
+  blockIfDevMode();
   const lk = await getLookups();
   const iso = isoDate(date) || todayIso();
   const classId = lk.classByName[className]?.id;
@@ -443,6 +459,7 @@ export async function saveStudentAttendance({ date, className, rows }) {
 // Simpan absensi guru untuk satu tanggal: buat atau perbarui per guru,
 // sehingga absensi tanggal yang sama tidak tersimpan dua kali.
 export async function saveTeacherAttendance({ date, rows }) {
+  blockIfDevMode();
   const lk = await getLookups();
   const iso = isoDate(date) || todayIso();
   if (!rows || rows.length === 0) throw new Error('Belum ada data guru.');
@@ -481,6 +498,7 @@ export async function saveTeacherAttendance({ date, rows }) {
 // Hapus absensi siswa satu kelas pada satu tanggal agar tanggal itu kembali
 // berstatus belum diabsen.
 export async function deleteStudentAttendance({ date, className }) {
+  blockIfDevMode();
   const lk = await getLookups();
   const iso = isoDate(date) || todayIso();
   const classId = lk.classByName[className]?.id;
@@ -493,12 +511,14 @@ export async function deleteStudentAttendance({ date, className }) {
 
 // Hapus absensi guru pada satu tanggal agar tanggal itu kembali belum diabsen.
 export async function deleteTeacherAttendance({ date }) {
+  blockIfDevMode();
   const iso = isoDate(date) || todayIso();
   const { error } = await supabase.from('teacher_attendance').delete().eq('date', iso);
   if (error) throw error;
 }
 
 export async function saveRow(key, id, values) {
+  blockIfDevMode();
   if (key === 'users') {
     const payload = {
       full_name: values.name || '', username: values.username || '',
@@ -579,6 +599,7 @@ export async function saveRow(key, id, values) {
 }
 
 export async function deleteRow(key, id) {
+  blockIfDevMode();
   if (key === 'users') {
     throw new Error('Akun tidak bisa dihapus dari dashboard. Ubah status menjadi Nonaktif.');
   }
@@ -644,6 +665,7 @@ export async function deleteRow(key, id) {
 // Permanenkan tahun ajaran: simpan salinan lengkap absensi, nilai, dan rapor ke
 // tabel arsip, lalu kunci tahun ajaran (status Selesai + archived).
 export async function archiveAcademicYear(yearId) {
+  blockIfDevMode();
   const lk = await getLookups();
   const yearRow = (lk.years || []).find((y) => y.id === yearId);
   if (!yearRow) throw new Error('Tahun ajaran tidak ditemukan.');
@@ -707,6 +729,7 @@ const RESET_TABLES = [
 ];
 
 export async function resetAllData() {
+  blockIfDevMode();
   for (const table of RESET_TABLES) {
     const keyColumn = table === 'app_settings' ? 'key' : 'id';
     const { error } = await supabase.from(table).delete().not(keyColumn, 'is', null);

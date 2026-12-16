@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Navigate, Route, Routes } from 'react-router-dom';
-import { AlertTriangle, Loader2, Lock, LogIn, LogOut, Mail, ShieldCheck } from 'lucide-react';
+import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { AlertTriangle, CalendarDays, Loader2, Lock, LogIn, LogOut, Mail, Pencil, ShieldCheck } from 'lucide-react';
 import Layout from './components/Layout';
 import Dashboard from './pages/Dashboard';
 import {
@@ -22,8 +22,9 @@ import ReportsPage from './pages/Laporan';
 import SettingsPage from './pages/Pengaturan';
 import { school } from './data/dummy';
 import { useCollection } from './lib/crud';
-import { attendanceNotices } from './lib/attendance';
-import { store } from './app/store';
+import { attendanceNotices, dispOf, yearEndInfo } from './lib/attendance';
+import { archiveAcademicYear } from './lib/crud';
+import { store, crudApi } from './app/store';
 import { showNotice } from './app/popupSlice';
 import { supabase, supabaseSiap } from './lib/supabase';
 
@@ -120,13 +121,61 @@ function Login() {
   );
 }
 
+function GateModal({ icon, title, children, actions }) {
+  return (
+    <div className="fixed inset-0 z-[90] flex items-center justify-center bg-[#0c4a6e]/60 p-4 backdrop-blur-sm">
+      <div role="dialog" aria-modal="true" className="animate-rise w-full max-w-md rounded-lg bg-white p-6 shadow-2xl">
+        <div className="flex items-center gap-3">
+          <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-700">{icon}</span>
+          <h2 className="text-lg font-semibold text-[#0c4a6e]">{title}</h2>
+        </div>
+        <div className="mt-3 text-sm leading-6 text-[#57707f]">{children}</div>
+        <div className="mt-5 flex flex-wrap justify-end gap-2">{actions}</div>
+      </div>
+    </div>
+  );
+}
+
 function AuthedRoutes({ user, onLogout }) {
   const { rows: notifications } = useCollection('notifications', []);
   const { rows: studentAttendance } = useCollection('studentAttendance', []);
   const { rows: teacherAttendance } = useCollection('teacherAttendance', []);
+  const { rows: years, loading: yearsLoading } = useCollection('academicYears', []);
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [endedDismissed, setEndedDismissed] = useState(false);
+  const [archiving, setArchiving] = useState(false);
   const unread = notifications.filter((n) => !n.read).length + attendanceNotices({ studentAttendance, teacherAttendance }).length;
 
+  // Tahun ajaran aktif = status Aktif dan belum dipatenkan.
+  const activeYear = years.find((y) => y.status === 'Aktif' && !y.archived) || null;
+  const needsSetup = !yearsLoading && !activeYear;
+  const onYearPage = location.pathname === '/master/tahun-ajaran';
+  const showSetupPopup = needsSetup && !onYearPage;
+  const endInfo = activeYear ? yearEndInfo(activeYear) : null;
+  const showEndDialog = Boolean(activeYear && endInfo?.ended && !endedDismissed);
+
+  const archiveNow = async () => {
+    if (!activeYear || archiving) return;
+    setArchiving(true);
+    try {
+      const res = await archiveAcademicYear(activeYear.id);
+      store.dispatch(showNotice({
+        kind: 'success', title: 'Tahun Ajaran Dipatenkan',
+        message: `${res.year} tersimpan permanen: ${res.studentAttendance} absensi siswa, ${res.teacherAttendance} absensi guru, ${res.grades} nilai, ${res.reportCards} rapor.`,
+      }));
+      store.dispatch(crudApi.util.invalidateTags([{ type: 'Collection', id: 'academicYears' }]));
+      setEndedDismissed(true);
+      navigate('/master/tahun-ajaran');
+    } catch (e) {
+      store.dispatch(showNotice({ kind: 'error', title: 'Gagal Mematenkan', message: String(e.message || e) }));
+    } finally {
+      setArchiving(false);
+    }
+  };
+
   return (
+    <>
     <Routes>
       <Route element={<Layout user={user} unread={unread} onLogout={onLogout} />}>
         <Route path="/" element={<Dashboard />} />
@@ -162,6 +211,38 @@ function AuthedRoutes({ user, onLogout }) {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
+    {showSetupPopup && (
+      <GateModal
+        icon={<CalendarDays size={22} />}
+        title="Tahun Ajaran Belum Diatur"
+        actions={(
+          <button type="button" onClick={() => navigate('/master/tahun-ajaran')} className="inline-flex items-center gap-2 rounded-full bg-[#0ea5e9] px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-sky-600/25 hover:bg-[#0284c7]">
+            <CalendarDays size={16} /> Isi Tahun Ajaran
+          </button>
+        )}
+      >
+        Semua fitur belum bisa dipakai. Admin harus mengisi tahun ajaran beserta tanggal semester Ganjil dan Genap terlebih dahulu.
+      </GateModal>
+    )}
+    {showEndDialog && (
+      <GateModal
+        icon={<AlertTriangle size={22} />}
+        title={`Tahun Ajaran ${activeYear.year} Telah Berakhir`}
+        actions={(
+          <>
+            <button type="button" disabled={archiving} onClick={() => { setEndedDismissed(true); navigate('/master/tahun-ajaran'); }} className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-[#0c4a6e] ring-1 ring-[#e0f2fe] hover:bg-[#f0f9ff] disabled:opacity-60">
+              <Pencil size={15} /> Edit Data Dulu
+            </button>
+            <button type="button" disabled={archiving} onClick={archiveNow} className="inline-flex items-center gap-2 rounded-full bg-[#075985] px-5 py-2.5 text-sm font-semibold text-white shadow-lg hover:bg-[#0c4a6e] disabled:opacity-60">
+              {archiving ? <Loader2 size={16} className="animate-spin" /> : <Lock size={15} />} {archiving ? 'Memproses...' : 'Patenkan Sekarang'}
+            </button>
+          </>
+        )}
+      >
+        Tanggal selesai semester Genap adalah {dispOf(endInfo.end)}. Sebelum data dipatenkan, periksa dan edit dulu absensi, nilai, dan rapor bila masih ada yang perlu diperbaiki. Setelah dipatenkan, seluruh data tahun ajaran {activeYear.year} tersimpan permanen di database dan tidak bisa diubah.
+      </GateModal>
+    )}
+    </>
   );
 }
 

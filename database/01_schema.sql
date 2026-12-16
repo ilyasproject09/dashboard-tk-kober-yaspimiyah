@@ -24,9 +24,22 @@ create table if not exists public.academic_years (
   year text not null unique,
   start_date date,
   end_date date,
+  ganjil_start date,
+  ganjil_end date,
+  genap_start date,
+  genap_end date,
   status text not null default 'Aktif',
+  archived boolean not null default false,
+  archived_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
+);
+
+create table if not exists public.academic_year_archives (
+  id uuid primary key default gen_random_uuid(),
+  academic_year text not null unique,
+  archived_at timestamptz not null default now(),
+  snapshot jsonb not null default '{}'::jsonb
 );
 
 create table if not exists public.teachers (

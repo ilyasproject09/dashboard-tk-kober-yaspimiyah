@@ -14,6 +14,7 @@ Semua tabel mulai **kosong**.
 | `05_guru_nik_password.sql` | Ganti `nip` guru jadi `nik`, hapus `subject` guru, tambah `password`, hapus tabel `subjects` | Sekali, bila perlu |
 | `06_absensi_unik.sql` | Hapus duplikat absensi lalu buat indeks unik per tanggal agar absensi tidak ganda | Sekali, bila perlu |
 | `07_tahun_ajaran.sql` | Hapus tabel semester, tambah kolom `academic_year` di absensi, nilai, dan rapor lalu isi dari tahun ajaran | Sekali, wajib untuk laporan semester |
+| `08_semester_arsip.sql` | Tambah tanggal semester Ganjil/Genap dan arsip permanen pada tahun ajaran | Sekali, wajib untuk input tahun ajaran baru |
 
 ## Langkah setup
 

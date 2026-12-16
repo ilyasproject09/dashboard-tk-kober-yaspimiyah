@@ -5,7 +5,10 @@ import {
   students as seedStudents, teachers as seedTeachers,
 } from '../data/dummy';
 import { dateInRange, isoOf } from '../lib/attendance';
-import { Eye, EyeOff } from 'lucide-react';
+import { archiveAcademicYear } from '../lib/crud';
+import { store, crudApi } from '../app/store';
+import { confirmWithStore, showNotice } from '../app/popupSlice';
+import { Eye, EyeOff, Lock } from 'lucide-react';
 import { Badge, Card, DataTable, PageHeader } from '../components/ui';
 
 function PasswordCell({ password }) {
@@ -222,6 +225,7 @@ export function AcademicYearsPage() {
   const { rows: studentDetails } = useCollection('studentAttendanceDetail', []);
   const { rows: teacherAttendance } = useCollection('teacherAttendance', []);
   const { rows: grades } = useCollection('grades', []);
+  const [archivingId, setArchivingId] = useState('');
 
   // Data absensi tersinkron lewat tanggal (dalam rentang tahun ajaran) atau
   // kolom academicYear. Nilai dan rapor tersinkron lewat kolom academicYear.
@@ -230,26 +234,62 @@ export function AcademicYearsPage() {
   ).length;
   const gradeCount = (row) => grades.filter((g) => (g.academicYear ? g.academicYear === row.year : row.status === 'Aktif')).length;
 
+  const archiveRow = async (row) => {
+    const ok = await confirmWithStore(store, {
+      title: 'Patenkan Tahun Ajaran',
+      message: `Patenkan tahun ajaran ${row.year}? Pastikan absensi, nilai, dan rapor sudah diedit bila perlu. Setelah dipatenkan, seluruh data tahun ajaran ini tersimpan permanen di database dan tidak bisa diubah.`,
+      confirmLabel: 'Ya, Patenkan',
+    });
+    if (!ok) return;
+    setArchivingId(row.id);
+    try {
+      const res = await archiveAcademicYear(row.id);
+      store.dispatch(showNotice({
+        kind: 'success', title: 'Tahun Ajaran Dipatenkan',
+        message: `${res.year} tersimpan permanen: ${res.studentAttendance} absensi siswa, ${res.teacherAttendance} absensi guru, ${res.grades} nilai, ${res.reportCards} rapor.`,
+      }));
+      store.dispatch(crudApi.util.invalidateTags([{ type: 'Collection', id: 'academicYears' }]));
+    } catch (e) {
+      store.dispatch(showNotice({ kind: 'error', title: 'Gagal Mematenkan', message: String(e.message || e) }));
+    } finally {
+      setArchivingId('');
+    }
+  };
+
   return (
     <div>
-      <PageHeader title="Tahun Ajaran" subtitle="Tahun ajaran aktif dan lampau. Absensi, nilai, dan rapor mengikuti tahun ajaran." />
+      <PageHeader title="Tahun Ajaran" subtitle="Satu tahun ajaran berisi semester Ganjil dan Genap. Data tahun ajaran yang berakhir dipatenkan secara permanen." />
       <DataTable saving={savingAcademicYears} loading={loadingYears}
         searchPlaceholder="Cari tahun ajaran…"
         title="Tahun Ajaran"
         addLabel="Tambah Tahun Ajaran"
         fields={[
-          { key: 'year', label: 'Tahun Ajaran', type: 'yearRange', required: true },
-          { key: 'start', label: 'Tanggal Mulai', type: 'dateScroll', required: true },
-          { key: 'end', label: 'Tanggal Selesai', type: 'dateScroll', required: true },
-          { key: 'status', label: 'Status', type: 'select', options: ['Aktif', 'Selesai', 'Nonaktif'] },
+          { key: 'year', label: 'Tahun Ajaran', type: 'yearRange', required: true, full: true },
+          { key: 'ganjilStart', label: 'Semester Ganjil — Tanggal Mulai', type: 'dateScroll', required: true, full: true },
+          { key: 'ganjilEnd', label: 'Semester Ganjil — Tanggal Selesai', type: 'dateScroll', required: true, full: true },
+          { key: 'genapStart', label: 'Semester Genap — Tanggal Mulai', type: 'dateScroll', required: true, full: true },
+          { key: 'genapEnd', label: 'Semester Genap — Tanggal Selesai', type: 'dateScroll', required: true, full: true },
+          { key: 'status', label: 'Status', type: 'select', options: ['Aktif', 'Selesai'], required: true, full: true },
         ]}
         onAdd={add} onEdit={update} onDelete={remove}
         columns={[
           { key: 'year', label: 'Tahun Ajaran', render: (v) => <Badge>{v}</Badge> },
-          { key: 'start', label: 'Mulai' }, { key: 'end', label: 'Selesai' }, { key: 'status', label: 'Status', badge: true },
+          { key: 'ganjil', label: 'Semester Ganjil', render: (v, row) => row.ganjilStart && row.ganjilEnd ? `${row.ganjilStart} s.d. ${row.ganjilEnd}` : '—' },
+          { key: 'genap', label: 'Semester Genap', render: (v, row) => row.genapStart && row.genapEnd ? `${row.genapStart} s.d. ${row.genapEnd}` : '—' },
+          { key: 'status', label: 'Status', render: (v, row) => row.archived ? <Badge tone="blue"><Lock size={11} className="mr-0.5" /> Permanen</Badge> : <Badge tone={v === 'Aktif' ? 'green' : 'gray'}>{v}</Badge> },
           { key: 'studentAttendance', label: 'Absensi Siswa', render: (v, row) => attendanceCount(studentDetails, row) },
           { key: 'teacherAttendance', label: 'Absensi Guru', render: (v, row) => attendanceCount(teacherAttendance, row) },
           { key: 'grades', label: 'Nilai', render: (v, row) => gradeCount(row) },
+          {
+            key: 'archive', label: 'Arsip',
+            render: (v, row) => row.archived
+              ? <span className="text-[11px] font-semibold text-[#0369a1]">Dipatenkan {row.archivedAt || ''}</span>
+              : (
+                <button type="button" disabled={archivingId === row.id} onClick={() => archiveRow(row)} className="inline-flex items-center gap-1 rounded-full bg-[#075985] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#0c4a6e] disabled:opacity-60">
+                  <Lock size={11} /> {archivingId === row.id ? 'Memproses...' : 'Patenkan'}
+                </button>
+              ),
+          },
         ]}
         rows={rows}
       />

@@ -26,10 +26,20 @@ export function dateInRange(date, start, end) {
   return Boolean(iso && start && end && iso >= start && iso <= end);
 }
 
-// Rentang satu semester (ISO) dari data Tahun Ajaran (field start dan end).
-// Mulai Juli-Desember = semester Ganjil, Januari-Juni = semester Genap.
+// Rentang satu semester (ISO) dari data Tahun Ajaran. Tiap semester punya
+// tanggal mulai dan selesai sendiri. Jika kolom semester belum ada (data lama),
+// hitung dari tanggal mulai dan selesai tahun ajaran.
 export function semesterRange(yearRow, semester) {
   if (!yearRow) return null;
+  const gs = isoOf(yearRow.ganjilStart);
+  const ge = isoOf(yearRow.ganjilEnd);
+  const ns = isoOf(yearRow.genapStart);
+  const ne = isoOf(yearRow.genapEnd);
+  if (gs && ge && ns && ne) {
+    const from = semester === 'Genap' ? ns : gs;
+    const to = semester === 'Genap' ? ne : ge;
+    return from <= to ? { start: from, end: to } : null;
+  }
   const start = isoOf(yearRow.start);
   const end = isoOf(yearRow.end);
   if (!start || !end) return null;
@@ -43,6 +53,21 @@ export function semesterRange(yearRow, semester) {
   if (to > end) to = end;
   if (from > to) return null;
   return { start: from, end: to };
+}
+
+// Status akhir tahun ajaran berdasarkan tanggal selesai semester Genap.
+// Peringatan tampil pada 3 hari terakhir (H-2, H-1, dan hari terakhir).
+export function yearEndInfo(yearRow, today = todayIso()) {
+  const end = isoOf(yearRow?.genapEnd) || isoOf(yearRow?.end);
+  if (!end) return { ended: false, endingSoon: false, daysLeft: null, end: '' };
+  const ms = new Date(end + 'T00:00:00').getTime() - new Date(today + 'T00:00:00').getTime();
+  const daysLeft = Math.round(ms / 86400000);
+  return {
+    ended: daysLeft < 0,
+    endingSoon: daysLeft >= 0 && daysLeft <= 2,
+    daysLeft,
+    end,
+  };
 }
 
 // Daftar tanggal sekolah (Senin-Sabtu) dalam beberapa hari terakhir yang belum

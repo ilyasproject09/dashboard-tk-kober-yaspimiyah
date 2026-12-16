@@ -5,6 +5,8 @@ import { Bell, BookOpen, CalendarDays, ClipboardList, FileBarChart, FileText,
   ShieldCheck, Users, Wallet, X,
 } from 'lucide-react';
 import { useCollection } from '../lib/crud';
+import { dispOf, yearEndInfo } from '../lib/attendance';
+import { AlertTriangle } from 'lucide-react';
 
 export const menuGroups = [
   {
@@ -96,7 +98,12 @@ export default function Layout({ user, onLogout, unread = 2 }) {
   const location = useLocation();
   const navigate = useNavigate();
   const { rows: years } = useCollection('academicYears', []);
-  const activeYear = (years.find((y) => y.status === 'Aktif') || years[0])?.year;
+  const activeRow = years.find((y) => y.status === 'Aktif' && !y.archived) || years.find((y) => y.status === 'Aktif') || years[0];
+  const activeYear = activeRow?.year;
+  const endInfo = activeRow && !activeRow.archived ? yearEndInfo(activeRow) : null;
+  const yearWarning = endInfo?.endingSoon
+    ? `Tahun ajaran ${activeYear} akan berakhir ${endInfo.daysLeft === 0 ? 'hari ini' : `dalam ${endInfo.daysLeft} hari`} (${dispOf(endInfo.end)}). Lengkapi absensi, nilai, dan rapor sebelum data dipatenkan.`
+    : endInfo?.ended ? `Tahun ajaran ${activeYear} telah berakhir (${dispOf(endInfo.end)}). Patenkan data di menu Tahun Ajaran setelah selesai mengedit.` : '';
   const current = menuGroups.flatMap((g) => g.items).find((i) => i.to === location.pathname)?.label || 'Dashboard Utama';
 
   const sidebar = (
@@ -161,7 +168,15 @@ export default function Layout({ user, onLogout, unread = 2 }) {
             </div>
           </div>
         </header>
-        <main key={location.pathname} className="page-transition mx-auto w-full max-w-7xl px-2.5 pt-20 pb-4 sm:px-4 sm:pb-6 md:px-6"><Outlet /></main>
+        <main key={location.pathname} className="page-transition mx-auto w-full max-w-7xl px-2.5 pt-20 pb-4 sm:px-4 sm:pb-6 md:px-6">
+          {yearWarning && (
+            <div role="alert" className={`mb-3 flex items-start gap-2 rounded-md border px-3 py-2.5 text-[13px] font-semibold ${endInfo.ended ? 'border-red-200 bg-red-50 text-red-700' : 'border-amber-200 bg-amber-50 text-amber-800'}`}>
+              <AlertTriangle size={17} className="mt-0.5 shrink-0" />
+              <span>{yearWarning}</span>
+            </div>
+          )}
+          <Outlet />
+        </main>
       </div>
     </div>
   );

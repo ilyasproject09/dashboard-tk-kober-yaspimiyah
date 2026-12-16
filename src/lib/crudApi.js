@@ -85,7 +85,7 @@ async function getLookups() {
     supabase.from('classes').select('id,name,room,homeroom_teacher_id'),
     supabase.from('teachers').select('id,name,nik,phone,password'),
     supabase.from('students').select('id,name,nis,class_id,gender,parent_name,parent_phone,address'),
-    supabase.from('academic_years').select('id,year,start_date,end_date,status'),
+    supabase.from('academic_years').select('id,year,start_date,end_date,status,ganjil_start,ganjil_end,genap_start,genap_end,archived,archived_at'),
   ]);
   for (const r of [classes, teachers, students, years]) {
     if (r.error) throw r.error;
@@ -203,8 +203,33 @@ const COLLECTIONS = {
   },
   academicYears: {
     table: 'academic_years',
-    read: (r) => ({ id: r.id, year: r.year || '', start: dispDate(r.start_date), end: dispDate(r.end_date), status: r.status || 'Aktif' }),
-    write: (v) => ({ year: v.year || '', start_date: isoDate(v.start), end_date: isoDate(v.end), status: v.status || 'Aktif' }),
+    read: (r) => ({
+      id: r.id, year: r.year || '',
+      start: dispDate(r.ganjil_start || r.start_date), end: dispDate(r.genap_end || r.end_date),
+      ganjilStart: dispDate(r.ganjil_start || r.start_date), ganjilEnd: dispDate(r.ganjil_end),
+      genapStart: dispDate(r.genap_start), genapEnd: dispDate(r.genap_end || r.end_date),
+      status: r.status || 'Aktif', archived: Boolean(r.archived), archivedAt: dispDate(r.archived_at),
+    }),
+    write: (v) => {
+      const year = String(v.year || '').trim();
+      if (!/^\d{4}\s*\/\s*\d{4}$/.test(year)) throw new Error('Tahun ajaran harus berformat 2026/2027.');
+      // Data lama tanpa kolom semester memakai start/end sebagai cadangan.
+      const gs = isoDate(v.ganjilStart) || isoDate(v.start);
+      const ge = isoDate(v.ganjilEnd);
+      const ns = isoDate(v.genapStart);
+      const ne = isoDate(v.genapEnd) || isoDate(v.end);
+      if (!gs || !ge || !ns || !ne) {
+        throw new Error('Tanggal mulai dan selesai semester Ganjil dan Genap wajib diisi.');
+      }
+      if (gs > ge || ns > ne) throw new Error('Tanggal selesai semester tidak boleh sebelum tanggal mulai.');
+      if (ge >= ns) throw new Error('Semester Genap harus dimulai setelah semester Ganjil selesai.');
+      return {
+        year: year.replace(/\s*\/\s*/, '/'),
+        ganjil_start: gs, ganjil_end: ge, genap_start: ns, genap_end: ne,
+        start_date: gs, end_date: ne,
+        status: v.status || 'Aktif',
+      };
+    },
   },
   schedule: {
     table: 'schedule',
@@ -594,6 +619,19 @@ export async function saveRow(key, id, values) {
   if (!def) throw new Error('Jenis data tidak dikenal: ' + key);
   const lk = await getLookups();
   const payload = def.write(values, lk);
+  if (key === 'academicYears') {
+    if (id) {
+      const { data: old, error: oldErr } = await supabase.from('academic_years').select('archived').eq('id', id).single();
+      if (oldErr) throw oldErr;
+      if (old?.archived) throw new Error('Tahun ajaran ini sudah permanen dan tidak bisa diubah.');
+    }
+    if (payload.status === 'Aktif') {
+      // Hanya satu tahun ajaran yang boleh berstatus Aktif.
+      const q = supabase.from('academic_years').update({ status: 'Selesai' }).eq('status', 'Aktif');
+      const { error: offErr } = id ? await q.neq('id', id) : await q;
+      if (offErr) throw offErr;
+    }
+  }
   if (!id && key === 'studentAttendance') {
     const { data, error } = await supabase.from('student_attendance').select('id')
       .eq('date', payload.date).eq('class_id', payload.class_id).limit(1);
@@ -638,8 +676,65 @@ export async function deleteRow(key, id) {
   }
   const def = COLLECTIONS[key];
   if (!def) throw new Error('Jenis data tidak dikenal: ' + key);
+  if (key === 'academicYears') {
+    const { data: old, error: oldErr } = await supabase.from('academic_years').select('archived').eq('id', id).single();
+    if (oldErr) throw oldErr;
+    if (old?.archived) throw new Error('Tahun ajaran ini sudah permanen dan tidak bisa dihapus.');
+  }
   const { error } = await supabase.from(def.table).delete().eq('id', id);
   if (error) throw error;
+}
+
+// Permanenkan tahun ajaran: simpan salinan lengkap absensi, nilai, dan rapor ke
+// tabel arsip, lalu kunci tahun ajaran (status Selesai + archived).
+export async function archiveAcademicYear(yearId) {
+  const lk = await getLookups();
+  const yearRow = (lk.years || []).find((y) => y.id === yearId);
+  if (!yearRow) throw new Error('Tahun ajaran tidak ditemukan.');
+  if (yearRow.archived) throw new Error('Tahun ajaran ini sudah permanen.');
+  const year = yearRow.year;
+  const start = yearRow.ganjil_start || yearRow.start_date;
+  const end = yearRow.genap_end || yearRow.end_date;
+  const grab = async (table, byYear, byDate) => {
+    let q = supabase.from(table).select('*');
+    if (byDate && start && end) q = q.or(`${byYear}.eq."${year}",and(date.gte.${start},date.lte.${end})`);
+    else if (yearRow.status === 'Aktif') q = q.or(`${byYear}.eq."${year}",${byYear}.is.null`);
+    else q = q.eq(byYear, year);
+    const { data, error } = await q;
+    if (error) throw error;
+    return data || [];
+  };
+  const [studentAttendance, studentAttendanceDetail, teacherAttendance, grades, reportCards] = await Promise.all([
+    grab('student_attendance', 'academic_year', true),
+    grab('student_attendance_detail', 'academic_year', true),
+    grab('teacher_attendance', 'academic_year', true),
+    grab('grades', 'academic_year', false),
+    grab('report_cards', 'academic_year', false),
+  ]);
+  const archivedAt = new Date().toISOString();
+  const snapshot = {
+    year, archivedAt, start, end,
+    ganjil: { start: yearRow.ganjil_start, end: yearRow.ganjil_end },
+    genap: { start: yearRow.genap_start, end: yearRow.genap_end },
+    studentAttendance, studentAttendanceDetail, teacherAttendance, grades, reportCards,
+  };
+  const { error: arcErr } = await supabase.from('academic_year_archives')
+    .upsert({ academic_year: year, archived_at: archivedAt, snapshot }, { onConflict: 'academic_year' });
+  if (arcErr) {
+    throw new Error(/academic_year_archives|schema cache/i.test(arcErr.message || '')
+      ? 'Tabel arsip belum ada. Jalankan file database/08_semester_arsip.sql di Supabase SQL Editor.'
+      : arcErr.message);
+  }
+  const { error: updErr } = await supabase.from('academic_years')
+    .update({ status: 'Selesai', archived: true, archived_at: archivedAt }).eq('id', yearId);
+  if (updErr) throw updErr;
+  return {
+    year,
+    studentAttendance: studentAttendance.length,
+    teacherAttendance: teacherAttendance.length,
+    grades: grades.length,
+    reportCards: reportCards.length,
+  };
 }
 
 

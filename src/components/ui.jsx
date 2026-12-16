@@ -190,7 +190,16 @@ function DateScrollInput({ value, onChange }) {
 }
 
 export function CrudModal({ title, fields, initial = {}, onClose, onSave, saving = false }) {
-  const [values, setValues] = useState(initial);
+  const [values, setValues] = useState(() => {
+    const init = { ...initial };
+    const now = new Date();
+    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    fields.forEach((f) => {
+      // Kolom tanggal wajib yang belum diisi mulai dari tanggal hari ini.
+      if (f.type === 'dateScroll' && f.required && !init[f.key]) init[f.key] = today;
+    });
+    return init;
+  });
   const touchedRef = useRef({});
   const [submitted, setSubmitted] = useState(false);
   const set = (key, v) => setValues((prev) => ({ ...prev, [key]: v }));

@@ -75,9 +75,9 @@ export const parents = [
 ];
 
 export const academicYears = [
-  { id: 'TA1', year: '2024/2025', semester: 'Genap', start: '01-07-2024', end: '30-06-2025', status: 'Selesai' },
-  { id: 'TA2', year: '2025/2026', semester: 'Genap', start: '01-07-2025', end: '30-06-2026', status: 'Selesai' },
-  { id: 'TA3', year: '2026/2027', semester: 'Ganjil', start: '01-07-2026', end: '31-12-2026', status: 'Aktif' },
+  { id: 'TA1', year: '2024/2025', ganjilStart: '01-07-2024', ganjilEnd: '31-12-2024', genapStart: '01-01-2025', genapEnd: '30-06-2025', start: '01-07-2024', end: '30-06-2025', status: 'Selesai', archived: true },
+  { id: 'TA2', year: '2025/2026', ganjilStart: '01-07-2025', ganjilEnd: '31-12-2025', genapStart: '01-01-2026', genapEnd: '30-06-2026', start: '01-07-2025', end: '30-06-2026', status: 'Selesai', archived: true },
+  { id: 'TA3', year: '2026/2027', ganjilStart: '01-07-2026', ganjilEnd: '31-12-2026', genapStart: '01-01-2027', genapEnd: '30-06-2027', start: '01-07-2026', end: '30-06-2027', status: 'Aktif', archived: false },
 ];
 
 export const gradeLevels = ['TK', 'Kober'];

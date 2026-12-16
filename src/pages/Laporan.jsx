@@ -157,7 +157,7 @@ export default function Laporan() {
             </select>
           </label>
           <p className="pb-2 text-xs font-semibold text-[#6b7f8c]">
-            {range ? `Periode ${dispOf(range.start)} s.d. ${dispOf(range.end)} · ${semesterInfo.studentDetails.length} absensi siswa · ${semesterInfo.teacherRows.length} absensi guru · ${semesterInfo.gradeRows.length} nilai` : 'Isi tanggal Mulai dan Selesai pada Tahun Ajaran agar periode semester terbaca.'}
+            {range ? `Periode ${dispOf(range.start)} s.d. ${dispOf(range.end)} · ${semesterInfo.studentDetails.length} absensi siswa · ${semesterInfo.teacherRows.length} absensi guru · ${semesterInfo.gradeRows.length} nilai` : 'Isi tanggal mulai dan selesai semester Ganjil/Genap pada Tahun Ajaran agar periode semester terbaca.'}
           </p>
         </div>
       </Card>

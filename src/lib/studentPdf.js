@@ -38,12 +38,13 @@ function countStatus(rows) {
 
 // Unduh riwayat absensi siswa 30 hari terakhir dalam bentuk PDF.
 // details = daftar absensi per siswa; summary = rekap absensi per tanggal/kelas.
-export function downloadStudentAttendancePdf({ details = [], summary = [] }) {
+export function downloadStudentAttendancePdf({ details = [], summary = [], className = '' }) {
   const { start, end } = range30();
+  const matchClass = (r) => !className || r.class === className;
 
   // Utamakan data per siswa. Jika kosong, pakai rekap tanggal/kelas.
-  const detailRows = details.filter((d) => inRange(d.date, start, end));
-  const summaryRows = summary.filter((s) => inRange(s.date, start, end));
+  const detailRows = details.filter((d) => matchClass(d) && inRange(d.date, start, end));
+  const summaryRows = summary.filter((s) => matchClass(s) && inRange(s.date, start, end));
   const useDetail = detailRows.length > 0;
 
   const rows = useDetail
@@ -103,7 +104,7 @@ export function downloadStudentAttendancePdf({ details = [], summary = [] }) {
   doc.setTextColor(12, 74, 110);
   doc.text('TK KOBER YASPIMIYAH', pageWidth / 2, 14, { align: 'center' });
   doc.setFontSize(12);
-  doc.text('LAPORAN RIWAYAT ABSENSI SISWA', pageWidth / 2, 20, { align: 'center' });
+  doc.text(`LAPORAN RIWAYAT ABSENSI SISWA${className ? ` KELAS ${className.toUpperCase()}` : ''}`, pageWidth / 2, 20, { align: 'center' });
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(9);
   doc.setTextColor(100, 116, 139);
@@ -175,10 +176,14 @@ export function downloadStudentAttendancePdf({ details = [], summary = [] }) {
     `Jumlah siswa dengan catatan absensi pada periode ini: ${studentCount} siswa.`,
   ];
   if (useDetail) {
-    const tk = countStatus(tkRows);
-    const kober = countStatus(koberRows);
-    notes.push(`Kelas TK: Hadir ${tk.Hadir}, Sakit ${tk.Sakit}, Izin ${tk.Izin}, Alpa ${tk.Alpa} (kehadiran ${tk.percent}%).`);
-    notes.push(`Kelas Kober: Hadir ${kober.Hadir}, Sakit ${kober.Sakit}, Izin ${kober.Izin}, Alpa ${kober.Alpa} (kehadiran ${kober.percent}%).`);
+    if (className) {
+      notes.push(`Kelas ${className}: Hadir ${stats.Hadir}, Sakit ${stats.Sakit}, Izin ${stats.Izin}, Alpa ${stats.Alpa} (kehadiran ${stats.percent}%).`);
+    } else {
+      const tk = countStatus(tkRows);
+      const kober = countStatus(koberRows);
+      notes.push(`Kelas TK: Hadir ${tk.Hadir}, Sakit ${tk.Sakit}, Izin ${tk.Izin}, Alpa ${tk.Alpa} (kehadiran ${tk.percent}%).`);
+      notes.push(`Kelas Kober: Hadir ${kober.Hadir}, Sakit ${kober.Sakit}, Izin ${kober.Izin}, Alpa ${kober.Alpa} (kehadiran ${kober.percent}%).`);
+    }
   } else if (rows.length) {
     notes.push('Data per siswa belum tersedia, sehingga laporan memakai rekap absensi per tanggal dan kelas.');
   }
@@ -212,5 +217,5 @@ export function downloadStudentAttendancePdf({ details = [], summary = [] }) {
     doc.text('TK Kober Yaspimiyah - Sistem Informasi Sekolah', margin, pageHeight - 6);
   }
 
-  doc.save('riwayat-absensi-siswa-30-hari.pdf');
+  doc.save(`riwayat-absensi-siswa${className ? `-${className.toLowerCase()}` : ''}-30-hari.pdf`);
 }

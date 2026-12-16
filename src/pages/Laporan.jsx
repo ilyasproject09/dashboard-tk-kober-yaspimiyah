@@ -42,7 +42,41 @@ export default function Laporan() {
     gradeRows: grades.filter((g) => (g.academicYear ? g.academicYear === yearText : Boolean(selectedYear && selectedYear.status === 'Aktif'))),
   };
 
-  const reports = useMemo(() => [
+  const reports = useMemo(() => {
+    const detailColumns = [
+      { key: 'date', label: 'Tanggal' }, { key: 'class', label: 'Kelas' }, { key: 'name', label: 'Nama Siswa' },
+      { key: 'nis', label: 'NIS' }, { key: 'status', label: 'Kehadiran' }, { key: 'note', label: 'Keterangan' },
+    ];
+    const last30Details = (cls) => {
+      const today = todayIso();
+      const d = new Date(today + 'T00:00:00');
+      const sd = new Date(d.getFullYear(), d.getMonth(), d.getDate() - 29);
+      const start = `${sd.getFullYear()}-${String(sd.getMonth() + 1).padStart(2, '0')}-${String(sd.getDate()).padStart(2, '0')}`;
+      return attendanceDetail
+        .filter((r) => r.class === cls && (() => { const iso = isoOf(r.date); return iso && iso >= start && iso <= today; })())
+        .sort((a, b) => isoOf(b.date).localeCompare(isoOf(a.date)) || String(a.name).localeCompare(String(b.name)));
+    };
+    const attendanceReports = ['TK', 'Kober'].flatMap((cls) => [
+      {
+        name: `Unduh Riwayat Absensi Siswa ${cls}`,
+        desc: `Riwayat absensi siswa ${cls} 30 hari terakhir dalam bentuk PDF`,
+        filename: `riwayat-absensi-siswa-${cls.toLowerCase()}-30-hari.pdf`,
+        pdf: 'student',
+        className: cls,
+        columns: detailColumns,
+        rows: last30Details(cls),
+        details: attendanceDetail,
+        summary: attendance,
+      },
+      {
+        name: `Laporan Absensi Siswa ${cls}`,
+        desc: `Rekap kehadiran siswa ${cls}`,
+        filename: `laporan-absensi-siswa-${cls.toLowerCase()}.csv`,
+        columns: [{ key: 'date', label: 'Tanggal' }, { key: 'class', label: 'Kelas' }, { key: 'present', label: 'Hadir' }, { key: 'sick', label: 'Sakit' }, { key: 'excused', label: 'Izin' }, { key: 'absent', label: 'Alpa' }, { key: 'percent', label: 'Kehadiran %' }],
+        rows: attendance.filter((r) => r.class === cls),
+      },
+    ]);
+    return [
     {
       name: 'Unduh Laporan Satu Semester',
       desc: `Absensi siswa, absensi guru, dan nilai semester ${semester} tahun ajaran ${yearText || '-'} dalam bentuk PDF`,
@@ -54,32 +88,11 @@ export default function Laporan() {
       ],
       rows: semesterInfo.studentDetails,
     },
-    {
-      name: 'Unduh Riwayat Absensi Siswa', desc: 'Riwayat absensi siswa 30 hari terakhir dalam bentuk PDF', filename: 'riwayat-absensi-siswa-30-hari.pdf', pdf: 'student',
-      columns: [
-        { key: 'date', label: 'Tanggal' }, { key: 'class', label: 'Kelas' }, { key: 'name', label: 'Nama Siswa' },
-        { key: 'nis', label: 'NIS' }, { key: 'status', label: 'Kehadiran' }, { key: 'note', label: 'Keterangan' },
-      ],
-      rows: (() => {
-        const today = todayIso();
-        const d = new Date(today + 'T00:00:00');
-        const sd = new Date(d.getFullYear(), d.getMonth(), d.getDate() - 29);
-        const start = `${sd.getFullYear()}-${String(sd.getMonth() + 1).padStart(2, '0')}-${String(sd.getDate()).padStart(2, '0')}`;
-        return attendanceDetail
-          .filter((r) => { const iso = isoOf(r.date); return iso && iso >= start && iso <= today; })
-          .sort((a, b) => isoOf(b.date).localeCompare(isoOf(a.date)) || String(a.class).localeCompare(String(b.class)) || String(a.name).localeCompare(String(b.name)));
-      })(),
-      details: attendanceDetail, summary: attendance,
-    },
+    ...attendanceReports,
     {
       name: 'Laporan Guru', desc: 'Daftar guru, NIK, dan wali kelas', filename: 'laporan-guru.csv',
       columns: [{ key: 'name', label: 'Nama Guru' }, { key: 'nik', label: 'NIK' }, { key: 'homeroom', label: 'Wali Kelas' }, { key: 'phone', label: 'No. Telepon' }, { key: 'password', label: 'Password' }],
       rows: teachers,
-    },
-    {
-      name: 'Laporan Absensi Siswa', desc: 'Rekap kehadiran siswa', filename: 'laporan-absensi-siswa.csv',
-      columns: [{ key: 'date', label: 'Tanggal' }, { key: 'class', label: 'Kelas' }, { key: 'present', label: 'Hadir' }, { key: 'sick', label: 'Sakit' }, { key: 'excused', label: 'Izin' }, { key: 'absent', label: 'Alpa' }, { key: 'percent', label: 'Kehadiran %' }],
-      rows: attendance,
     },
     {
       name: 'Unduh Riwayat Absensi Guru', desc: 'Riwayat absensi guru 30 hari terakhir dalam bentuk PDF', filename: 'riwayat-absensi-guru-30-hari.pdf', pdf: 'teacher',
@@ -120,7 +133,8 @@ export default function Laporan() {
       rows: grades,
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  ], [students, teachers, attendance, attendanceDetail, teacherAttendance, grades, payments, semester, yearText, range?.start, range?.end]);
+    };
+  }, [students, teachers, attendance, attendanceDetail, teacherAttendance, grades, payments, semester, yearText, range?.start, range?.end]);
 
   const current = reports[active];
   const download = (r) => {
@@ -131,7 +145,7 @@ export default function Laporan() {
         teacherAttendance: semesterInfo.teacherRows, grades: semesterInfo.gradeRows,
       });
     }
-    if (r.pdf === 'student') return downloadStudentAttendancePdf({ details: r.details, summary: r.summary });
+    if (r.pdf === 'student') return downloadStudentAttendancePdf({ details: r.details, summary: r.summary, className: r.className });
     if (r.pdf === 'teacher') return downloadTeacherAttendancePdf({ rows: r.rows });
     return downloadText(r.filename, rowsToCsv(r.rows, r.columns));
   };

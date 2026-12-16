@@ -8,6 +8,7 @@ import {
 } from '../data/dummy';
 import { Badge, Card, DataTable, PageHeader } from '../components/ui';
 import { downloadStudentAttendancePdf } from '../lib/studentPdf';
+import { downloadTeacherAttendancePdf } from '../lib/teacherPdf';
 import { isoOf, todayIso } from '../lib/attendance';
 
 export default function Laporan() {
@@ -24,7 +25,7 @@ export default function Laporan() {
 
   const reports = useMemo(() => [
     {
-      name: 'Unduh Riwayat Absensi Siswa', desc: 'Riwayat absensi siswa 30 hari terakhir dalam bentuk PDF', filename: 'riwayat-absensi-siswa-30-hari.pdf', pdf: true,
+      name: 'Unduh Riwayat Absensi Siswa', desc: 'Riwayat absensi siswa 30 hari terakhir dalam bentuk PDF', filename: 'riwayat-absensi-siswa-30-hari.pdf', pdf: 'student',
       columns: [
         { key: 'date', label: 'Tanggal' }, { key: 'class', label: 'Kelas' }, { key: 'name', label: 'Nama Siswa' },
         { key: 'nis', label: 'NIS' }, { key: 'status', label: 'Kehadiran' }, { key: 'note', label: 'Keterangan' },
@@ -51,9 +52,17 @@ export default function Laporan() {
       rows: attendance,
     },
     {
-      name: 'Laporan Absensi Guru', desc: 'Kehadiran guru harian', filename: 'laporan-absensi-guru.csv',
-      columns: [{ key: 'name', label: 'Nama' }, { key: 'date', label: 'Tanggal' }, { key: 'in', label: 'Masuk' }, { key: 'out', label: 'Pulang' }, { key: 'status', label: 'Status' }],
-      rows: teacherAttendance,
+      name: 'Unduh Riwayat Absensi Guru', desc: 'Riwayat absensi guru 30 hari terakhir dalam bentuk PDF', filename: 'riwayat-absensi-guru-30-hari.pdf', pdf: 'teacher',
+      columns: [{ key: 'date', label: 'Tanggal' }, { key: 'name', label: 'Nama Guru' }, { key: 'in', label: 'Masuk' }, { key: 'out', label: 'Pulang' }, { key: 'status', label: 'Status' }],
+      rows: (() => {
+        const today = todayIso();
+        const d = new Date(today + 'T00:00:00');
+        const sd = new Date(d.getFullYear(), d.getMonth(), d.getDate() - 29);
+        const start = `${sd.getFullYear()}-${String(sd.getMonth() + 1).padStart(2, '0')}-${String(sd.getDate()).padStart(2, '0')}`;
+        return teacherAttendance
+          .filter((r) => { const iso = isoOf(r.date); return iso && iso >= start && iso <= today; })
+          .sort((a, b) => isoOf(b.date).localeCompare(isoOf(a.date)) || String(a.name).localeCompare(String(b.name)));
+      })(),
     },
     {
       name: 'Laporan Nilai', desc: 'Nilai siswa per pelajaran', filename: 'laporan-nilai.csv',
@@ -83,7 +92,11 @@ export default function Laporan() {
   ], [students, teachers, attendance, attendanceDetail, teacherAttendance, grades, payments]);
 
   const current = reports[active];
-  const download = (r) => (r.pdf ? downloadStudentAttendancePdf({ details: r.details, summary: r.summary }) : downloadText(r.filename, rowsToCsv(r.rows, r.columns)));
+  const download = (r) => {
+    if (r.pdf === 'student') return downloadStudentAttendancePdf({ details: r.details, summary: r.summary });
+    if (r.pdf === 'teacher') return downloadTeacherAttendancePdf({ rows: r.rows });
+    return downloadText(r.filename, rowsToCsv(r.rows, r.columns));
+  };
 
   return (
     <div>

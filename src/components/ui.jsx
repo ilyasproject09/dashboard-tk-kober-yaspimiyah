@@ -390,7 +390,7 @@ export function DataTable({ columns, rows, searchPlaceholder, onAdd, onEdit, onD
   const askDelete = async (row) => {
     const name = row.name || row.title || row.student || row.class || row.id;
     const ok = await confirmWithStore(store, { title: 'Hapus Data', message: deleteMessage || 'Hapus data "' + name + '"? Tindakan ini tidak bisa dibatalkan.', confirmLabel: 'Ya, Hapus' });
-    if (ok) onDelete(row.id);
+    if (ok) await onDelete(row.id);
   };
 
   if (loading) return <SkeletonLoading label="Memuat data..." rows={6} columns={columns.length + actionCols} />;
@@ -424,8 +424,8 @@ export function DataTable({ columns, rows, searchPlaceholder, onAdd, onEdit, onD
                 {canCrud && (
                   <td className="px-3 py-2 align-middle whitespace-nowrap">
                     <span className="inline-flex gap-1.5">
-                      <button type="button" onClick={() => openEdit(row)} className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-semibold text-amber-800 hover:bg-amber-200"><Pencil size={12} /> Edit</button>
-                      <button type="button" onClick={() => askDelete(row)} className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2.5 py-1 text-[11px] font-semibold text-red-700 hover:bg-red-200"><Trash2 size={12} /> Hapus</button>
+                      <button type="button" disabled={saving} onClick={() => openEdit(row)} className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-semibold text-amber-800 hover:bg-amber-200 disabled:opacity-60">{saving ? <Loader2 size={12} className="animate-spin" /> : <Pencil size={12} />} Edit</button>
+                      <button type="button" disabled={saving} onClick={() => askDelete(row)} className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2.5 py-1 text-[11px] font-semibold text-red-700 hover:bg-red-200 disabled:opacity-60">{saving ? <Loader2 size={12} className="animate-spin" /> : <Trash2 size={12} />} Hapus</button>
                     </span>
                   </td>
                 )}
@@ -461,7 +461,7 @@ export function InfoList({ items, onEdit, onDelete, fields = null, title = 'Info
   const save = async (values) => { const ok = await onEdit(modal.id, values); if (ok !== false) setModal(null); };
   const askDelete = async (item) => {
     const ok = await confirmWithStore(store, { title: 'Hapus Data', message: 'Hapus "' + (item.title || item.id) + '"? Tindakan ini tidak bisa dibatalkan.', confirmLabel: 'Ya, Hapus' });
-    if (ok) onDelete(item.id);
+    if (ok) await onDelete(item.id);
   };
   if (loading) return <SkeletonList rows={4} />;
   return (

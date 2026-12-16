@@ -21,7 +21,7 @@ Semua tabel mulai **kosong**.
 | `12_kelas_tk_kober.sql` | Tambahkan kelas TK dan Kober bila belum ada | Sekali, aman diulang |
 | `13_hapus_skema_tidak_dipakai.sql` | Hapus tabel yang tidak lagi dipakai | Sekali, tidak bisa dibatalkan |
 | `14_app_settings.sql` | Tabel pengaturan global (Mode Pengembangan, dll.) | Sekali, aman diulang |
-| `15_dev_mode_trigger.sql` | Pemicu database untuk memblokir perubahan data saat Mode Pengembangan aktif | Sekali, aman diulang |
+| `16_batalkan_trigger_dev_mode.sql` | Hapus pemicu database Mode Pengembangan (jika sebelumnya menjalankan 15) | Sekali, aman diulang |
 
 ## Langkah setup
 

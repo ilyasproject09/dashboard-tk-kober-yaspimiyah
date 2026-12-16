@@ -3,33 +3,42 @@ import { Download } from 'lucide-react';
 import { downloadText, rowsToCsv, useCollection } from '../lib/crud';
 import {
   grades as seedGrades, paymentHistory as seedPayments, studentAttendance as seedAttendance,
+  studentAttendanceDetail as seedAttendanceDetail,
   students as seedStudents, teacherAttendance as seedTeacherAttendance, teachers as seedTeachers,
 } from '../data/dummy';
 import { Badge, Card, DataTable, PageHeader } from '../components/ui';
-import { downloadStudentReportPdf } from '../lib/studentPdf';
+import { downloadStudentAttendancePdf } from '../lib/studentPdf';
+import { isoOf, todayIso } from '../lib/attendance';
 
 export default function Laporan() {
   const { rows: students, loadingStudents, savingStudents } = useCollection('students', seedStudents);
   const { rows: teachers, loadingTeachers, savingTeachers } = useCollection('teachers', seedTeachers);
   const { rows: attendance, loadingAttendance, savingStudentAttendance } = useCollection('studentAttendance', seedAttendance);
+  const { rows: attendanceDetail, loading: loadingAttendanceDetail } = useCollection('studentAttendanceDetail', seedAttendanceDetail);
   const { rows: teacherAttendance, loadingTeacherAttendance, savingTeacherAttendance } = useCollection('teacherAttendance', seedTeacherAttendance);
   const { rows: grades, loadingGrades, savingGrades } = useCollection('grades', seedGrades);
   const { rows: payments, loadingPayments, savingPaymentHistory } = useCollection('paymentHistory', seedPayments);
 
-  const loadingAny = loadingStudents || loadingTeachers || loadingAttendance || loadingTeacherAttendance || loadingGrades || loadingPayments;
+  const loadingAny = loadingStudents || loadingTeachers || loadingAttendance || loadingAttendanceDetail || loadingTeacherAttendance || loadingGrades || loadingPayments;
   const [active, setActive] = useState(0);
 
   const reports = useMemo(() => [
     {
-      name: 'Laporan Siswa', desc: 'Daftar lengkap siswa per kelas dalam bentuk PDF', filename: 'laporan-siswa.pdf', pdf: true,
+      name: 'Unduh Riwayat Absensi Siswa', desc: 'Riwayat absensi siswa 30 hari terakhir dalam bentuk PDF', filename: 'riwayat-absensi-siswa-30-hari.pdf', pdf: true,
       columns: [
-        { key: 'name', label: 'Nama' }, { key: 'nis', label: 'NIS' }, { key: 'nisn', label: 'NISN' },
-        { key: 'class', label: 'Kelas' }, { key: 'gender', label: 'Jenis Kelamin' },
-        { key: 'birthPlace', label: 'Tempat Lahir' }, { key: 'birth', label: 'Tanggal Lahir' },
-        { key: 'parent', label: 'Orang Tua / Wali' }, { key: 'parentPhone', label: 'No. Telepon' },
-        { key: 'address', label: 'Alamat' }, { key: 'status', label: 'Status' },
+        { key: 'date', label: 'Tanggal' }, { key: 'class', label: 'Kelas' }, { key: 'name', label: 'Nama Siswa' },
+        { key: 'nis', label: 'NIS' }, { key: 'status', label: 'Kehadiran' }, { key: 'note', label: 'Keterangan' },
       ],
-      rows: students.map((s) => ({ ...s, gender: s.gender === 'L' ? 'Laki-laki' : s.gender === 'P' ? 'Perempuan' : s.gender })),
+      rows: (() => {
+        const today = todayIso();
+        const d = new Date(today + 'T00:00:00');
+        const sd = new Date(d.getFullYear(), d.getMonth(), d.getDate() - 29);
+        const start = `${sd.getFullYear()}-${String(sd.getMonth() + 1).padStart(2, '0')}-${String(sd.getDate()).padStart(2, '0')}`;
+        return attendanceDetail
+          .filter((r) => { const iso = isoOf(r.date); return iso && iso >= start && iso <= today; })
+          .sort((a, b) => isoOf(b.date).localeCompare(isoOf(a.date)) || String(a.class).localeCompare(String(b.class)) || String(a.name).localeCompare(String(b.name)));
+      })(),
+      details: attendanceDetail, summary: attendance,
     },
     {
       name: 'Laporan Guru', desc: 'Daftar guru, NIK, dan wali kelas', filename: 'laporan-guru.csv',
@@ -71,10 +80,10 @@ export default function Laporan() {
       columns: [{ key: 'name', label: 'Nama' }, { key: 'class', label: 'Kelas' }, { key: 'subject', label: 'Mata Pelajaran' }, { key: 'total', label: 'Nilai Akhir' }, { key: 'predikat', label: 'Predikat' }],
       rows: grades,
     },
-  ], [students, teachers, attendance, teacherAttendance, grades, payments]);
+  ], [students, teachers, attendance, attendanceDetail, teacherAttendance, grades, payments]);
 
   const current = reports[active];
-  const download = (r) => (r.pdf ? downloadStudentReportPdf(r.rows) : downloadText(r.filename, rowsToCsv(r.rows, r.columns)));
+  const download = (r) => (r.pdf ? downloadStudentAttendancePdf({ details: r.details, summary: r.summary }) : downloadText(r.filename, rowsToCsv(r.rows, r.columns)));
 
   return (
     <div>

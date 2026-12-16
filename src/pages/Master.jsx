@@ -238,9 +238,9 @@ export function AcademicYearsPage() {
         title="Tahun Ajaran"
         addLabel="Tambah Tahun Ajaran"
         fields={[
-          { key: 'year', label: 'Tahun Ajaran', required: true, placeholder: '2026/2027' },
-          { key: 'start', label: 'Mulai', placeholder: '01-07-2026' },
-          { key: 'end', label: 'Selesai', placeholder: '30-06-2027' },
+          { key: 'year', label: 'Tahun Ajaran', type: 'yearRange', required: true },
+          { key: 'start', label: 'Tanggal Mulai', type: 'dateScroll', required: true },
+          { key: 'end', label: 'Tanggal Selesai', type: 'dateScroll', required: true },
           { key: 'status', label: 'Status', type: 'select', options: ['Aktif', 'Selesai', 'Nonaktif'] },
         ]}
         onAdd={add} onEdit={update} onDelete={remove}

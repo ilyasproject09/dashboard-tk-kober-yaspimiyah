@@ -142,6 +142,31 @@ function ScrollList({ options, value, onChange, labelKelompok }) {
   );
 }
 
+function YearRangeInput({ value, onChange }) {
+  const m = String(value || '').match(/^(\d{4})\s*\/\s*(\d{4})$/);
+  const now = new Date().getFullYear();
+  const awal = m ? Number(m[1]) : now;
+  const akhir = m ? Number(m[2]) : now + 1;
+  const yearOptions = useMemo(() => {
+    const list = [];
+    for (let y = now + 10; y >= now - 20; y--) list.push({ value: y, label: String(y) });
+    if (!list.some((o) => o.value === awal)) list.push({ value: awal, label: String(awal) });
+    if (!list.some((o) => o.value === akhir)) list.push({ value: akhir, label: String(akhir) });
+    return list.sort((a, b) => b.value - a.value);
+  }, [now, awal, akhir]);
+  // Jika kolom kosong, isi otomatis dengan pilihan yang tampil agar lolos validasi wajib.
+  useEffect(() => {
+    if (!m) onChange(`${awal}/${akhir}`);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return (
+    <div className="grid grid-cols-2 gap-1.5">
+      <ScrollList labelKelompok="Tahun Awal" options={yearOptions} value={awal} onChange={(y) => onChange(`${y}/${akhir}`)} />
+      <ScrollList labelKelompok="Tahun Akhir" options={yearOptions} value={akhir} onChange={(y) => onChange(`${awal}/${y}`)} />
+    </div>
+  );
+}
+
 function DateScrollInput({ value, onChange }) {
   const iso = isoDateValue(value);
   const parts = iso ? iso.split('-') : [];
@@ -216,6 +241,8 @@ export function CrudModal({ title, fields, initial = {}, onClose, onSave, saving
                   <option value="">Pilih {f.label}</option>
                   {(f.options || []).map((o) => <option key={o} value={o}>{o}</option>)}
                 </select>
+                            ) : f.type === 'yearRange' ? (
+                <div id={`field-${f.key}`}><YearRangeInput value={values[f.key] ?? ''} onChange={(v) => { set(f.key, v); touchedRef.current[f.key] = true; }} /></div>
                             ) : f.type === 'dateScroll' ? (
                 <div id={`field-${f.key}`}><DateScrollInput value={values[f.key] ?? ''} onChange={(v) => { set(f.key, v); touchedRef.current[f.key] = true; }} /></div>
                              ) : f.type === 'textarea' ? (

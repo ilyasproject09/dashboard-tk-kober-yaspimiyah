@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react';
 import { useCollection } from '../lib/crud';
 import {
-  academicYears as seedYears, classes as seedClasses, gradeLevels, parents as seedParents,
+  academicYears as seedYears, classes as seedClasses, gradeLevels,
   students as seedStudents, teachers as seedTeachers,
 } from '../data/dummy';
 import { dateInRange, isoOf, yearEndInfo } from '../lib/attendance';
 import { archiveAcademicYear } from '../lib/crud';
-import { store, crudApi } from '../app/store';
+import { store, crudApi, withGlobalLoading } from '../app/store';
 import { confirmWithStore, showNotice } from '../app/popupSlice';
 import { Eye, EyeOff, Lock } from 'lucide-react';
 import { Badge, Card, DataTable, PageHeader } from '../components/ui';
@@ -202,24 +202,6 @@ export function TeachersPage() {
   );
 }
 
-export function ParentsPage() {
-  const { rows, loadingParents } = useCollection('parents', seedParents);
-  return (
-    <div>
-      <PageHeader title="Orang Tua / Wali" subtitle="Otomatis dari data siswa." />
-      <DataTable saving={false} loading={loadingParents}
-        searchPlaceholder="Cari nama orang tua atau siswa…"
-        title="Orang Tua / Wali"
-        columns={[
-          { key: 'name', label: 'Nama Orang Tua / Wali' }, { key: 'student', label: 'Siswa' },
-          { key: 'phone', label: 'No. Telepon Wali' }, { key: 'address', label: 'Alamat' },
-        ]}
-        rows={rows}
-      />
-    </div>
-  );
-}
-
 export function AcademicYearsPage() {
   const { rows, add, update, remove, loadingYears, savingAcademicYears } = useCollection('academicYears', seedYears);
   const { rows: studentDetails } = useCollection('studentAttendanceDetail', []);
@@ -243,7 +225,7 @@ export function AcademicYearsPage() {
     if (!ok) return;
     setArchivingId(row.id);
     try {
-      const res = await archiveAcademicYear(row.id);
+      const res = await withGlobalLoading('Mematenkan tahun ajaran...', () => archiveAcademicYear(row.id));
       store.dispatch(showNotice({
         kind: 'success', title: 'Tahun Ajaran Dipatenkan',
         message: `${res.year} tersimpan permanen: ${res.studentAttendance} absensi siswa, ${res.teacherAttendance} absensi guru, ${res.grades} nilai, ${res.reportCards} rapor.`,
@@ -260,6 +242,7 @@ export function AcademicYearsPage() {
     <div>
       <PageHeader title="Tahun Ajaran" subtitle="Satu tahun ajaran berisi semester Ganjil dan Genap. Data tahun ajaran yang berakhir dipatenkan secara permanen." />
       <DataTable saving={savingAcademicYears} loading={loadingYears}
+        deleteMessage="Hapus tahun ajaran ini? Semua absensi siswa, absensi guru, nilai, dan rapor pada periode ini ikut terhapus. Tindakan ini tidak bisa dibatalkan."
         searchPlaceholder="Cari tahun ajaran…"
         title="Tahun Ajaran"
         addLabel="Tambah Tahun Ajaran"

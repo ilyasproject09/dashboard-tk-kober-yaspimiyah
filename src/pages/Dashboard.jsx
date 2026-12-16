@@ -4,7 +4,7 @@ import { BarChart3, Bell, CalendarDays, ChevronLeft, ChevronRight, UserRound } f
 import { useCollection } from '../lib/crud';
 import {
   activities as seedActivities, announcements as seedAnnouncements, classes as seedClasses,
-  notifications as seedNotifications, calendarEvents as seedCalendar, teachers as seedTeachers,
+  notifications as seedNotifications, teachers as seedTeachers,
   students as seedStudents, studentAttendance as seedStudentAttendance,
   teacherAttendance as seedTeacherAttendance,
 } from '../data/dummy';
@@ -16,47 +16,6 @@ const barColors = ['bg-sky-500', 'bg-violet-500', 'bg-amber-500'];
 const MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 const DAYS = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
 
-function MiniCalendar({ events }) {
-  const now = new Date();
-  const [cursor, setCursor] = useState({ y: now.getFullYear(), m: now.getMonth() });
-  const { y, m } = cursor;
-  const first = new Date(y, m, 1);
-  const lead = (first.getDay() + 6) % 7;
-  const daysInMonth = new Date(y, m + 1, 0).getDate();
-  const keyOf = (d) => `${String(d).padStart(2, '0')}-${String(m + 1).padStart(2, '0')}-${y}`;
-  const byDate = {};
-  events.forEach((e) => { if (e.date) (byDate[String(e.date)] ||= []).push(e); });
-  const move = (d) => setCursor(({ y: yy, m: mm }) => { const t = new Date(yy, mm + d, 1); return { y: t.getFullYear(), m: t.getMonth() }; });
-  const cells = [];
-  for (let i = 0; i < lead; i++) cells.push(null);
-  for (let d = 1; d <= daysInMonth; d++) cells.push(d);
-  const isToday = (d) => now.getFullYear() === y && now.getMonth() === m && now.getDate() === d;
-  return (
-    <div>
-      <div className="flex items-center justify-between gap-2">
-        <button type="button" onClick={() => move(-1)} className="rounded-full bg-[#f0f9ff] p-1.5 text-[#0c4a6e]" aria-label="Bulan sebelumnya"><ChevronLeft size={16} /></button>
-        <p className="text-sm font-semibold text-[#0c4a6e]">{MONTHS[m]} {y}</p>
-        <button type="button" onClick={() => move(1)} className="rounded-full bg-[#f0f9ff] p-1.5 text-[#0c4a6e]" aria-label="Bulan berikutnya"><ChevronRight size={16} /></button>
-      </div>
-      <div className="mt-3 grid grid-cols-7 gap-1 text-center">
-        {DAYS.map((d) => <span key={d} className="text-[10px] font-semibold uppercase tracking-wide text-[#0369a1]">{d}</span>)}
-        {cells.map((d, i) => {
-          if (!d) return <span key={'e' + i} />;
-          const ev = byDate[keyOf(d)];
-          return (
-            <span key={d} title={ev ? ev.map((e) => e.title).join(', ') : ''} className={`flex aspect-square items-center justify-center rounded text-xs font-semibold ${isToday(d) ? 'bg-[#0ea5e9] text-white' : ev ? 'bg-amber-100 text-amber-800 ring-1 ring-amber-300' : 'text-[#33523f]'}`}>{d}</span>
-          );
-        })}
-      </div>
-      <div className="mt-3 space-y-1.5">
-        {events.filter((e) => { const p = String(e.date || '').split('-'); return p.length === 3 && Number(p[1]) - 1 === m && Number(p[2]) === y; }).slice(0, 3).map((e) => (
-          <p key={e.id} className="truncate text-xs text-[#57707f]"><span className="font-semibold text-amber-700">{e.date}</span> · {e.title}</p>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 export default function Dashboard() {
   const { rows: classes, loadingClasses, savingClasses } = useCollection('classes', seedClasses);
   const { rows: teachers, loadingTeachers, savingTeachers } = useCollection('teachers', seedTeachers);
@@ -66,7 +25,6 @@ export default function Dashboard() {
   const { rows: notifications, loadingNotifications, savingNotifications } = useCollection('notifications', seedNotifications);
   const { rows: studentAttendance, loading: loadingStudentAttendance } = useCollection('studentAttendance', seedStudentAttendance);
   const { rows: teacherAttendance, loading: loadingTeacherAttendance } = useCollection('teacherAttendance', seedTeacherAttendance);
-  const { rows: calendar, loadingCalendar, savingCalendarEvents } = useCollection('calendarEvents', seedCalendar);
   const { rows: years } = useCollection('academicYears', []);
 
   const perClass = classes.map((c) => { const list = students.filter((s) => s.class === c.name); return { name: c.name, total: list.length, male: list.filter((s) => s.gender === 'L').length, female: list.filter((s) => s.gender === 'P').length }; });
@@ -79,15 +37,10 @@ export default function Dashboard() {
   const loadingFeed = loadingNotifications || loadingStudentAttendance || loadingTeacherAttendance;
   const toIso = (v) => { const m = String(v || '').match(/^(\d{2})-(\d{2})-(\d{4})$/); return m ? `${m[3]}-${m[2]}-${m[1]}` : String(v || ''); };
   const sortedActivities = [...activities].sort((a, b) => toIso(a.date).localeCompare(toIso(b.date)));
-  const calendarWithActivities = [
-    ...calendar,
-    ...activities.map((a) => ({ id: 'agenda-' + a.id, date: a.date, title: a.title })),
-  ];
-
   const cards = [
     { label: 'Total Siswa', value: totalStudents, note: 'TK dan Kober', bg: 'bg-sky-500', icon: UserRound, to: '/master/siswa' },
     { label: 'Guru dan Staf', value: teachers.length, note: 'Tenaga pendidik aktif', bg: 'bg-teal-500', icon: BarChart3, to: '/master/guru' },
-    { label: 'Jumlah Kelas', value: classes.length, note: 'Kelas tahun ini', bg: 'bg-violet-500', icon: CalendarDays, to: '/akademik/wali-kelas' },
+    { label: 'Jumlah Kelas', value: classes.length, note: 'Kelas tahun ini', bg: 'bg-violet-500', icon: CalendarDays, to: '/master/siswa' },
     { label: 'Notif Belum Dibaca', value: totalUnread, note: totalUnread > 0 ? 'Ada notifikasi baru' : 'Semua sudah dibaca', bg: totalUnread > 0 ? 'bg-red-500' : 'bg-amber-500', valueColor: totalUnread > 0 ? 'text-red-600' : '', icon: Bell, to: '/komunikasi/notifikasi' },
   ];
 
@@ -212,13 +165,6 @@ export default function Dashboard() {
           </div>
         </Card>
 
-        <Card>
-          <h2 className="flex items-center gap-2 font-semibold text-[#0c4a6e]"><CalendarDays size={18} className="text-[#0ea5e9]" /> Kalender</h2>
-          <div className="mt-3">
-            {loadingCalendar ? (<div role="status" aria-label="Memuat data..." className="space-y-2"><span className="sr-only">Memuat data...</span><SkeletonBox className="h-8 w-full" /><div className="grid grid-cols-7 gap-1">{Array.from({length:35}).map((_,i)=><SkeletonBox key={i} className="aspect-square" />)}</div><SkeletonBox className="h-3 w-2/3" /></div>) : <MiniCalendar events={calendarWithActivities} />}
-          </div>
-          <p className="mt-3 text-xs text-[#6b7f8c]">Tanggal kuning = ada agenda.</p>
-        </Card>
       </div>
     </div>
   );

@@ -1,16 +1,17 @@
 import { useMemo, useState } from 'react';
 import { useCollection } from '../lib/crud';
 import {
-  calendarEvents as seedCalendar, gradeLevels, grades as seedGrades, homeroomAssignments as seedHomeroom,
-  reportCards as seedReports, schedule as seedSchedule, studentAttendance as seedAttendance,
-  studentAttendanceDetail as seedAttendanceDetail, teacherAttendance as seedTeacherAttendance,
-  teachingAssignments as seedTeaching,
+  academicYears as seedYears, gradeLevels, grades as seedGrades, reportCards as seedReports,
+  studentAttendance as seedAttendance, studentAttendanceDetail as seedAttendanceDetail,
+  teacherAttendance as seedTeacherAttendance,
 } from '../data/dummy';
 import { Link } from 'react-router-dom';
 import { Badge, Card, DataTable, PageHeader } from '../components/ui';
 import { isoOf, missingAttendanceDates, todayIso } from '../lib/attendance';
 import { store, useDeleteAttendanceMutation } from '../app/store';
 import { confirmWithStore, showNotice } from '../app/popupSlice';
+
+const selectCls = 'w-full rounded-md border border-[#e0f2fe] bg-[#f0f9ff] px-3 py-2.5 text-[13px] font-semibold text-[#0c4a6e] outline-none focus:border-[#0ea5e9] focus:bg-white';
 
 function ClassFilter({ value, onChange }) {
   return (
@@ -51,46 +52,26 @@ function MissingAttendanceWarning({ dates, scope, to }) {
   );
 }
 
-export function SchedulePage() {
-  const { rows: all, add, update, remove, loadingSchedule, savingSchedule } = useCollection('schedule', seedSchedule);
-  const [kelas, setKelas] = useState('TK');
-  const rows = useMemo(() => all.filter((s) => s.class === kelas), [all, kelas]);
-  return (
-    <div>
-      <PageHeader title={'Jadwal Pelajaran ' + kelas} subtitle="Jadwal mingguan per kelas." />
-      <ClassFilter value={kelas} onChange={setKelas} />
-      <SummaryCards items={[{ label: 'Total jadwal ' + kelas, value: rows.length }, { label: 'Hari pelajaran', value: new Set(rows.map((r) => r.day)).size }, { label: 'Ruangan', value: new Set(rows.map((r) => r.room)).size }]} />
-      <DataTable saving={savingSchedule} loading={loadingSchedule}
-        searchPlaceholder="Cari hari, pelajaran, atau guru..."
-        title="Jadwal"
-        addLabel="Tambah Jadwal"
-        fields={[
-          { key: 'day', label: 'Hari', type: 'select', options: dayOptions, required: true },
-          { key: 'time', label: 'Jam', required: true, placeholder: '07.00-08.30' },
-          { key: 'subject', label: 'Mata Pelajaran', required: true },
-          { key: 'teacher', label: 'Guru' },
-          { key: 'class', label: 'Kelas', type: 'select', options: gradeLevels, required: true },
-          { key: 'room', label: 'Ruangan' },
-        ]}
-        onAdd={(v) => add({ ...v, class: v.class || kelas })}
-        onEdit={update} onDelete={remove}
-        columns={[
-          { key: 'day', label: 'Hari', render: (v) => <Badge>{v}</Badge> }, { key: 'time', label: 'Jam' },
-          { key: 'subject', label: 'Mata Pelajaran' }, { key: 'teacher', label: 'Guru' },
-          { key: 'class', label: 'Kelas', render: (v) => <Badge>{v}</Badge> }, { key: 'room', label: 'Ruangan' },
-        ]}
-        rows={rows}
-      />
-    </div>
-  );
-}
-
 export function StudentAttendancePage() {
   const { rows: allSummary, loading: loadingAttendance } = useCollection('studentAttendance', seedAttendance);
   const { rows: allDetail, loading: loadingAttendanceDetail } = useCollection('studentAttendanceDetail', seedAttendanceDetail);
+  const { rows: years } = useCollection('academicYears', seedYears);
   const [removeAttendance, removeState] = useDeleteAttendanceMutation();
   const [kelas, setKelas] = useState('TK');
-  const summary = useMemo(() => allSummary.filter((s) => s.class === kelas), [allSummary, kelas]);
+  const [yearId, setYearId] = useState('');
+  const selectedYear = years.find((y) => y.id === yearId) || years.find((y) => y.status === 'Aktif') || years[0] || null;
+  const yearText = selectedYear?.year || '';
+  const inSelectedYear = (r) => {
+    if (!selectedYear) return true;
+    if (r.academicYear) return r.academicYear === yearText;
+    const start = isoOf(selectedYear.ganjilStart || selectedYear.start);
+    const end = isoOf(selectedYear.genapEnd || selectedYear.end);
+    const iso = isoOf(r.date);
+    if (iso && start && end) return iso >= start && iso <= end;
+    return false;
+  };
+  const summary = useMemo(() => allSummary.filter((s) => s.class === kelas && inSelectedYear(s)), [allSummary, kelas, selectedYear, yearText]);
+  const detail = useMemo(() => allDetail.filter((s) => s.class === kelas && inSelectedYear(s)), [allDetail, kelas, selectedYear, yearText]);
   const hapusAbsensi = async (row) => {
     const ok = await confirmWithStore(store, {
       title: 'Hapus Absensi',
@@ -105,7 +86,6 @@ export function StudentAttendancePage() {
     }
     store.dispatch(showNotice({ kind: 'success', title: 'Berhasil', message: 'Absensi berhasil dihapus. Tanggal ini kembali belum diabsen.' }));
   };
-  const detail = useMemo(() => allDetail.filter((s) => s.class === kelas), [allDetail, kelas]);
   const recent = useMemo(() => {
     const today = todayIso();
     const d = new Date(today + 'T00:00:00');
@@ -128,6 +108,15 @@ export function StudentAttendancePage() {
   return (
     <div>
       <PageHeader title={'Riwayat Absensi Siswa ' + kelas} subtitle="Riwayat kehadiran siswa per tanggal." />
+      <div className="mb-4 flex flex-wrap items-end gap-3">
+        <label className="block min-w-44">
+          <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-[#0369a1]">Tahun Ajaran</span>
+          <select value={selectedYear?.id || ''} onChange={(e) => setYearId(e.target.value)} className={selectCls}>
+            {years.length === 0 && <option value="">Belum ada tahun ajaran</option>}
+            {years.map((y) => <option key={y.id} value={y.id}>{y.year}</option>)}
+          </select>
+        </label>
+      </div>
       <ClassFilter value={kelas} onChange={setKelas} />
       <MissingAttendanceWarning dates={missingDates} scope={'kelas ' + kelas} to="/akademik/absensi-siswa" />
       <SummaryCards items={[{ label: 'Hadir (7 hari terakhir)', value: totals.present }, { label: 'Sakit', value: totals.sick }, { label: 'Izin', value: totals.excused }, { label: 'Alpa', value: totals.absent }, { label: 'Tingkat kehadiran', value: percent + '%' }]} />
@@ -158,13 +147,36 @@ export function StudentAttendancePage() {
 }
 
 export function TeacherAttendancePage() {
-  const { rows, loading: loadingTeacherAttendance } = useCollection('teacherAttendance', seedTeacherAttendance);
+  const { rows: all, loading: loadingTeacherAttendance } = useCollection('teacherAttendance', seedTeacherAttendance);
+  const { rows: years } = useCollection('academicYears', seedYears);
+  const [yearId, setYearId] = useState('');
+  const selectedYear = years.find((y) => y.id === yearId) || years.find((y) => y.status === 'Aktif') || years[0] || null;
+  const yearText = selectedYear?.year || '';
+  const inSelectedYear = (r) => {
+    if (!selectedYear) return true;
+    if (r.academicYear) return r.academicYear === yearText;
+    const start = isoOf(selectedYear.ganjilStart || selectedYear.start);
+    const end = isoOf(selectedYear.genapEnd || selectedYear.end);
+    const iso = isoOf(r.date);
+    if (iso && start && end) return iso >= start && iso <= end;
+    return false;
+  };
+  const rows = useMemo(() => all.filter(inSelectedYear), [all, selectedYear, yearText]);
   const missingDates = useMemo(() => missingAttendanceDates({ teacherAttendance: rows })
     .filter((it) => it.missing.some((m) => m.kind === 'teacher'))
     .map((it) => it.label), [rows]);
   return (
     <div>
       <PageHeader title="Riwayat Absensi Guru" subtitle="Riwayat jam masuk dan pulang guru." />
+      <div className="mb-4 flex flex-wrap items-end gap-3">
+        <label className="block min-w-44">
+          <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-[#0369a1]">Tahun Ajaran</span>
+          <select value={selectedYear?.id || ''} onChange={(e) => setYearId(e.target.value)} className={selectCls}>
+            {years.length === 0 && <option value="">Belum ada tahun ajaran</option>}
+            {years.map((y) => <option key={y.id} value={y.id}>{y.year}</option>)}
+          </select>
+        </label>
+      </div>
       <MissingAttendanceWarning dates={missingDates} scope="absensi guru" to="/akademik/absensi-guru" />
       <DataTable loading={loadingTeacherAttendance}
         searchPlaceholder="Cari nama guru, tanggal, atau status..."
@@ -181,13 +193,32 @@ export function TeacherAttendancePage() {
 
 export function GradesPage() {
   const { rows: all, add, update, remove, loadingGrades, savingGrades } = useCollection('grades', seedGrades);
+  const { rows: years } = useCollection('academicYears', seedYears);
   const [kelas, setKelas] = useState('TK');
-  const rows = useMemo(() => all.filter((g) => g.class === kelas), [all, kelas]);
+  const [yearId, setYearId] = useState('');
+  const selectedYear = years.find((y) => y.id === yearId) || years.find((y) => y.status === 'Aktif') || years[0] || null;
+  const yearText = selectedYear?.year || '';
+  const inSelectedYear = (g) => {
+    if (!selectedYear) return true;
+    if (g.academicYear) return g.academicYear === yearText;
+    return selectedYear.status === 'Aktif';
+  };
+  const yearFiltered = useMemo(() => all.filter(inSelectedYear), [all, selectedYear, yearText]);
+  const rows = useMemo(() => yearFiltered.filter((g) => g.class === kelas), [yearFiltered, kelas]);
   const avg = rows.length ? Math.round(rows.reduce((n, r) => n + (Number(r.total) || 0), 0) / rows.length) : 0;
   const best = rows.length ? Math.max(...rows.map((r) => Number(r.total) || 0)) : 0;
   return (
     <div>
       <PageHeader title={'Nilai Siswa ' + kelas} subtitle="Nilai harian, UTS, dan UAS." />
+      <div className="mb-4 flex flex-wrap items-end gap-3">
+        <label className="block min-w-44">
+          <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-[#0369a1]">Tahun Ajaran</span>
+          <select value={selectedYear?.id || ''} onChange={(e) => setYearId(e.target.value)} className={selectCls}>
+            {years.length === 0 && <option value="">Belum ada tahun ajaran</option>}
+            {years.map((y) => <option key={y.id} value={y.id}>{y.year}</option>)}
+          </select>
+        </label>
+      </div>
       <ClassFilter value={kelas} onChange={setKelas} />
       <SummaryCards items={[{ label: 'Data nilai ' + kelas, value: rows.length }, { label: 'Rata-rata nilai', value: avg || '-' }, { label: 'Nilai tertinggi', value: best || '-' }]} />
       <DataTable saving={savingGrades} loading={loadingGrades}
@@ -221,13 +252,32 @@ export function GradesPage() {
 
 export function ReportCardsPage() {
   const { rows: all, add, update, remove, loadingReportCards, savingReportCards } = useCollection('reportCards', seedReports);
+  const { rows: years } = useCollection('academicYears', seedYears);
   const [kelas, setKelas] = useState('TK');
-  const rows = useMemo(() => all.filter((r) => r.class === kelas), [all, kelas]);
+  const [yearId, setYearId] = useState('');
+  const selectedYear = years.find((y) => y.id === yearId) || years.find((y) => y.status === 'Aktif') || years[0] || null;
+  const yearText = selectedYear?.year || '';
+  const inSelectedYear = (r) => {
+    if (!selectedYear) return true;
+    if (r.academicYear) return r.academicYear === yearText;
+    return selectedYear.status === 'Aktif';
+  };
+  const yearFiltered = useMemo(() => all.filter(inSelectedYear), [all, selectedYear, yearText]);
+  const rows = useMemo(() => yearFiltered.filter((r) => r.class === kelas), [yearFiltered, kelas]);
   const published = rows.filter((r) => r.status === 'Sudah Terbit').length;
   const avg = rows.length ? Math.round(rows.reduce((n, r) => n + (Number(r.average) || 0), 0) / rows.length) : 0;
   return (
     <div>
       <PageHeader title={'Manajemen Rapor ' + kelas} subtitle="Rapor per kelas dan semester." />
+      <div className="mb-4 flex flex-wrap items-end gap-3">
+        <label className="block min-w-44">
+          <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-[#0369a1]">Tahun Ajaran</span>
+          <select value={selectedYear?.id || ''} onChange={(e) => setYearId(e.target.value)} className={selectCls}>
+            {years.length === 0 && <option value="">Belum ada tahun ajaran</option>}
+            {years.map((y) => <option key={y.id} value={y.id}>{y.year}</option>)}
+          </select>
+        </label>
+      </div>
       <ClassFilter value={kelas} onChange={setKelas} />
       <SummaryCards items={[{ label: 'Rapor ' + kelas, value: rows.length }, { label: 'Sudah terbit', value: published }, { label: 'Rata-rata kelas', value: avg || '-' }]} />
       <DataTable saving={savingReportCards} loading={loadingReportCards}
@@ -257,81 +307,3 @@ export function ReportCardsPage() {
   );
 }
 
-export function CalendarPage() {
-  const { rows, add, update, remove, loadingCalendar, savingCalendarEvents } = useCollection('calendarEvents', seedCalendar);
-  return (
-    <div>
-      <PageHeader title="Kalender Akademik" subtitle="Agenda tahun ajaran ini." />
-      <DataTable saving={savingCalendarEvents} loading={loadingCalendar}
-        searchPlaceholder="Cari agenda..."
-        title="Agenda"
-        addLabel="Tambah Agenda"
-        fields={[
-          { key: 'date', label: 'Tanggal', required: true, placeholder: '20-12-2026' },
-          { key: 'title', label: 'Judul Agenda', required: true, full: true },
-          { key: 'category', label: 'Kategori', type: 'select', options: ['Akademik', 'Ujian', 'Libur', 'Keagamaan', 'Kegiatan'] },
-        ]}
-        onAdd={add} onEdit={update} onDelete={remove}
-        columns={[
-          { key: 'date', label: 'Tanggal' },
-          { key: 'title', label: 'Agenda' },
-          { key: 'category', label: 'Kategori', render: (v) => <Badge>{v}</Badge> },
-        ]}
-        rows={rows}
-      />
-    </div>
-  );
-}
-
-export function HomeroomPage() {
-  const { rows, add, update, remove, loadingHomeroomAssignments, savingHomeroomAssignments } = useCollection('homeroomAssignments', seedHomeroom);
-  return (
-    <div>
-      <PageHeader title="Wali Kelas" subtitle="Wali kelas tahun aktif." />
-      <DataTable saving={savingHomeroomAssignments} loading={loadingHomeroomAssignments}
-        searchPlaceholder="Cari kelas atau nama wali kelas..."
-        title="Wali Kelas"
-        addLabel="Tambah Wali Kelas"
-        fields={[
-          { key: 'class', label: 'Kelas', type: 'select', options: gradeLevels, required: true },
-          { key: 'teacher', label: 'Nama Wali Kelas', required: true },
-          { key: 'room', label: 'Ruangan' },
-          { key: 'students', label: 'Jumlah Siswa', type: 'number' },
-        ]}
-        onAdd={add} onEdit={update} onDelete={remove}
-        columns={[
-          { key: 'class', label: 'Kelas', render: (v) => <Badge>{v}</Badge> }, { key: 'teacher', label: 'Wali Kelas' },
-          { key: 'room', label: 'Ruangan' }, { key: 'students', label: 'Jumlah Siswa', render: (v) => v + ' siswa' },
-        ]}
-        rows={rows}
-      />
-    </div>
-  );
-}
-
-export function TeachingAssignmentsPage() {
-  const { rows, add, update, remove, loadingTeachingAssignments, savingTeachingAssignments } = useCollection('teachingAssignments', seedTeaching);
-  return (
-    <div>
-      <PageHeader title="Guru Pengampu" subtitle="Guru pengampu per kelas." />
-      <DataTable saving={savingTeachingAssignments} loading={loadingTeachingAssignments}
-        searchPlaceholder="Cari guru, pelajaran, atau kelas..."
-        title="Guru Pengampu"
-        addLabel="Tambah Penugasan"
-        fields={[
-          { key: 'subject', label: 'Mata Pelajaran', required: true },
-          { key: 'teacher', label: 'Guru Pengampu', required: true },
-          { key: 'class', label: 'Kelas', type: 'select', options: gradeLevels, required: true },
-          { key: 'day', label: 'Hari', type: 'select', options: dayOptions },
-          { key: 'time', label: 'Jam' },
-        ]}
-        onAdd={add} onEdit={update} onDelete={remove}
-        columns={[
-          { key: 'subject', label: 'Mata Pelajaran' }, { key: 'teacher', label: 'Guru Pengampu' },
-          { key: 'class', label: 'Kelas', render: (v) => <Badge>{v}</Badge> }, { key: 'day', label: 'Hari' }, { key: 'time', label: 'Jam' },
-        ]}
-        rows={rows}
-      />
-    </div>
-  );
-}

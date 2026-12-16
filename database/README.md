@@ -17,6 +17,9 @@ Semua tabel mulai **kosong**.
 | `08_semester_arsip.sql` | Tambah tanggal semester Ganjil/Genap dan arsip permanen pada tahun ajaran | Sekali, wajib untuk input tahun ajaran baru |
 | `09_kosongkan_data.sql` | Kosongkan semua data inputan (siswa, guru, absensi, nilai, notifikasi, dll) tanpa hapus tabel; kelas, akun, dan role tetap | Sekali, bila perlu |
 | `10_kosongkan_siswa_guru.sql` | Kosongkan data siswa dan guru saja tanpa hapus tabel | Sekali, bila perlu |
+| `11_hapus_absensi_tersisa.sql` | Hapus absensi yang tahun ajarannya kosong atau sudah tidak ada | Sekali, bila perlu |
+| `12_kelas_tk_kober.sql` | Tambahkan kelas TK dan Kober bila belum ada | Sekali, aman diulang |
+| `13_hapus_skema_tidak_dipakai.sql` | Hapus tabel yang tidak lagi dipakai | Sekali, tidak bisa dibatalkan |
 
 ## Langkah setup
 

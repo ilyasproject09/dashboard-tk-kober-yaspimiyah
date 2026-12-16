@@ -190,17 +190,6 @@ const COLLECTIONS = {
       };
     },
   },
-  parents: {
-    table: 'parents',
-    read: (r, lk) => ({
-      id: r.id, name: r.name || '',
-      student: lk.studentById[r.student_id]?.name || '', phone: r.phone || '', address: r.address || '',
-    }),
-    write: (v, lk) => ({
-      name: v.name || '', student_id: lk.studentByName[v.student]?.id ?? null,
-      phone: v.phone || null, address: v.address || null,
-    }),
-  },
   academicYears: {
     table: 'academic_years',
     read: (r) => ({
@@ -230,17 +219,6 @@ const COLLECTIONS = {
         status: v.status || 'Aktif',
       };
     },
-  },
-  schedule: {
-    table: 'schedule',
-    read: (r, lk) => ({
-      id: r.id, day: r.day || '', time: r.time_slot || '', subject: r.subject || '',
-      teacher: lk.teacherById[r.teacher_id]?.name || '', class: lk.classById[r.class_id]?.name || '', room: r.room || '',
-    }),
-    write: (v, lk) => ({
-      day: v.day || '', time_slot: v.time || '', subject: v.subject || null,
-      teacher_id: lk.teacherByName[v.teacher]?.id ?? null, class_id: needClass(v, lk), room: v.room || null,
-    }),
   },
   studentAttendance: {
     table: 'student_attendance',
@@ -312,60 +290,6 @@ const COLLECTIONS = {
       attendance: v.attendance || null, status: v.status || 'Belum Terbit',
       academic_year: v.academicYear || activeYearText(lk),
     }),
-  },
-  calendarEvents: {
-    table: 'calendar_events',
-    read: (r) => ({ id: r.id, date: dispDate(r.date), title: r.title || '', category: r.category || '' }),
-    write: (v) => ({ date: isoDate(v.date), title: v.title || '', category: v.category || null }),
-  },
-  teachingAssignments: {
-    table: 'teaching_assignments',
-    read: (r, lk) => ({
-      id: r.id, subject: r.subject || '', teacher: lk.teacherById[r.teacher_id]?.name || '',
-      class: lk.classById[r.class_id]?.name || '', day: r.day || '', time: r.time_slot || '',
-    }),
-    write: (v, lk) => ({
-      subject: v.subject || '', teacher_id: lk.teacherByName[v.teacher]?.id ?? null,
-      class_id: needClass(v, lk), day: v.day || null, time_slot: v.time || null,
-    }),
-  },
-  ppdbApplicants: {
-    table: 'ppdb_applicants',
-    read: (r) => ({ id: r.id, ticket: r.ticket || '', name: r.name || '', origin: r.origin || '', parent: r.parent || '', phone: r.phone || '', status: r.status || 'Terdaftar' }),
-    write: (v) => ({ ticket: v.ticket || '', name: v.name || '', origin: v.origin || null, parent: v.parent || null, phone: v.phone || null, status: v.status || 'Terdaftar' }),
-  },
-  alumni: {
-    table: 'alumni',
-    read: (r) => ({ id: r.id, nis: r.nis || '', name: r.name || '', graduated: r.graduated || '', next: r.next_school || '', status: r.status || 'Lulus' }),
-    write: (v) => ({ nis: v.nis || null, name: v.name || '', graduated: v.graduated || null, next_school: v.next || null, status: v.status || 'Lulus' }),
-  },
-  sppBills: {
-    table: 'spp_bills',
-    read: (r, lk) => ({
-      id: r.id, invoice: r.invoice || '', student: r.student_name || '', class: lk.classById[r.class_id]?.name || '',
-      month: r.month || '', amount: fmtRp(r.amount), due: dispDate(r.due_date), status: r.status || 'Belum Lunas',
-    }),
-    write: (v, lk) => ({
-      invoice: v.invoice || '', student_name: v.student || '', student_id: lk.studentByName[v.student]?.id ?? null,
-      class_id: lk.classByName[v.class]?.id ?? null, month: v.month || null, amount: toNum0(v.amount),
-      due_date: isoDate(v.due), status: v.status || 'Belum Lunas',
-    }),
-  },
-  paymentHistory: {
-    table: 'payment_history',
-    read: (r) => ({
-      id: r.id, date: dispDate(r.date), student: r.student_name || '', method: r.method || '',
-      amount: fmtRp(r.amount), reference: r.reference || '', status: r.status || 'Berhasil',
-    }),
-    write: (v, lk) => ({
-      date: isoDate(v.date) || todayIso(), student_name: v.student || '', student_id: lk.studentByName[v.student]?.id ?? null,
-      method: v.method || null, amount: toNum0(v.amount), reference: v.reference || null, status: v.status || 'Berhasil',
-    }),
-  },
-  letters: {
-    table: 'letters',
-    read: (r) => ({ id: r.id, number: r.number || '', title: r.title || '', type: r.type || '', date: dispDate(r.date), signer: r.signer || '', status: r.status || 'Proses' }),
-    write: (v) => ({ number: v.number || '', title: v.title || '', type: v.type || null, date: isoDate(v.date), signer: v.signer || null, status: v.status || 'Proses' }),
   },
   announcements: {
     table: 'announcements',
@@ -684,24 +608,31 @@ export async function deleteRow(key, id) {
     const start = old.ganjil_start || old.start_date;
     const endDate = old.genap_end || old.end_date;
     const isActive = old.status === 'Aktif';
-    // Hapus absensi (lewat tahun ajaran atau rentang tanggal) dan nilai/rapor (lewat tahun ajaran).
+    // Hapus absensi: cocok tahun ajaran, tanggal di rentang periode, dan
+    // baris tanpa tahun ajaran yang menjadi milik tahun ajaran aktif.
     const deleteAttendance = async (table) => {
-      let q = supabase.from(table).delete();
-      if (start && endDate) q = q.or(`academic_year.eq."${year}",and(date.gte.${start},date.lte.${endDate})`);
-      else if (isActive) q = q.or(`academic_year.eq."${year}",academic_year.is.null`);
-      else q = q.eq('academic_year', year);
-      const { error } = await q;
-      if (error) throw error;
+      const { error: eYear } = await supabase.from(table).delete().eq('academic_year', year);
+      if (eYear) throw eYear;
+      if (start && endDate) {
+        const { error: eDate } = await supabase.from(table).delete().gte('date', start).lte('date', endDate);
+        if (eDate) throw eDate;
+      }
+      if (isActive) {
+        const { error: eNull } = await supabase.from(table).delete().is('academic_year', null);
+        if (eNull) throw eNull;
+      }
     };
+    // Nilai dan rapor tidak punya tanggal, jadi dihapus lewat tahun ajaran.
     const deleteByYear = async (table) => {
-      let q = supabase.from(table).delete();
-      if (isActive) q = q.or(`academic_year.eq."${year}",academic_year.is.null`);
-      else q = q.eq('academic_year', year);
-      const { error } = await q;
-      if (error) throw error;
+      const { error: eYear } = await supabase.from(table).delete().eq('academic_year', year);
+      if (eYear) throw eYear;
+      if (isActive) {
+        const { error: eNull } = await supabase.from(table).delete().is('academic_year', null);
+        if (eNull) throw eNull;
+      }
     };
-    await deleteAttendance('student_attendance');
     await deleteAttendance('student_attendance_detail');
+    await deleteAttendance('student_attendance');
     await deleteAttendance('teacher_attendance');
     await deleteByYear('grades');
     await deleteByYear('report_cards');
@@ -764,6 +695,23 @@ export async function archiveAcademicYear(yearId) {
     grades: grades.length,
     reportCards: reportCards.length,
   };
+}
+
+// Tabel yang dikosongkan saat reset data. Akun login (profiles), role, dan
+// kelas bawaan (TK, Kober) tidak ikut dihapus.
+const RESET_TABLES = [
+  'student_attendance_detail', 'student_attendance', 'teacher_attendance',
+  'grades', 'report_cards', 'announcements', 'news', 'activities',
+  'notifications', 'parent_info', 'academic_year_archives', 'academic_years',
+  'students', 'teachers',
+];
+
+export async function resetAllData() {
+  for (const table of RESET_TABLES) {
+    const keyColumn = table === 'app_settings' ? 'key' : 'id';
+    const { error } = await supabase.from(table).delete().not(keyColumn, 'is', null);
+    if (error) throw new Error(`Gagal mengosongkan ${table}: ${error.message}`);
+  }
 }
 
 

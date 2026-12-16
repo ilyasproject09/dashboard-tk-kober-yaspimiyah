@@ -38,7 +38,7 @@ function sectionTitle(doc, text, y, margin) {
 // Unduh laporan satu semester: absensi siswa, absensi guru, dan nilai siswa.
 export function downloadSemesterReportPdf({
   year = '-', semester = 'Ganjil', range = null,
-  studentDetails = [], studentSummary = [], teacherAttendance = [], grades = [],
+  studentDetails = [], studentSummary = [], teacherAttendance = [], grades = [], teachers = [],
 }) {
   const start = range?.start || '';
   const end = range?.end || '';
@@ -109,53 +109,69 @@ export function downloadSemesterReportPdf({
 
   // A. Absensi siswa.
   sectionTitle(doc, 'A. Absensi Siswa', 51, margin);
-  const studentBody = detailRows.length
-    ? [...detailRows].sort((a, b) => {
-      const dateCmp = isoOf(b.date).localeCompare(isoOf(a.date));
-      if (dateCmp !== 0) return dateCmp;
-      const classCmp = String(a.class || '').localeCompare(String(b.class || ''));
-      if (classCmp !== 0) return classCmp;
-      return String(a.name || '').localeCompare(String(b.name || ''));
-    }).map((r, i) => [
-      i + 1, dispOf(isoOf(r.date)), r.class || '-', r.name || '-', r.nis || '-', r.status || 'Hadir', r.note || '-',
-    ])
-    : [['-', '-', '-', 'Belum ada data absensi siswa pada semester ini', '-', '-', '-']];
+  // Rekap per siswa.
+  const perStudentMap = {};
+  detailRows.forEach((r) => {
+    const key = r.student_id || (r.name + '|' + (r.nis || ''));
+    if (!perStudentMap[key]) {
+      perStudentMap[key] = { name: r.name || '-', nis: r.nis || '-', cls: r.class || '-', Hadir: 0, Sakit: 0, Izin: 0, Alpa: 0, total: 0 };
+    }
+    const s = r.status || 'Hadir';
+    if (perStudentMap[key][s] !== undefined) perStudentMap[key][s] += 1;
+    perStudentMap[key].total += 1;
+  });
+  const perStudentRows = Object.values(perStudentMap)
+    .sort((a, b) => String(a.cls).localeCompare(String(b.cls)) || String(a.name).localeCompare(String(b.name)))
+    .map((s, i) => [
+      i + 1, s.name, s.nis, s.cls, s.Hadir, s.Sakit, s.Izin, s.Alpa, s.total,
+      (s.total ? Math.round((s.Hadir / s.total) * 10000) / 100 : 0) + '%',
+    ]);
 
   autoTable(doc, {
     ...tableStyles,
     startY: 54,
-    head: [['No', 'Tanggal', 'Kelas', 'Nama Siswa', 'NIS', 'Kehadiran', 'Keterangan']],
-    body: studentBody,
+    head: [['No', 'Nama Siswa', 'NIS/NISN', 'Kelas', 'Hadir', 'Sakit', 'Izin', 'Alpa', 'Total', 'Kehadiran %']],
+    body: perStudentRows.length ? perStudentRows : [['-', 'Belum ada data absensi siswa pada semester ini', '-', '-', '-', '-', '-', '-', '-', '-']],
     margin: { left: margin, right: margin, bottom: 16 },
     columnStyles: {
-      0: { cellWidth: 12, halign: 'center' }, 1: { cellWidth: 28, halign: 'center' },
-      2: { cellWidth: 20, halign: 'center' }, 3: { cellWidth: 95 }, 4: { cellWidth: 28, halign: 'center' },
-      5: { cellWidth: 30, halign: 'center' }, 6: { cellWidth: 64 },
+      0: { cellWidth: 12, halign: 'center' }, 1: { cellWidth: 70 }, 2: { cellWidth: 30, halign: 'center' },
+      3: { cellWidth: 22, halign: 'center' }, 4: { cellWidth: 18, halign: 'center' }, 5: { cellWidth: 18, halign: 'center' },
+      6: { cellWidth: 18, halign: 'center' }, 7: { cellWidth: 18, halign: 'center' }, 8: { cellWidth: 18, halign: 'center' },
+      9: { cellWidth: 24, halign: 'center' },
     },
   });
 
   // B. Absensi guru.
+  const teacherNikMap = Object.fromEntries((teachers || []).map((t) => [t.name, t.nik]));
+  const perTeacherMap = {};
+  teacherRows.forEach((r) => {
+    const key = r.name || '-';
+    if (!perTeacherMap[key]) {
+      perTeacherMap[key] = { name: key, nik: teacherNikMap[key] || '-', Hadir: 0, Sakit: 0, Izin: 0, Alpa: 0, total: 0 };
+    }
+    const s = r.status || 'Hadir';
+    if (perTeacherMap[key][s] !== undefined) perTeacherMap[key][s] += 1;
+    perTeacherMap[key].total += 1;
+  });
+  const perTeacherRows = Object.values(perTeacherMap)
+    .sort((a, b) => String(a.name).localeCompare(String(b.name)))
+    .map((t, i) => [
+      i + 1, t.name, t.nik, t.Hadir, t.Sakit, t.Izin, t.Alpa, t.total,
+      (t.total ? Math.round((t.Hadir / t.total) * 10000) / 100 : 0) + '%',
+    ]);
+
   doc.addPage();
   sectionTitle(doc, 'B. Absensi Guru', 16, margin);
-  const teacherBody = teacherRows.length
-    ? [...teacherRows].sort((a, b) => {
-      const dateCmp = isoOf(b.date).localeCompare(isoOf(a.date));
-      return dateCmp !== 0 ? dateCmp : String(a.name || '').localeCompare(String(b.name || ''));
-    }).map((r, i) => [
-      i + 1, dispOf(isoOf(r.date)), r.name || '-', r.in || '-', r.out || '-', r.status || 'Hadir',
-    ])
-    : [['-', '-', 'Belum ada data absensi guru pada semester ini', '-', '-', '-']];
-
   autoTable(doc, {
     ...tableStyles,
     startY: 20,
-    head: [['No', 'Tanggal', 'Nama Guru', 'Masuk', 'Pulang', 'Status']],
-    body: teacherBody,
+    head: [['No', 'Nama Guru', 'NIK', 'Hadir', 'Sakit', 'Izin', 'Alpa', 'Total', 'Kehadiran %']],
+    body: perTeacherRows.length ? perTeacherRows : [['-', 'Belum ada data absensi guru pada semester ini', '-', '-', '-', '-', '-', '-', '-']],
     margin: { left: margin, right: margin, bottom: 16 },
     columnStyles: {
-      0: { cellWidth: 14, halign: 'center' }, 1: { cellWidth: 34, halign: 'center' },
-      2: { cellWidth: 115 }, 3: { cellWidth: 42, halign: 'center' },
-      4: { cellWidth: 42, halign: 'center' }, 5: { cellWidth: 30, halign: 'center' },
+      0: { cellWidth: 12, halign: 'center' }, 1: { cellWidth: 70 }, 2: { cellWidth: 40, halign: 'center' },
+      3: { cellWidth: 22, halign: 'center' }, 4: { cellWidth: 22, halign: 'center' }, 5: { cellWidth: 22, halign: 'center' },
+      6: { cellWidth: 22, halign: 'center' }, 7: { cellWidth: 22, halign: 'center' }, 8: { cellWidth: 28, halign: 'center' },
     },
   });
 
@@ -177,13 +193,15 @@ export function downloadSemesterReportPdf({
   autoTable(doc, {
     ...tableStyles,
     startY: 20,
+    styles: { ...tableStyles.styles, fontSize: 8 },
+    headStyles: { ...tableStyles.headStyles, fontSize: 8 },
     head: [['No', 'Nama Siswa', 'Kelas', 'Mata Pelajaran', 'Harian', 'UTS', 'UAS', 'Nilai Akhir', 'Predikat']],
     body: gradeBody,
     margin: { left: margin, right: margin, bottom: 16 },
     columnStyles: {
-      0: { cellWidth: 12, halign: 'center' }, 1: { cellWidth: 75 }, 2: { cellWidth: 22, halign: 'center' },
-      3: { cellWidth: 75 }, 4: { cellWidth: 22, halign: 'center' }, 5: { cellWidth: 22, halign: 'center' },
-      6: { cellWidth: 22, halign: 'center' }, 7: { cellWidth: 28, halign: 'center' }, 8: { cellWidth: 26, halign: 'center' },
+      0: { cellWidth: 10, halign: 'center' }, 1: { cellWidth: 70 }, 2: { cellWidth: 20, halign: 'center' },
+      3: { cellWidth: 70 }, 4: { cellWidth: 18, halign: 'center' }, 5: { cellWidth: 18, halign: 'center' },
+      6: { cellWidth: 18, halign: 'center' }, 7: { cellWidth: 22, halign: 'center' }, 8: { cellWidth: 20, halign: 'center' },
     },
   });
 

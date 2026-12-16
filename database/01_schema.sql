@@ -81,32 +81,11 @@ create table if not exists public.students (
   updated_at timestamptz not null default now()
 );
 
-create table if not exists public.parents (
-  id uuid primary key default gen_random_uuid(),
-  name text not null,
-  relation text check (relation in ('Ayah', 'Ibu', 'Wali')),
-  student_id uuid references public.students(id) on delete cascade,
-  phone text,
-  address text,
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
-);
 
 -- ---------------------------------------------------------------------
 -- Akademik
 -- ---------------------------------------------------------------------
 
-create table if not exists public.schedule (
-  id uuid primary key default gen_random_uuid(),
-  day text not null,
-  time_slot text not null,
-  subject text,
-  teacher_id uuid references public.teachers(id) on delete set null,
-  class_id uuid not null references public.classes(id) on delete cascade,
-  room text,
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
-);
 
 create table if not exists public.student_attendance (
   id uuid primary key default gen_random_uuid(),
@@ -181,91 +160,16 @@ create table if not exists public.report_cards (
   updated_at timestamptz not null default now()
 );
 
-create table if not exists public.calendar_events (
-  id uuid primary key default gen_random_uuid(),
-  date date not null,
-  title text not null,
-  category text,
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
-);
 
-create table if not exists public.teaching_assignments (
-  id uuid primary key default gen_random_uuid(),
-  subject text not null,
-  teacher_id uuid references public.teachers(id) on delete set null,
-  class_id uuid not null references public.classes(id) on delete cascade,
-  day text,
-  time_slot text,
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
-);
 
 -- ---------------------------------------------------------------------
 -- Administrasi & keuangan
 -- ---------------------------------------------------------------------
 
-create table if not exists public.ppdb_applicants (
-  id uuid primary key default gen_random_uuid(),
-  ticket text not null unique,
-  name text not null,
-  origin text,
-  parent text,
-  phone text,
-  status text not null default 'Terdaftar',
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
-);
 
-create table if not exists public.alumni (
-  id uuid primary key default gen_random_uuid(),
-  nis text,
-  name text not null,
-  graduated text,
-  next_school text,
-  status text not null default 'Lulus',
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
-);
 
-create table if not exists public.spp_bills (
-  id uuid primary key default gen_random_uuid(),
-  invoice text not null unique,
-  student_id uuid references public.students(id) on delete set null,
-  student_name text not null,
-  class_id uuid references public.classes(id) on delete set null,
-  month text,
-  amount numeric(12, 2) not null default 0,
-  due_date date,
-  status text not null default 'Belum Lunas' check (status in ('Lunas', 'Belum Lunas', 'Jatuh Tempo')),
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
-);
 
-create table if not exists public.payment_history (
-  id uuid primary key default gen_random_uuid(),
-  date date,
-  student_id uuid references public.students(id) on delete set null,
-  student_name text not null,
-  method text,
-  amount numeric(12, 2) not null default 0,
-  reference text,
-  status text not null default 'Berhasil' check (status in ('Berhasil', 'Proses', 'Gagal')),
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
-);
 
-create table if not exists public.letters (
-  id uuid primary key default gen_random_uuid(),
-  number text not null unique,
-  title text not null,
-  type text,
-  date date,
-  signer text,
-  status text not null default 'Proses',
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
-);
 
 -- ---------------------------------------------------------------------
 -- Komunikasi
@@ -327,21 +231,7 @@ create table if not exists public.parent_info (
 -- Pengaturan & role
 -- ---------------------------------------------------------------------
 
-create table if not exists public.app_settings (
-  key text primary key,
-  value jsonb not null default '{}'::jsonb,
-  updated_at timestamptz not null default now()
-);
 
-create table if not exists public.roles (
-  id uuid primary key default gen_random_uuid(),
-  code text not null unique,
-  name text not null,
-  description text,
-  permissions text,
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
-);
 
 -- ---------------------------------------------------------------------
 -- Akun pengguna (terhubung ke auth.users Supabase)
@@ -414,12 +304,10 @@ $$;
 -- ---------------------------------------------------------------------
 
 create index if not exists idx_students_class on public.students(class_id);
-create index if not exists idx_schedule_class on public.schedule(class_id);
 create index if not exists idx_attendance_class_date on public.student_attendance(class_id, date);
 create index if not exists idx_attendance_detail_class_date on public.student_attendance_detail(class_id, date);
 create index if not exists idx_grades_class on public.grades(class_id);
 create index if not exists idx_report_cards_class on public.report_cards(class_id);
-create index if not exists idx_spp_bills_class on public.spp_bills(class_id);
 create index if not exists idx_profiles_class on public.profiles(class_id);
 create index if not exists idx_profiles_username on public.profiles(username);
 

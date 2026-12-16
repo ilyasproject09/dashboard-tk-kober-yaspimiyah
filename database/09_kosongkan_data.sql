@@ -11,15 +11,6 @@ declare
     'teacher_attendance',
     'grades',
     'report_cards',
-    'parents',
-    'schedule',
-    'teaching_assignments',
-    'calendar_events',
-    'spp_bills',
-    'payment_history',
-    'ppdb_applicants',
-    'alumni',
-    'letters',
     'announcements',
     'news',
     'activities',
@@ -28,8 +19,7 @@ declare
     'academic_year_archives',
     'academic_years',
     'teachers',
-    'students',
-    'app_settings'
+    'students'
   ];
 begin
   foreach t in array daftar_table

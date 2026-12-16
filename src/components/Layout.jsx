@@ -18,34 +18,18 @@ export const menuGroups = [
     items: [
       { to: '/master/siswa', label: 'Data Siswa', icon: GraduationCap, color: 'text-sky-300' },
       { to: '/master/guru', label: 'Data Guru', icon: Users, color: 'text-teal-300' },
-      { to: '/master/orang-tua', label: 'Orang Tua / Wali', icon: Users, color: 'text-rose-300' },
       { to: '/master/tahun-ajaran', label: 'Tahun Ajaran', icon: CalendarDays, color: 'text-cyan-300' },
     ],
   },
   {
     title: 'Akademik',
     items: [
-      { to: '/akademik/jadwal', label: 'Jadwal Pelajaran', icon: CalendarDays, color: 'text-sky-300' },
       { to: '/akademik/absensi-siswa', label: 'Absensi Siswa', icon: ClipboardList, color: 'text-sky-300' },
       { to: '/akademik/absensi-guru', label: 'Absensi Guru', icon: ClipboardList, color: 'text-teal-300' },
       { to: '/akademik/riwayat-absensi-siswa', label: 'Riwayat Absensi Siswa', icon: ClipboardList, color: 'text-sky-300' },
       { to: '/akademik/riwayat-absensi-guru', label: 'Riwayat Absensi Guru', icon: ClipboardList, color: 'text-cyan-300' },
       { to: '/akademik/nilai', label: 'Nilai Siswa', icon: FileText, color: 'text-amber-300' },
       { to: '/akademik/rapor', label: 'Manajemen Rapor', icon: FileText, color: 'text-violet-300' },
-      { to: '/akademik/kalender', label: 'Kalender Akademik', icon: CalendarDays, color: 'text-rose-300' },
-      { to: '/akademik/wali-kelas', label: 'Wali Kelas', icon: Users, color: 'text-cyan-300' },
-      { to: '/akademik/guru-pengampu', label: 'Guru Pengampu', icon: BookOpen, color: 'text-lime-300' },
-    ],
-  },
-  {
-    title: 'Administrasi',
-    items: [
-      { to: '/administrasi/ppdb', label: 'PPDB Siswa Baru', icon: GraduationCap, color: 'text-amber-300' },
-      { to: '/administrasi/alumni', label: 'Data Alumni', icon: GraduationCap, color: 'text-sky-300' },
-      { to: '/administrasi/spp', label: 'Pembayaran SPP', icon: Wallet, color: 'text-sky-300' },
-      { to: '/administrasi/tagihan', label: 'Tagihan Siswa', icon: Wallet, color: 'text-rose-300' },
-      { to: '/administrasi/riwayat-pembayaran', label: 'Riwayat Pembayaran', icon: Wallet, color: 'text-teal-300' },
-      { to: '/administrasi/surat', label: 'Pengelolaan Surat', icon: Mail, color: 'text-violet-300' },
     ],
   },
   {
@@ -56,13 +40,6 @@ export const menuGroups = [
       { to: '/komunikasi/kegiatan', label: 'Kegiatan Sekolah', icon: CalendarDays, color: 'text-rose-300' },
       { to: '/komunikasi/notifikasi', label: 'Notifikasi', icon: Bell, color: 'text-cyan-300' },
       { to: '/komunikasi/info-orang-tua', label: 'Info untuk Orang Tua', icon: Users, color: 'text-lime-300' },
-    ],
-  },
-  {
-    title: 'Pengguna & Hak Akses',
-    items: [
-      { to: '/pengguna/akun', label: 'Akun Pengguna', icon: ShieldCheck, color: 'text-rose-300' },
-      { to: '/pengguna/role', label: 'Role & Hak Akses', icon: ShieldCheck, color: 'text-violet-300' },
     ],
   },
   {

@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Download } from 'lucide-react';
 import { downloadText, rowsToCsv, useCollection } from '../lib/crud';
 import {
-  academicYears as seedYears, grades as seedGrades, paymentHistory as seedPayments, studentAttendance as seedAttendance,
+  academicYears as seedYears, grades as seedGrades, studentAttendance as seedAttendance,
   studentAttendanceDetail as seedAttendanceDetail,
   students as seedStudents, teacherAttendance as seedTeacherAttendance, teachers as seedTeachers,
 } from '../data/dummy';
@@ -21,10 +21,9 @@ export default function Laporan() {
   const { rows: attendanceDetail, loading: loadingAttendanceDetail } = useCollection('studentAttendanceDetail', seedAttendanceDetail);
   const { rows: teacherAttendance, loadingTeacherAttendance, savingTeacherAttendance } = useCollection('teacherAttendance', seedTeacherAttendance);
   const { rows: grades, loadingGrades, savingGrades } = useCollection('grades', seedGrades);
-  const { rows: payments, loadingPayments, savingPaymentHistory } = useCollection('paymentHistory', seedPayments);
   const { rows: years } = useCollection('academicYears', seedYears);
 
-  const loadingAny = loadingStudents || loadingTeachers || loadingAttendance || loadingAttendanceDetail || loadingTeacherAttendance || loadingGrades || loadingPayments;
+  const loadingAny = loadingStudents || loadingTeachers || loadingAttendance || loadingAttendanceDetail || loadingTeacherAttendance || loadingGrades;
   const [active, setActive] = useState(0);
   const [yearId, setYearId] = useState('');
   const [semester, setSemester] = useState('Ganjil');
@@ -113,11 +112,6 @@ export default function Laporan() {
       rows: grades,
     },
     {
-      name: 'Laporan Keuangan', desc: 'Riwayat pembayaran SPP', filename: 'laporan-keuangan.csv',
-      columns: [{ key: 'date', label: 'Tanggal' }, { key: 'student', label: 'Siswa' }, { key: 'method', label: 'Metode' }, { key: 'amount', label: 'Jumlah' }, { key: 'reference', label: 'Referensi' }, { key: 'status', label: 'Status' }],
-      rows: payments,
-    },
-    {
       name: 'Laporan Kelas', desc: 'Ringkasan wali kelas dari data siswa', filename: 'laporan-kelas.csv',
       columns: [{ key: 'name', label: 'Kelas' }, { key: 'total', label: 'Jumlah Siswa' }, { key: 'male', label: 'Laki-laki' }, { key: 'female', label: 'Perempuan' }],
       rows: ['TK', 'Kober'].map((c) => ({
@@ -134,7 +128,7 @@ export default function Laporan() {
     },
     ];
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [students, teachers, attendance, attendanceDetail, teacherAttendance, grades, payments, semester, yearText, range?.start, range?.end]);
+  }, [students, teachers, attendance, attendanceDetail, teacherAttendance, grades, semester, yearText, range?.start, range?.end]);
 
   const current = reports[active];
   const download = (r) => {
@@ -142,7 +136,7 @@ export default function Laporan() {
       return downloadSemesterReportPdf({
         year: semesterInfo.yearText, semester, range: semesterInfo.range,
         studentDetails: semesterInfo.studentDetails, studentSummary: semesterInfo.studentSummary,
-        teacherAttendance: semesterInfo.teacherRows, grades: semesterInfo.gradeRows,
+        teacherAttendance: semesterInfo.teacherRows, grades: semesterInfo.gradeRows, teachers,
       });
     }
     if (r.pdf === 'student') return downloadStudentAttendancePdf({ details: r.details, summary: r.summary, className: r.className });

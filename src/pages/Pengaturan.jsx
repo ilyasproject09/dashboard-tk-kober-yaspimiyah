@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
 import { DatabaseBackup, RotateCcw, Save } from 'lucide-react';
-import { downloadText, useCollection } from '../lib/crud';
+import { downloadText, useCollection, resetAllData } from '../lib/crud';
 import { academicYears as seedYears } from '../data/dummy';
 import { Badge, Card, PageHeader, SkeletonBox } from '../components/ui';
-import { store } from '../app/store';
-import { confirmWithStore } from '../app/popupSlice';
+import { store, crudApi, withGlobalLoading } from '../app/store';
+import { confirmWithStore, showNotice } from '../app/popupSlice';
 
 const KEY = 'tk-settings';
 
@@ -31,6 +31,7 @@ function Field({ label, ...props }) {
 export default function Pengaturan() {
   const [tab, setTab] = useState('Profil Sekolah');
   const [saved, setSaved] = useState(false);
+  const [resetting, setResetting] = useState(false);
   const { rows: years, loadingYears } = useCollection('academicYears', seedYears);
 
   const defaults = useMemo(() => ({
@@ -61,10 +62,23 @@ export default function Pengaturan() {
   };
 
   const resetAll = async () => {
-    const ok = await confirmWithStore(store, { title: 'Hapus Semua Data', message: 'Hapus semua data di browser ini? Tindakan ini tidak bisa dibatalkan.', confirmLabel: 'Ya, Hapus Semua' });
+    const ok = await confirmWithStore(store, {
+      title: 'Reset Data Database',
+      message: 'Hapus SEMUA data di database? Tahun ajaran, absensi, nilai, rapor, siswa, guru, dan data lain ikut terhapus. Kelas TK/Kober dan akun login tidak ikut terhapus. Tindakan ini tidak bisa dibatalkan.',
+      confirmLabel: 'Ya, Reset Data',
+    });
     if (!ok) return;
-    Object.keys(localStorage).filter((k) => k.startsWith('tk-')).forEach((k) => localStorage.removeItem(k));
-    window.location.reload();
+    setResetting(true);
+    try {
+      await withGlobalLoading('Mereset data...', () => resetAllData());
+      Object.keys(localStorage).filter((k) => k.startsWith('tk-') && k !== KEY).forEach((k) => localStorage.removeItem(k));
+      store.dispatch(crudApi.util.invalidateTags([{ type: 'Collection' }]));
+      store.dispatch(showNotice({ kind: 'success', title: 'Berhasil', message: 'Semua data database sudah dikosongkan.' }));
+    } catch (e) {
+      store.dispatch(showNotice({ kind: 'error', title: 'Gagal', message: 'Gagal mereset data.\nAlasan: ' + (e.message || e) }));
+    } finally {
+      setResetting(false);
+    }
   };
 
   const tabs = ['Profil Sekolah', 'Tahun Aktif', 'Identitas', 'Backup', 'Sistem'];
@@ -127,10 +141,10 @@ export default function Pengaturan() {
 
           {tab === 'Backup' && (
             <div>
-              <p className="max-w-xl text-sm leading-6 text-[#57707f]">Unduh data sebagai JSON cadangan.</p>
+              <p className="max-w-xl text-sm leading-6 text-[#57707f]">Unduh data sebagai JSON cadangan. Tombol Reset Data Database mengosongkan semua tabel data termasuk tahun ajaran dan isinya, kecuali kelas TK/Kober dan akun login.</p>
               <div className="mt-4 flex flex-wrap gap-2">
                 <button type="button" onClick={backup} className="inline-flex items-center gap-2 rounded-full bg-[#0ea5e9] px-4 py-2.5 text-sm font-semibold text-white shadow hover:bg-[#0284c7]"><DatabaseBackup size={16} /> Unduh Backup</button>
-                <button type="button" onClick={resetAll} className="inline-flex items-center gap-2 rounded-full bg-red-100 px-4 py-2.5 text-sm font-semibold text-red-700 hover:bg-red-200"><RotateCcw size={16} /> Hapus Semua Data</button>
+                <button type="button" onClick={resetAll} disabled={resetting} className="inline-flex items-center gap-2 rounded-full bg-red-100 px-4 py-2.5 text-sm font-semibold text-red-700 hover:bg-red-200 disabled:cursor-not-allowed disabled:opacity-60"><RotateCcw size={16} /> {resetting ? 'Mereset Data...' : 'Reset Data Database'}</button>
               </div>
             </div>
           )}

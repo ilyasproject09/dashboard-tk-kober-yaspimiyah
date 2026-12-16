@@ -31,12 +31,11 @@ do $$
 declare
   t text;
   daftar_table text[] := array[
-    'academic_years', 'academic_year_archives', 'teachers', 'classes', 'students', 'parents',
-    'schedule', 'student_attendance', 'student_attendance_detail',
-    'teacher_attendance', 'grades', 'report_cards', 'calendar_events',
-    'teaching_assignments', 'ppdb_applicants', 'alumni', 'spp_bills',
-    'payment_history', 'letters', 'announcements', 'news', 'activities',
-    'notifications', 'parent_info', 'app_settings', 'roles', 'profiles'
+    'academic_years', 'academic_year_archives', 'teachers', 'classes', 'students',
+    'student_attendance', 'student_attendance_detail',
+    'teacher_attendance', 'grades', 'report_cards',
+    'announcements', 'news', 'activities',
+    'notifications', 'parent_info', 'profiles'
   ];
 begin
   foreach t in array daftar_table

@@ -80,15 +80,34 @@ export const crudApi = createApi({
 
 export const { useCollectionQuery, useSaveCollectionMutation, useDeleteCollectionMutation, useSaveAttendanceMutation, useDeleteAttendanceMutation } = crudApi;
 
-// Popup loading hanya untuk refetch (bukan ambil pertama) dan mutation.
-// Error query/mutation tampil sebagai modal. Error tidak diulang untuk pesan sama.
+// Semua proses yang berjalan ke database dicatat di sini, supaya overlay
+// loading tampil selama masih ada proses yang belum selesai.
 const seenErrors = new Set();
-const activeRefetchKeys = new Set();
-const activeMutationKeys = new Set();
+const activeOps = new Map(); // id -> label loading
 
-function patchLoading(store) {
-  const show = activeRefetchKeys.size > 0 || activeMutationKeys.size > 0;
-  store.dispatch(setLoading(show ? { label: 'Memuat data...' } : false));
+function currentLabel() {
+  let label = 'Memuat data...';
+  for (const value of activeOps.values()) label = value;
+  return label;
+}
+
+function patchLoading(storeApi) {
+  const show = activeOps.size > 0;
+  storeApi.dispatch(setLoading(show ? { label: currentLabel() } : false));
+}
+
+// Jalankan proses async di luar RTK Query (mis. reset data, patenkan tahun
+// ajaran, login/logout) sambil menampilkan overlay loading global.
+export async function withGlobalLoading(label, fn) {
+  const id = Symbol(label || 'loading');
+  activeOps.set(id, label || 'Memuat data...');
+  patchLoading(store);
+  try {
+    return await fn();
+  } finally {
+    activeOps.delete(id);
+    patchLoading(store);
+  }
 }
 
 function showErrorOnce(store, message, title = 'Terjadi Kesalahan') {
@@ -109,40 +128,45 @@ export function markCrudResultHandled(requestId) {
   setTimeout(() => crudResultHandled.delete(requestId), 10000);
 }
 
+// Label loading untuk tiap jenis proses.
+const MUTATION_LOADS = [
+  [crudApi.endpoints.saveCollection, 'Menyimpan data...'],
+  [crudApi.endpoints.deleteCollection, 'Menghapus data...'],
+  [crudApi.endpoints.saveAttendance, 'Menyimpan absensi...'],
+  [crudApi.endpoints.deleteAttendance, 'Menghapus absensi...'],
+];
+
 const popupMiddleware = (storeApi) => (next) => (action) => {
   const result = next(action);
   try {
-    // Ambil pertama: tidak tampilkan popup. Refetch: tampilkan popup.
-    // Query yang sama dan masih berjalan tidak dihitung dua kali.
-    if (crudApi.endpoints.collection.matchPending.match(action)) {
-      const key = action.meta?.arg?.originalArgs && `collection(${JSON.stringify(action.meta.arg.originalArgs)})`;
-      const state = storeApi.getState();
-      const hasData = Boolean(key && state?.[crudApi.reducerPath]?.queries?.[key]?.data);
-      if (hasData && key) {
-        activeRefetchKeys.add(key);
+    const queryPending = crudApi.endpoints.collection.matchPending.match(action);
+    const queryDone = crudApi.endpoints.collection.matchFulfilled.match(action) || crudApi.endpoints.collection.matchRejected.match(action);
+    if (queryPending || queryDone) {
+      const arg = action.meta?.arg?.originalArgs;
+      const key = arg !== undefined ? 'query:' + JSON.stringify(arg) : '';
+      if (key) {
+        if (queryPending) activeOps.set(key, 'Memuat data...');
+        else activeOps.delete(key);
+      }
+      patchLoading(storeApi);
+    }
+    if (crudApi.endpoints.collection.matchRejected.match(action)) {
+      showErrorOnce(storeApi, action.payload?.data || action.payload?.error || action.error?.message || 'Gagal memuat data.');
+    }
+
+    for (const [endpoint, label] of MUTATION_LOADS) {
+      const requestId = action.meta?.requestId;
+      if (requestId && endpoint.matchPending.match(action)) {
+        activeOps.set('mut:' + requestId, label);
+        patchLoading(storeApi);
+      } else if (requestId && (endpoint.matchFulfilled.match(action) || endpoint.matchRejected.match(action))) {
+        activeOps.delete('mut:' + requestId);
         patchLoading(storeApi);
       }
     }
-    if (crudApi.endpoints.collection.matchFulfilled.match(action) || crudApi.endpoints.collection.matchRejected.match(action)) {
-      const key = action.meta?.arg?.originalArgs && `collection(${JSON.stringify(action.meta.arg.originalArgs)})`;
-      if (key) activeRefetchKeys.delete(key);
-    }
-    if (crudApi.endpoints.collection.matchFulfilled.match(action)) patchLoading(storeApi);
-    if (crudApi.endpoints.collection.matchRejected.match(action)) {
-      patchLoading(storeApi);
-      showErrorOnce(storeApi, action.payload?.data || action.payload?.error || action.error?.message || 'Gagal memuat data.');
-    }
-    if (crudApi.endpoints.saveCollection.matchPending.match(action) || crudApi.endpoints.deleteCollection.matchPending.match(action)) {
-      if (action.meta?.requestId) activeMutationKeys.add(action.meta.requestId);
-      patchLoading(storeApi);
-    }
-    if (crudApi.endpoints.saveCollection.matchFulfilled.match(action) || crudApi.endpoints.deleteCollection.matchFulfilled.match(action)) {
-      if (action.meta?.requestId) activeMutationKeys.delete(action.meta.requestId);
-      patchLoading(storeApi);
-    }
-    if (crudApi.endpoints.saveCollection.matchRejected.match(action) || crudApi.endpoints.deleteCollection.matchRejected.match(action)) {
-      if (action.meta?.requestId) activeMutationKeys.delete(action.meta.requestId);
-      patchLoading(storeApi);
+
+    const saveOrDeleteRejected = crudApi.endpoints.saveCollection.matchRejected.match(action) || crudApi.endpoints.deleteCollection.matchRejected.match(action);
+    if (saveOrDeleteRejected) {
       const requestId = action.meta?.requestId;
       if (requestId && crudResultHandled.has(requestId)) {
         crudResultHandled.delete(requestId);

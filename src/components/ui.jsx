@@ -366,7 +366,7 @@ export function SkeletonList({ rows = 3 }) {
   );
 }
 
-export function DataTable({ columns, rows, searchPlaceholder, onAdd, onEdit, onDelete, onRowDelete, rowDeleteLabel = 'Hapus', addLabel = 'Tambah', fields = null, title = 'Data', addButtonId = undefined, loading = false, saving = false, scrollable = true, maxHeight = 'max-h-[420px]' }) {
+export function DataTable({ columns, rows, searchPlaceholder, onAdd, onEdit, onDelete, onRowDelete, rowDeleteLabel = 'Hapus', deleteMessage = '', addLabel = 'Tambah', fields = null, title = 'Data', addButtonId = undefined, loading = false, saving = false, scrollable = true, maxHeight = 'max-h-[420px]' }) {
   const [query, setQuery] = useState('');
   const [modal, setModal] = useState(null);
   const [confirmDelete, setConfirmDelete] = useState(null);
@@ -389,7 +389,7 @@ export function DataTable({ columns, rows, searchPlaceholder, onAdd, onEdit, onD
   };
   const askDelete = async (row) => {
     const name = row.name || row.title || row.student || row.class || row.id;
-    const ok = await confirmWithStore(store, { title: 'Hapus Data', message: 'Hapus data "' + name + '"? Tindakan ini tidak bisa dibatalkan.', confirmLabel: 'Ya, Hapus' });
+    const ok = await confirmWithStore(store, { title: 'Hapus Data', message: deleteMessage || 'Hapus data "' + name + '"? Tindakan ini tidak bisa dibatalkan.', confirmLabel: 'Ya, Hapus' });
     if (ok) onDelete(row.id);
   };
 

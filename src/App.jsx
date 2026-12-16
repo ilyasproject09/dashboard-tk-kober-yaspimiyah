@@ -4,27 +4,22 @@ import { AlertTriangle, CalendarDays, Loader2, Lock, LogIn, LogOut, Mail, Pencil
 import Layout from './components/Layout';
 import Dashboard from './pages/Dashboard';
 import {
-  AcademicYearsPage, ParentsPage, StudentsPage, TeachersPage,
+  AcademicYearsPage, StudentsPage, TeachersPage,
 } from './pages/Master';
 import {
-  CalendarPage, GradesPage, HomeroomPage, ReportCardsPage, SchedulePage,
-  StudentAttendancePage, TeacherAttendancePage, TeachingAssignmentsPage,
+  GradesPage, ReportCardsPage, StudentAttendancePage, TeacherAttendancePage,
 } from './pages/Akademik';
-import {
-  AlumniPage, BillsPage, LettersPage, PaymentHistoryPage, PpdbPage, SppPage,
-} from './pages/Administrasi';
 import {
   ActivitiesPage, AnnouncementsPage, NewsPage, NotificationsPage, ParentInfoPage,
 } from './pages/Komunikasi';
 import { AbsensiGuruPage, AbsensiSiswaPage } from './pages/Absensi';
-import { RolesPage, UsersPage } from './pages/Pengguna';
 import ReportsPage from './pages/Laporan';
 import SettingsPage from './pages/Pengaturan';
 import { school } from './data/dummy';
 import { useCollection } from './lib/crud';
 import { activeYearRange, attendanceNotices, dispOf, yearEndInfo } from './lib/attendance';
 import { archiveAcademicYear } from './lib/crud';
-import { store, crudApi } from './app/store';
+import { store, crudApi, withGlobalLoading } from './app/store';
 import { showNotice } from './app/popupSlice';
 import { supabase, supabaseSiap } from './lib/supabase';
 
@@ -77,7 +72,7 @@ function Login() {
       return;
     }
     setBusy(true);
-    const { error: authError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+    const { error: authError } = await withGlobalLoading('Masuk ke dashboard...', () => supabase.auth.signInWithPassword({ email: email.trim(), password }));
     setBusy(false);
     if (authError) showLoginError('Email atau kata sandi salah.');
   };
@@ -150,8 +145,9 @@ function AuthedRoutes({ user, onLogout }) {
   // Tahun ajaran aktif = status Aktif dan belum dipatenkan.
   const activeYear = years.find((y) => y.status === 'Aktif' && !y.archived) || null;
   const needsSetup = !yearsLoading && !activeYear;
-  const onYearPage = location.pathname === '/master/tahun-ajaran';
-  const showSetupPopup = needsSetup && !onYearPage;
+  // Halaman yang tetap boleh dibuka walau tahun ajaran belum diatur.
+  const bebasTahunAjaran = ['/master/tahun-ajaran', '/pengaturan'];
+  const showSetupPopup = needsSetup && !bebasTahunAjaran.includes(location.pathname);
   const endInfo = activeYear ? yearEndInfo(activeYear) : null;
   const showEndDialog = Boolean(activeYear && endInfo?.ended && !endedDismissed);
 
@@ -159,7 +155,7 @@ function AuthedRoutes({ user, onLogout }) {
     if (!activeYear || archiving) return;
     setArchiving(true);
     try {
-      const res = await archiveAcademicYear(activeYear.id);
+      const res = await withGlobalLoading('Mematenkan tahun ajaran...', () => archiveAcademicYear(activeYear.id));
       store.dispatch(showNotice({
         kind: 'success', title: 'Tahun Ajaran Dipatenkan',
         message: `${res.year} tersimpan permanen: ${res.studentAttendance} absensi siswa, ${res.teacherAttendance} absensi guru, ${res.grades} nilai, ${res.reportCards} rapor.`,
@@ -181,31 +177,18 @@ function AuthedRoutes({ user, onLogout }) {
         <Route path="/" element={<Dashboard />} />
         <Route path="/master/siswa" element={<StudentsPage />} />
         <Route path="/master/guru" element={<TeachersPage />} />
-        <Route path="/master/orang-tua" element={<ParentsPage />} />
         <Route path="/master/tahun-ajaran" element={<AcademicYearsPage />} />
-        <Route path="/akademik/jadwal" element={<SchedulePage />} />
         <Route path="/akademik/absensi-siswa" element={<AbsensiSiswaPage />} />
         <Route path="/akademik/riwayat-absensi-siswa" element={<StudentAttendancePage />} />
         <Route path="/akademik/absensi-guru" element={<AbsensiGuruPage />} />
         <Route path="/akademik/riwayat-absensi-guru" element={<TeacherAttendancePage />} />
         <Route path="/akademik/nilai" element={<GradesPage />} />
         <Route path="/akademik/rapor" element={<ReportCardsPage />} />
-        <Route path="/akademik/kalender" element={<CalendarPage />} />
-        <Route path="/akademik/wali-kelas" element={<HomeroomPage />} />
-        <Route path="/akademik/guru-pengampu" element={<TeachingAssignmentsPage />} />
-        <Route path="/administrasi/ppdb" element={<PpdbPage />} />
-        <Route path="/administrasi/alumni" element={<AlumniPage />} />
-        <Route path="/administrasi/spp" element={<SppPage />} />
-        <Route path="/administrasi/tagihan" element={<BillsPage />} />
-        <Route path="/administrasi/riwayat-pembayaran" element={<PaymentHistoryPage />} />
-        <Route path="/administrasi/surat" element={<LettersPage />} />
         <Route path="/komunikasi/pengumuman" element={<AnnouncementsPage />} />
         <Route path="/komunikasi/berita" element={<NewsPage />} />
         <Route path="/komunikasi/kegiatan" element={<ActivitiesPage />} />
         <Route path="/komunikasi/notifikasi" element={<NotificationsPage />} />
         <Route path="/komunikasi/info-orang-tua" element={<ParentInfoPage />} />
-        <Route path="/pengguna/akun" element={<UsersPage />} />
-        <Route path="/pengguna/role" element={<RolesPage />} />
         <Route path="/laporan" element={<ReportsPage />} />
         <Route path="/pengaturan" element={<SettingsPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
@@ -216,12 +199,17 @@ function AuthedRoutes({ user, onLogout }) {
         icon={<CalendarDays size={22} />}
         title="Tahun Ajaran Belum Diatur"
         actions={(
-          <button type="button" onClick={() => navigate('/master/tahun-ajaran')} className="inline-flex items-center gap-2 rounded-full bg-[#0ea5e9] px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-sky-600/25 hover:bg-[#0284c7]">
-            <CalendarDays size={16} /> Isi Tahun Ajaran
-          </button>
+          <>
+            <button type="button" onClick={() => navigate('/pengaturan')} className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-[#0c4a6e] ring-1 ring-[#e0f2fe] hover:bg-[#f0f9ff]">
+              Buka Pengaturan
+            </button>
+            <button type="button" onClick={() => navigate('/master/tahun-ajaran')} className="inline-flex items-center gap-2 rounded-full bg-[#0ea5e9] px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-sky-600/25 hover:bg-[#0284c7]">
+              <CalendarDays size={16} /> Isi Tahun Ajaran
+            </button>
+          </>
         )}
       >
-        Semua fitur belum bisa dipakai. Admin harus mengisi tahun ajaran beserta tanggal semester Ganjil dan Genap terlebih dahulu.
+        Sebagian besar fitur belum bisa dipakai. Admin harus mengisi tahun ajaran beserta tanggal semester Ganjil dan Genap terlebih dahulu. Halaman Pengaturan tetap bisa dibuka.
       </GateModal>
     )}
     {showEndDialog && (
@@ -268,10 +256,10 @@ export default function App() {
     let active = true;
     setProfileLoading((prev) => prev || !profile);
     setProfileError('');
-    supabase.from('profiles')
+    withGlobalLoading('Memuat profil...', () => supabase.from('profiles')
       .select('id, username, full_name, role, is_active')
       .eq('id', session.user.id)
-      .single()
+      .single())
       .then(({ data, error }) => {
         if (!active) return;
         setProfileLoading(false);
@@ -287,7 +275,7 @@ export default function App() {
   }, [session]);
 
   const logout = async () => {
-    await supabase.auth.signOut();
+    await withGlobalLoading('Keluar...', () => supabase.auth.signOut());
     setProfile(null);
     setProfileError('');
     setSession(null);

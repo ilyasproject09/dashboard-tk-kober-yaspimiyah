@@ -9,6 +9,8 @@ import {
 import { Link } from 'react-router-dom';
 import { Badge, Card, DataTable, PageHeader } from '../components/ui';
 import { isoOf, missingAttendanceDates, todayIso } from '../lib/attendance';
+import { store, useDeleteAttendanceMutation } from '../app/store';
+import { confirmWithStore, showNotice } from '../app/popupSlice';
 
 function ClassFilter({ value, onChange }) {
   return (
@@ -86,8 +88,23 @@ export function SchedulePage() {
 export function StudentAttendancePage() {
   const { rows: allSummary, loading: loadingAttendance } = useCollection('studentAttendance', seedAttendance);
   const { rows: allDetail, loading: loadingAttendanceDetail } = useCollection('studentAttendanceDetail', seedAttendanceDetail);
+  const [removeAttendance, removeState] = useDeleteAttendanceMutation();
   const [kelas, setKelas] = useState('TK');
   const summary = useMemo(() => allSummary.filter((s) => s.class === kelas), [allSummary, kelas]);
+  const hapusAbsensi = async (row) => {
+    const ok = await confirmWithStore(store, {
+      title: 'Hapus Absensi',
+      message: `Hapus absensi ${row.class} tanggal ${row.date}? Tanggal ini akan kembali berstatus belum diabsen.`,
+      confirmLabel: 'Ya, Hapus',
+    });
+    if (!ok) return;
+    const res = await removeAttendance({ kind: 'student', date: row.date, className: row.class, tags: ['studentAttendance', 'studentAttendanceDetail'] });
+    if (res.error) {
+      store.dispatch(showNotice({ kind: 'error', title: 'Gagal', message: res.error.data || 'Absensi gagal dihapus.' }));
+      return;
+    }
+    store.dispatch(showNotice({ kind: 'success', title: 'Berhasil', message: 'Absensi berhasil dihapus. Tanggal ini kembali belum diabsen.' }));
+  };
   const detail = useMemo(() => allDetail.filter((s) => s.class === kelas), [allDetail, kelas]);
   const recent = useMemo(() => {
     const today = todayIso();
@@ -117,6 +134,8 @@ export function StudentAttendancePage() {
       <DataTable loading={loadingAttendance}
         searchPlaceholder="Cari tanggal atau kelas..."
         title="Rekap Absensi"
+        onRowDelete={hapusAbsensi}
+        saving={removeState.isLoading}
         columns={[
           { key: 'date', label: 'Tanggal' }, { key: 'class', label: 'Kelas', render: (v) => <Badge>{v}</Badge> },
           { key: 'present', label: 'Hadir' }, { key: 'sick', label: 'Sakit' }, { key: 'excused', label: 'Izin' }, { key: 'absent', label: 'Alpa' },

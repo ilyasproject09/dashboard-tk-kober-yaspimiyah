@@ -66,7 +66,7 @@ function AttendanceNotification({ items, onPick }) {
     <Card>
       <h2 className="flex items-center gap-2 font-semibold text-[#0c4a6e]"><Bell size={18} className="text-[#0ea5e9]" /> Notifikasi</h2>
       <p className="mt-1 text-xs text-[#6b7f8c]">Tanggal yang belum diabsen dalam 7 hari terakhir.</p>
-      <div className="mt-3 space-y-2">
+      <div className="mt-3 max-h-[320px] space-y-2 overflow-y-auto pr-1 [-webkit-overflow-scrolling:touch]">
         {items.map((it) => (
           <button key={it.date} type="button" onClick={() => onPick(it)} className="block w-full rounded-md bg-[#f0f9ff] p-3 text-left transition hover:bg-[#e0f2fe]">
             <p className="text-[13px] font-semibold text-[#0c4a6e]">{it.label}</p>
@@ -83,7 +83,7 @@ export function AbsensiSiswaPage() {
   const { rows: students, loading: loadingStudents } = useCollection('students', seedStudents);
   const { rows: summaries, loading: loadingSummary } = useCollection('studentAttendance', seedStudentAttendance);
   const { rows: details, loading: loadingDetail } = useCollection('studentAttendanceDetail', seedStudentDetail);
-  const { saving, run, hapus } = useAttendanceSaver();
+  const { saving, run } = useAttendanceSaver();
   const [kelas, setKelas] = useState('TK');
   const [date, setDate] = useState(todayIso());
   const [marks, setMarks] = useState({});
@@ -129,16 +129,6 @@ export function AbsensiSiswaPage() {
     await run({ kind: 'student', date, className: kelas, rows, tags: ['studentAttendance', 'studentAttendanceDetail'] });
   };
 
-  const hapusAbsensi = async () => {
-    const ok = await confirmWithStore(store, {
-      title: 'Hapus Absensi',
-      message: `Hapus absensi ${kelas} tanggal ${dispOf(date)}? Tanggal ini akan kembali berstatus belum diabsen.`,
-      confirmLabel: 'Ya, Hapus',
-    });
-    if (!ok) return;
-    await hapus({ kind: 'student', date, className: kelas, tags: ['studentAttendance', 'studentAttendanceDetail'] });
-  };
-
   const pickDate = (it) => {
     setDate(it.date);
     const missingClasses = it.missing.filter((m) => m.kind === 'student').map((m) => m.class);
@@ -178,11 +168,6 @@ export function AbsensiSiswaPage() {
               <button type="button" disabled={saving || loading} onClick={simpan} className="inline-flex items-center gap-2 rounded-full bg-[#0ea5e9] px-5 py-2 text-sm font-semibold text-white shadow-lg shadow-sky-600/25 transition hover:bg-[#0284c7] disabled:opacity-60">
                 {saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />} {saving ? 'Menyimpan...' : alreadyRecorded ? 'Perbarui Absensi' : 'Simpan Absensi'}
               </button>
-              {alreadyRecorded && (
-                <button type="button" disabled={saving || loading} onClick={hapusAbsensi} className="inline-flex items-center gap-1.5 rounded-full bg-red-50 px-4 py-2 text-sm font-semibold text-red-700 ring-1 ring-red-200 transition hover:bg-red-100 disabled:opacity-60">
-                  <Trash2 size={16} /> Hapus Absensi
-                </button>
-              )}
             </div>
           </Card>
 
@@ -194,15 +179,15 @@ export function AbsensiSiswaPage() {
             {loading ? (
               <div className="p-4"><LoadingData label="Memuat siswa..." /></div>
             ) : (
-              <div className="overflow-x-auto [-webkit-overflow-scrolling:touch]">
+              <div className="max-h-[420px] overflow-auto [-webkit-overflow-scrolling:touch]">
                 <table className="w-full min-w-[560px] text-left text-[13px]">
-                  <thead>
+                  <thead className="sticky top-0 z-10">
                     <tr className="bg-[#f0f9ff] text-[10px] uppercase tracking-wide text-[#0369a1]">
-                      <th className="px-3 py-2.5 font-semibold">No</th>
-                      <th className="px-3 py-2.5 font-semibold">Nama Siswa</th>
-                      <th className="px-3 py-2.5 font-semibold">NIS</th>
-                      <th className="px-3 py-2.5 font-semibold">Kehadiran</th>
-                      <th className="px-3 py-2.5 font-semibold">Keterangan</th>
+                      <th className="bg-[#f0f9ff] px-3 py-2.5 font-semibold">No</th>
+                      <th className="bg-[#f0f9ff] px-3 py-2.5 font-semibold">Nama Siswa</th>
+                      <th className="bg-[#f0f9ff] px-3 py-2.5 font-semibold">NIS</th>
+                      <th className="bg-[#f0f9ff] px-3 py-2.5 font-semibold">Kehadiran</th>
+                      <th className="bg-[#f0f9ff] px-3 py-2.5 font-semibold">Keterangan</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -350,16 +335,16 @@ export function AbsensiGuruPage() {
             {loading ? (
               <div className="p-4"><LoadingData label="Memuat guru..." /></div>
             ) : (
-              <div className="overflow-x-auto [-webkit-overflow-scrolling:touch]">
+              <div className="max-h-[420px] overflow-auto [-webkit-overflow-scrolling:touch]">
                 <table className="w-full min-w-[640px] text-left text-[13px]">
-                  <thead>
+                  <thead className="sticky top-0 z-10">
                     <tr className="bg-[#f0f9ff] text-[10px] uppercase tracking-wide text-[#0369a1]">
-                      <th className="px-3 py-2.5 font-semibold">No</th>
-                      <th className="px-3 py-2.5 font-semibold">Nama Guru</th>
-                      <th className="px-3 py-2.5 font-semibold">NIK</th>
-                      <th className="px-3 py-2.5 font-semibold">Masuk</th>
-                      <th className="px-3 py-2.5 font-semibold">Pulang</th>
-                      <th className="px-3 py-2.5 font-semibold">Status</th>
+                      <th className="bg-[#f0f9ff] px-3 py-2.5 font-semibold">No</th>
+                      <th className="bg-[#f0f9ff] px-3 py-2.5 font-semibold">Nama Guru</th>
+                      <th className="bg-[#f0f9ff] px-3 py-2.5 font-semibold">NIK</th>
+                      <th className="bg-[#f0f9ff] px-3 py-2.5 font-semibold">Masuk</th>
+                      <th className="bg-[#f0f9ff] px-3 py-2.5 font-semibold">Pulang</th>
+                      <th className="bg-[#f0f9ff] px-3 py-2.5 font-semibold">Status</th>
                     </tr>
                   </thead>
                   <tbody>

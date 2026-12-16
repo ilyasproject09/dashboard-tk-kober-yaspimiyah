@@ -325,7 +325,7 @@ export function SkeletonList({ rows = 3 }) {
   );
 }
 
-export function DataTable({ columns, rows, searchPlaceholder, onAdd, onEdit, onDelete, addLabel = 'Tambah', fields = null, title = 'Data', addButtonId = undefined, loading = false, saving = false }) {
+export function DataTable({ columns, rows, searchPlaceholder, onAdd, onEdit, onDelete, onRowDelete, rowDeleteLabel = 'Hapus', addLabel = 'Tambah', fields = null, title = 'Data', addButtonId = undefined, loading = false, saving = false, scrollable = true, maxHeight = 'max-h-[420px]' }) {
   const [query, setQuery] = useState('');
   const [modal, setModal] = useState(null);
   const [confirmDelete, setConfirmDelete] = useState(null);
@@ -336,6 +336,8 @@ export function DataTable({ columns, rows, searchPlaceholder, onAdd, onEdit, onD
   }, [query, rows]);
 
   const canCrud = Boolean(onAdd && onEdit && onDelete && fields);
+  const hasRowDelete = Boolean(onRowDelete);
+  const actionCols = (canCrud ? 1 : 0) + (hasRowDelete ? 1 : 0);
   const openAdd = () => setModal({ mode: 'add', row: {} });
   const openEdit = (row) => setModal({ mode: 'edit', row });
   const save = async (values) => {
@@ -350,7 +352,7 @@ export function DataTable({ columns, rows, searchPlaceholder, onAdd, onEdit, onD
     if (ok) onDelete(row.id);
   };
 
-  if (loading) return <SkeletonLoading label="Memuat data..." rows={6} columns={columns.length + (canCrud ? 1 : 0)} />;
+  if (loading) return <SkeletonLoading label="Memuat data..." rows={6} columns={columns.length + actionCols} />;
 
   return (
     <Card className="overflow-hidden !p-0">
@@ -361,12 +363,13 @@ export function DataTable({ columns, rows, searchPlaceholder, onAdd, onEdit, onD
           {canCrud && <button id={addButtonId} type="button" onClick={openAdd} className="inline-flex items-center gap-1.5 rounded-full bg-[#0ea5e9] px-3.5 py-1.5 text-xs font-semibold text-white shadow hover:bg-[#0284c7]"><Plus size={14} /> {addLabel}</button>}
         </div>
       </div>
-      <div className="overflow-x-auto [-webkit-overflow-scrolling:touch]">
+      <div className={`overflow-x-auto [-webkit-overflow-scrolling:touch] ${scrollable ? `${maxHeight} overflow-y-auto` : ''}`}>
         <table className="w-full min-w-[560px] table-auto text-left text-[13px] sm:min-w-[680px]">
-          <thead>
+          <thead className={scrollable ? 'sticky top-0 z-10' : undefined}>
             <tr className="bg-[#f0f9ff] text-[10px] uppercase tracking-wide text-[#0369a1]">
-              {columns.map((col) => <th key={col.key} className="px-3 py-2.5 font-semibold whitespace-nowrap">{col.label}</th>)}
-              {canCrud && <th className="px-3 py-2.5 font-semibold whitespace-nowrap">Aksi</th>}
+              {columns.map((col) => <th key={col.key} className="bg-[#f0f9ff] px-3 py-2.5 font-semibold whitespace-nowrap">{col.label}</th>)}
+              {canCrud && <th className="bg-[#f0f9ff] px-3 py-2.5 font-semibold whitespace-nowrap">Aksi</th>}
+              {hasRowDelete && <th className="bg-[#f0f9ff] px-3 py-2.5 font-semibold whitespace-nowrap">Aksi</th>}
             </tr>
           </thead>
           <tbody>
@@ -385,10 +388,15 @@ export function DataTable({ columns, rows, searchPlaceholder, onAdd, onEdit, onD
                     </span>
                   </td>
                 )}
+                {hasRowDelete && (
+                  <td className="px-3 py-2 align-middle whitespace-nowrap">
+                    <button type="button" disabled={saving} onClick={() => onRowDelete(row)} className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2.5 py-1 text-[11px] font-semibold text-red-700 hover:bg-red-200 disabled:opacity-60"><Trash2 size={12} /> {rowDeleteLabel}</button>
+                  </td>
+                )}
               </tr>
             ))}
             {filtered.length === 0 && (
-              <tr><td colSpan={columns.length + (canCrud ? 1 : 0)} className="px-4 py-10 text-center text-sm font-semibold text-[#6b7f8c]">Tidak ada data yang cocok. Coba kata pencarian lain.</td></tr>
+              <tr><td colSpan={columns.length + actionCols} className="px-4 py-10 text-center text-sm font-semibold text-[#6b7f8c]">Tidak ada data yang cocok. Coba kata pencarian lain.</td></tr>
             )}
           </tbody>
         </table>

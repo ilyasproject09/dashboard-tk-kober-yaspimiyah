@@ -2,14 +2,17 @@ import { useMemo, useState } from 'react';
 import { Download } from 'lucide-react';
 import { downloadText, rowsToCsv, useCollection } from '../lib/crud';
 import {
-  grades as seedGrades, paymentHistory as seedPayments, studentAttendance as seedAttendance,
+  academicYears as seedYears, grades as seedGrades, paymentHistory as seedPayments, studentAttendance as seedAttendance,
   studentAttendanceDetail as seedAttendanceDetail,
   students as seedStudents, teacherAttendance as seedTeacherAttendance, teachers as seedTeachers,
 } from '../data/dummy';
 import { Badge, Card, DataTable, PageHeader } from '../components/ui';
 import { downloadStudentAttendancePdf } from '../lib/studentPdf';
 import { downloadTeacherAttendancePdf } from '../lib/teacherPdf';
-import { isoOf, todayIso } from '../lib/attendance';
+import { downloadSemesterReportPdf } from '../lib/semesterPdf';
+import { dateInRange, dispOf, isoOf, semesterRange, todayIso } from '../lib/attendance';
+
+const selectCls = 'w-full rounded-md border border-[#e0f2fe] bg-[#f0f9ff] px-3 py-2.5 text-[13px] font-semibold text-[#0c4a6e] outline-none focus:border-[#0ea5e9] focus:bg-white';
 
 export default function Laporan() {
   const { rows: students, loadingStudents, savingStudents } = useCollection('students', seedStudents);
@@ -19,11 +22,38 @@ export default function Laporan() {
   const { rows: teacherAttendance, loadingTeacherAttendance, savingTeacherAttendance } = useCollection('teacherAttendance', seedTeacherAttendance);
   const { rows: grades, loadingGrades, savingGrades } = useCollection('grades', seedGrades);
   const { rows: payments, loadingPayments, savingPaymentHistory } = useCollection('paymentHistory', seedPayments);
+  const { rows: years } = useCollection('academicYears', seedYears);
 
   const loadingAny = loadingStudents || loadingTeachers || loadingAttendance || loadingAttendanceDetail || loadingTeacherAttendance || loadingGrades || loadingPayments;
   const [active, setActive] = useState(0);
+  const [yearId, setYearId] = useState('');
+  const [semester, setSemester] = useState('Ganjil');
+  const selectedYear = years.find((y) => y.id === yearId) || years.find((y) => y.status === 'Aktif') || years[0] || null;
+  const yearText = selectedYear?.year || '';
+  const range = semesterRange(selectedYear, semester);
+  const inSemester = (r) => Boolean(range && dateInRange(r.date, range.start, range.end));
+  const semesterInfo = {
+    yearText,
+    range,
+    studentDetails: attendanceDetail.filter(inSemester),
+    studentSummary: attendance.filter(inSemester),
+    teacherRows: teacherAttendance.filter(inSemester),
+    // Nilai tersinkron lewat tahun ajaran. Data lama tanpa tahun ajaran ikut ke tahun aktif.
+    gradeRows: grades.filter((g) => (g.academicYear ? g.academicYear === yearText : Boolean(selectedYear && selectedYear.status === 'Aktif'))),
+  };
 
   const reports = useMemo(() => [
+    {
+      name: 'Unduh Laporan Satu Semester',
+      desc: `Absensi siswa, absensi guru, dan nilai semester ${semester} tahun ajaran ${yearText || '-'} dalam bentuk PDF`,
+      filename: `laporan-semester-${semester.toLowerCase()}-${(yearText || '-').replace(/[^0-9A-Za-z]+/g, '-')}.pdf`,
+      pdf: 'semester',
+      columns: [
+        { key: 'date', label: 'Tanggal' }, { key: 'class', label: 'Kelas' }, { key: 'name', label: 'Nama Siswa' },
+        { key: 'nis', label: 'NIS' }, { key: 'status', label: 'Kehadiran' }, { key: 'note', label: 'Keterangan' },
+      ],
+      rows: semesterInfo.studentDetails,
+    },
     {
       name: 'Unduh Riwayat Absensi Siswa', desc: 'Riwayat absensi siswa 30 hari terakhir dalam bentuk PDF', filename: 'riwayat-absensi-siswa-30-hari.pdf', pdf: 'student',
       columns: [
@@ -89,10 +119,18 @@ export default function Laporan() {
       columns: [{ key: 'name', label: 'Nama' }, { key: 'class', label: 'Kelas' }, { key: 'subject', label: 'Mata Pelajaran' }, { key: 'total', label: 'Nilai Akhir' }, { key: 'predikat', label: 'Predikat' }],
       rows: grades,
     },
-  ], [students, teachers, attendance, attendanceDetail, teacherAttendance, grades, payments]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  ], [students, teachers, attendance, attendanceDetail, teacherAttendance, grades, payments, semester, yearText, range?.start, range?.end]);
 
   const current = reports[active];
   const download = (r) => {
+    if (r.pdf === 'semester') {
+      return downloadSemesterReportPdf({
+        year: semesterInfo.yearText, semester, range: semesterInfo.range,
+        studentDetails: semesterInfo.studentDetails, studentSummary: semesterInfo.studentSummary,
+        teacherAttendance: semesterInfo.teacherRows, grades: semesterInfo.gradeRows,
+      });
+    }
     if (r.pdf === 'student') return downloadStudentAttendancePdf({ details: r.details, summary: r.summary });
     if (r.pdf === 'teacher') return downloadTeacherAttendancePdf({ rows: r.rows });
     return downloadText(r.filename, rowsToCsv(r.rows, r.columns));
@@ -101,6 +139,28 @@ export default function Laporan() {
   return (
     <div>
       <PageHeader title="Laporan Sekolah" subtitle="Pratinjau dan unduh laporan." actionLabel={current.pdf ? 'Unduh PDF Aktif' : 'Unduh CSV Aktif'} onAction={() => download(current)} />
+
+      <Card className="mb-4">
+        <div className="flex flex-wrap items-end gap-3">
+          <label className="block min-w-44">
+            <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-[#0369a1]">Tahun Ajaran</span>
+            <select value={selectedYear?.id || ''} onChange={(e) => setYearId(e.target.value)} className={selectCls}>
+              {years.length === 0 && <option value="">Belum ada tahun ajaran</option>}
+              {years.map((y) => <option key={y.id} value={y.id}>{y.year}</option>)}
+            </select>
+          </label>
+          <label className="block min-w-40">
+            <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-[#0369a1]">Semester</span>
+            <select value={semester} onChange={(e) => setSemester(e.target.value)} className={selectCls}>
+              <option value="Ganjil">Ganjil</option>
+              <option value="Genap">Genap</option>
+            </select>
+          </label>
+          <p className="pb-2 text-xs font-semibold text-[#6b7f8c]">
+            {range ? `Periode ${dispOf(range.start)} s.d. ${dispOf(range.end)} · ${semesterInfo.studentDetails.length} absensi siswa · ${semesterInfo.teacherRows.length} absensi guru · ${semesterInfo.gradeRows.length} nilai` : 'Isi tanggal Mulai dan Selesai pada Tahun Ajaran agar periode semester terbaca.'}
+          </p>
+        </div>
+      </Card>
 
       <div className="grid grid-cols-2 gap-2.5 sm:gap-3 xl:grid-cols-4">
         {reports.map((r, i) => (

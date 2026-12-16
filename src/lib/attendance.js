@@ -20,6 +20,31 @@ export function todayIso() {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
+// Apakah tanggal (ISO atau DD-MM-YYYY) berada dalam rentang ISO [start, end].
+export function dateInRange(date, start, end) {
+  const iso = isoOf(date);
+  return Boolean(iso && start && end && iso >= start && iso <= end);
+}
+
+// Rentang satu semester (ISO) dari data Tahun Ajaran (field start dan end).
+// Mulai Juli-Desember = semester Ganjil, Januari-Juni = semester Genap.
+export function semesterRange(yearRow, semester) {
+  if (!yearRow) return null;
+  const start = isoOf(yearRow.start);
+  const end = isoOf(yearRow.end);
+  if (!start || !end) return null;
+  const startYear = Number(start.slice(0, 4));
+  const startMonth = Number(start.slice(5, 7));
+  const ganjilEnd = startMonth >= 7 ? `${startYear}-12-31` : `${startYear}-06-30`;
+  const genapStart = startMonth >= 7 ? `${startYear + 1}-01-01` : `${startYear}-07-01`;
+  let from = semester === 'Genap' ? genapStart : start;
+  let to = semester === 'Genap' ? end : ganjilEnd;
+  if (from < start) from = start;
+  if (to > end) to = end;
+  if (from > to) return null;
+  return { start: from, end: to };
+}
+
 // Daftar tanggal sekolah (Senin-Sabtu) dalam beberapa hari terakhir yang belum
 // punya data absensi siswa (per kelas) atau absensi guru.
 export function missingAttendanceDates({ studentAttendance = [], teacherAttendance = [], days = 7 }) {

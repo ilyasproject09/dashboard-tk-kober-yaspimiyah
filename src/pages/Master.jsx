@@ -2,8 +2,9 @@ import { useMemo, useState } from 'react';
 import { useCollection } from '../lib/crud';
 import {
   academicYears as seedYears, classes as seedClasses, gradeLevels, parents as seedParents,
-  semesters as seedSemesters, students as seedStudents, teachers as seedTeachers,
+  students as seedStudents, teachers as seedTeachers,
 } from '../data/dummy';
+import { dateInRange, isoOf } from '../lib/attendance';
 import { Eye, EyeOff } from 'lucide-react';
 import { Badge, Card, DataTable, PageHeader } from '../components/ui';
 
@@ -218,51 +219,37 @@ export function ParentsPage() {
 
 export function AcademicYearsPage() {
   const { rows, add, update, remove, loadingYears, savingAcademicYears } = useCollection('academicYears', seedYears);
+  const { rows: studentDetails } = useCollection('studentAttendanceDetail', []);
+  const { rows: teacherAttendance } = useCollection('teacherAttendance', []);
+  const { rows: grades } = useCollection('grades', []);
+
+  // Data absensi tersinkron lewat tanggal (dalam rentang tahun ajaran) atau
+  // kolom academicYear. Nilai dan rapor tersinkron lewat kolom academicYear.
+  const attendanceCount = (list, row) => list.filter((r) =>
+    r.academicYear === row.year || dateInRange(r.date, isoOf(row.start), isoOf(row.end))
+  ).length;
+  const gradeCount = (row) => grades.filter((g) => (g.academicYear ? g.academicYear === row.year : row.status === 'Aktif')).length;
+
   return (
     <div>
-      <PageHeader title="Tahun Ajaran" subtitle="Tahun ajaran aktif dan lampau." />
+      <PageHeader title="Tahun Ajaran" subtitle="Tahun ajaran aktif dan lampau. Absensi, nilai, dan rapor mengikuti tahun ajaran." />
       <DataTable saving={savingAcademicYears} loading={loadingYears}
         searchPlaceholder="Cari tahun ajaran…"
         title="Tahun Ajaran"
         addLabel="Tambah Tahun Ajaran"
         fields={[
           { key: 'year', label: 'Tahun Ajaran', required: true, placeholder: '2026/2027' },
-          { key: 'semester', label: 'Semester' },
-          { key: 'start', label: 'Mulai' },
-          { key: 'end', label: 'Selesai' },
+          { key: 'start', label: 'Mulai', placeholder: '01-07-2026' },
+          { key: 'end', label: 'Selesai', placeholder: '30-06-2027' },
           { key: 'status', label: 'Status', type: 'select', options: ['Aktif', 'Selesai', 'Nonaktif'] },
         ]}
         onAdd={add} onEdit={update} onDelete={remove}
         columns={[
-          { key: 'year', label: 'Tahun Ajaran', render: (v) => <Badge>{v}</Badge> }, { key: 'semester', label: 'Semester Tahunan' },
+          { key: 'year', label: 'Tahun Ajaran', render: (v) => <Badge>{v}</Badge> },
           { key: 'start', label: 'Mulai' }, { key: 'end', label: 'Selesai' }, { key: 'status', label: 'Status', badge: true },
-        ]}
-        rows={rows}
-      />
-    </div>
-  );
-}
-
-export function SemestersPage() {
-  const { rows, add, update, remove, loadingSemesters, savingSemesters } = useCollection('semesters', seedSemesters);
-  return (
-    <div>
-      <PageHeader title="Semester" subtitle="Semester ganjil dan genap." />
-      <DataTable saving={savingSemesters} loading={loadingSemesters}
-        searchPlaceholder="Cari semester…"
-        title="Semester"
-        addLabel="Tambah Semester"
-        fields={[
-          { key: 'name', label: 'Semester', required: true },
-          { key: 'year', label: 'Tahun Ajaran' },
-          { key: 'start', label: 'Mulai' },
-          { key: 'end', label: 'Selesai' },
-          { key: 'status', label: 'Status', type: 'select', options: ['Aktif', 'Nonaktif', 'Selesai'] },
-        ]}
-        onAdd={add} onEdit={update} onDelete={remove}
-        columns={[
-          { key: 'name', label: 'Semester', render: (v) => <Badge>{v}</Badge> }, { key: 'year', label: 'Tahun Ajaran' },
-          { key: 'start', label: 'Mulai' }, { key: 'end', label: 'Selesai' }, { key: 'status', label: 'Status', badge: true },
+          { key: 'studentAttendance', label: 'Absensi Siswa', render: (v, row) => attendanceCount(studentDetails, row) },
+          { key: 'teacherAttendance', label: 'Absensi Guru', render: (v, row) => attendanceCount(teacherAttendance, row) },
+          { key: 'grades', label: 'Nilai', render: (v, row) => gradeCount(row) },
         ]}
         rows={rows}
       />

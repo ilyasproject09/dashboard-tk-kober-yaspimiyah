@@ -81,21 +81,24 @@ const ROLE_CODE = {
 };
 
 async function getLookups() {
-  const [classes, teachers, students] = await Promise.all([
+  const [classes, teachers, students, years] = await Promise.all([
     supabase.from('classes').select('id,name,room,homeroom_teacher_id'),
     supabase.from('teachers').select('id,name,nik,phone,password'),
     supabase.from('students').select('id,name,nis,class_id,gender,parent_name,parent_phone,address'),
+    supabase.from('academic_years').select('id,year,start_date,end_date,status'),
   ]);
-  for (const r of [classes, teachers, students]) {
+  for (const r of [classes, teachers, students, years]) {
     if (r.error) throw r.error;
   }
   const kelas = classes.data || [];
   const guru = teachers.data || [];
   const siswa = students.data || [];
+  const tahun = years.data || [];
   return {
     classes: kelas,
     teachers: guru,
     students: siswa,
+    years: tahun,
     classById: Object.fromEntries(kelas.map((c) => [c.id, c])),
     classByName: Object.fromEntries(kelas.map((c) => [c.name, c])),
     teacherById: Object.fromEntries(guru.map((t) => [t.id, t])),
@@ -103,6 +106,19 @@ async function getLookups() {
     studentById: Object.fromEntries(siswa.map((s) => [s.id, s])),
     studentByName: Object.fromEntries(siswa.map((s) => [s.name, s])),
   };
+}
+
+// Tahun ajaran yang sedang aktif (status Aktif, jika tidak ada pakai yang pertama).
+function activeYearText(lk) {
+  const years = lk.years || [];
+  return (years.find((y) => y.status === 'Aktif') || years[0])?.year || null;
+}
+
+// Tahun ajaran yang mencakup tanggal tertentu. Jika tidak ada yang cocok,
+// pakai tahun ajaran aktif.
+function yearForDate(iso, lk) {
+  const hit = (lk.years || []).find((y) => y.start_date && y.end_date && y.start_date <= iso && iso <= y.end_date);
+  return hit?.year || activeYearText(lk);
 }
 
 function needClass(v, lk) {
@@ -187,13 +203,8 @@ const COLLECTIONS = {
   },
   academicYears: {
     table: 'academic_years',
-    read: (r) => ({ id: r.id, year: r.year || '', semester: r.semester || '', start: dispDate(r.start_date), end: dispDate(r.end_date), status: r.status || 'Aktif' }),
-    write: (v) => ({ year: v.year || '', semester: v.semester || null, start_date: isoDate(v.start), end_date: isoDate(v.end), status: v.status || 'Aktif' }),
-  },
-  semesters: {
-    table: 'semesters',
-    read: (r) => ({ id: r.id, name: r.name || '', year: r.year || '', start: dispDate(r.start_date), end: dispDate(r.end_date), status: r.status || 'Aktif' }),
-    write: (v) => ({ name: v.name || '', year: v.year || null, start_date: isoDate(v.start), end_date: isoDate(v.end), status: v.status || 'Aktif' }),
+    read: (r) => ({ id: r.id, year: r.year || '', start: dispDate(r.start_date), end: dispDate(r.end_date), status: r.status || 'Aktif' }),
+    write: (v) => ({ year: v.year || '', start_date: isoDate(v.start), end_date: isoDate(v.end), status: v.status || 'Aktif' }),
   },
   schedule: {
     table: 'schedule',
@@ -211,45 +222,56 @@ const COLLECTIONS = {
     read: (r, lk) => ({
       id: r.id, date: dispDate(r.date), class: lk.classById[r.class_id]?.name || '',
       present: Number(r.present) || 0, sick: Number(r.sick) || 0, excused: Number(r.excused) || 0,
-      absent: Number(r.absent) || 0, percent: Number(r.percent) || 0,
+      absent: Number(r.absent) || 0, percent: Number(r.percent) || 0, academicYear: r.academic_year || '',
     }),
-    write: (v, lk) => ({
-      date: isoDate(v.date) || todayIso(), class_id: needClass(v, lk),
-      present: toInt(v.present) ?? 0, sick: toInt(v.sick) ?? 0, excused: toInt(v.excused) ?? 0,
-      absent: toInt(v.absent) ?? 0, percent: toNum0(v.percent),
-    }),
+    write: (v, lk) => {
+      const date = isoDate(v.date) || todayIso();
+      return {
+        date, class_id: needClass(v, lk), academic_year: yearForDate(date, lk),
+        present: toInt(v.present) ?? 0, sick: toInt(v.sick) ?? 0, excused: toInt(v.excused) ?? 0,
+        absent: toInt(v.absent) ?? 0, percent: toNum0(v.percent),
+      };
+    },
   },
   studentAttendanceDetail: {
     table: 'student_attendance_detail',
     read: (r, lk) => ({
       id: r.id, date: dispDate(r.date), name: r.student_name || '', nis: r.nis || '',
-      class: lk.classById[r.class_id]?.name || '', status: r.status || 'Hadir', note: r.note || '',
+      class: lk.classById[r.class_id]?.name || '', status: r.status || 'Hadir', note: r.note || '', academicYear: r.academic_year || '',
     }),
-    write: (v, lk) => ({
-      student_name: v.name || '', nis: v.nis || null, student_id: lk.studentByName[v.name]?.id ?? null,
-      date: isoDate(v.date) || todayIso(), class_id: needClass(v, lk), status: v.status || 'Hadir', note: v.note || null,
-    }),
+    write: (v, lk) => {
+      const date = isoDate(v.date) || todayIso();
+      return {
+        student_name: v.name || '', nis: v.nis || null, student_id: lk.studentByName[v.name]?.id ?? null,
+        date, class_id: needClass(v, lk), academic_year: yearForDate(date, lk), status: v.status || 'Hadir', note: v.note || null,
+      };
+    },
   },
   teacherAttendance: {
     table: 'teacher_attendance',
     read: (r) => ({
-      id: r.id, name: r.teacher_name || '', date: dispDate(r.date), in: r.time_in || '', out: r.time_out || '', status: r.status || 'Hadir',
+      id: r.id, name: r.teacher_name || '', date: dispDate(r.date), in: r.time_in || '', out: r.time_out || '', status: r.status || 'Hadir', academicYear: r.academic_year || '',
     }),
-    write: (v, lk) => ({
-      teacher_name: v.name || '', teacher_id: lk.teacherByName[v.name]?.id ?? null,
-      date: isoDate(v.date) || todayIso(), time_in: v.in || null, time_out: v.out || null, status: v.status || 'Hadir',
-    }),
+    write: (v, lk) => {
+      const date = isoDate(v.date) || todayIso();
+      return {
+        teacher_name: v.name || '', teacher_id: lk.teacherByName[v.name]?.id ?? null,
+        date, academic_year: yearForDate(date, lk), time_in: v.in || null, time_out: v.out || null, status: v.status || 'Hadir',
+      };
+    },
   },
   grades: {
     table: 'grades',
     read: (r, lk) => ({
       id: r.id, name: r.student_name || '', nis: r.nis || '', class: lk.classById[r.class_id]?.name || '',
       subject: r.subject || '', daily: r.daily ?? '', mid: r.mid ?? '', final: r.final ?? '', total: r.total ?? '', predikat: r.predikat || '',
+      academicYear: r.academic_year || '',
     }),
     write: (v, lk) => ({
       student_name: v.name || '', nis: v.nis || null, student_id: lk.studentByName[v.name]?.id ?? null,
       class_id: needClass(v, lk), subject: v.subject || '', daily: toNum(v.daily), mid: toNum(v.mid),
       final: toNum(v.final), total: toNum(v.total), predikat: v.predikat || null,
+      academic_year: v.academicYear || activeYearText(lk),
     }),
   },
   reportCards: {
@@ -257,11 +279,13 @@ const COLLECTIONS = {
     read: (r, lk) => ({
       id: r.id, name: r.student_name || '', nis: r.nis || '', class: lk.classById[r.class_id]?.name || '',
       average: r.average ?? '', rank: r.rank_no ?? '', attendance: r.attendance || '', status: r.status || 'Belum Terbit',
+      academicYear: r.academic_year || '',
     }),
     write: (v, lk) => ({
       student_name: v.name || '', nis: v.nis || null, student_id: lk.studentByName[v.name]?.id ?? null,
       class_id: needClass(v, lk), average: toNum(v.average), rank_no: toInt(v.rank),
       attendance: v.attendance || null, status: v.status || 'Belum Terbit',
+      academic_year: v.academicYear || activeYearText(lk),
     }),
   },
   calendarEvents: {
@@ -424,7 +448,8 @@ export async function saveStudentAttendance({ date, className, rows }) {
   const excused = count('Izin');
   const absent = count('Alpa');
   const percent = Math.round((present / rows.length) * 10000) / 100;
-  const summaryPayload = { date: iso, class_id: classId, present, sick, excused, absent, percent };
+  const academicYear = yearForDate(iso, lk);
+  const summaryPayload = { date: iso, class_id: classId, academic_year: academicYear, present, sick, excused, absent, percent };
   const { data: sums, error: sumErr } = await supabase.from('student_attendance').select('id').eq('date', iso).eq('class_id', classId).limit(1);
   if (sumErr) throw sumErr;
   if (sums && sums.length) {
@@ -444,7 +469,7 @@ export async function saveStudentAttendance({ date, className, rows }) {
     const student = lk.studentByName[r.name];
     const payload = {
       student_id: student?.id ?? null, student_name: r.name || '', nis: r.nis || null,
-      date: iso, class_id: classId, status: r.status || 'Hadir', note: cleanText(r.note),
+      date: iso, class_id: classId, academic_year: academicYear, status: r.status || 'Hadir', note: cleanText(r.note),
     };
     const found = (student && list.find((x) => x.student_id === student.id)) || list.find((x) => x.student_name === r.name);
     if (found) {
@@ -481,7 +506,7 @@ export async function saveTeacherAttendance({ date, rows }) {
   for (const r of rows) {
     const teacher = lk.teacherByName[r.name];
     const payload = {
-      teacher_id: teacher?.id ?? null, teacher_name: r.name || '', date: iso,
+      teacher_id: teacher?.id ?? null, teacher_name: r.name || '', date: iso, academic_year: yearForDate(iso, lk),
       time_in: cleanText(r.in), time_out: cleanText(r.out), status: r.status || 'Hadir',
     };
     const found = (teacher && list.find((x) => x.teacher_id === teacher.id)) || list.find((x) => x.teacher_name === r.name);

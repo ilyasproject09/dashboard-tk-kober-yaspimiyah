@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import {
-  Bell, BookOpen, CalendarDays, ClipboardList, FileBarChart, FileText,
+import { Bell, BookOpen, CalendarDays, ClipboardList, FileBarChart, FileText,
   GraduationCap, LayoutDashboard, LogOut, Mail, Megaphone, Menu, Settings,
   ShieldCheck, Users, Wallet, X,
 } from 'lucide-react';
+import { useCollection } from '../lib/crud';
 
 export const menuGroups = [
   {
@@ -18,7 +18,6 @@ export const menuGroups = [
       { to: '/master/guru', label: 'Data Guru', icon: Users, color: 'text-teal-300' },
       { to: '/master/orang-tua', label: 'Orang Tua / Wali', icon: Users, color: 'text-rose-300' },
       { to: '/master/tahun-ajaran', label: 'Tahun Ajaran', icon: CalendarDays, color: 'text-cyan-300' },
-      { to: '/master/semester', label: 'Semester', icon: CalendarDays, color: 'text-lime-300' },
     ],
   },
   {
@@ -96,6 +95,8 @@ export default function Layout({ user, onLogout, unread = 2 }) {
   const [open, setOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
+  const { rows: years } = useCollection('academicYears', []);
+  const activeYear = (years.find((y) => y.status === 'Aktif') || years[0])?.year;
   const current = menuGroups.flatMap((g) => g.items).find((i) => i.to === location.pathname)?.label || 'Dashboard Utama';
 
   const sidebar = (
@@ -144,7 +145,7 @@ export default function Layout({ user, onLogout, unread = 2 }) {
             <div className="flex items-center gap-3">
               <button onClick={() => setOpen(true)} className="rounded bg-[#e0f2fe] p-2 text-[#0c4a6e] lg:hidden" aria-label="Buka menu"><Menu size={20} /></button>
               <div>
-                <p className="truncate text-[10px] font-semibold uppercase tracking-wide text-[#0ea5e9] sm:text-[11px]">Tahun Ajaran 2026/2027 · Ganjil</p>
+                <p className="truncate text-[10px] font-semibold uppercase tracking-wide text-[#0ea5e9] sm:text-[11px]">{activeYear ? `Tahun Ajaran ${activeYear}` : 'Sistem Informasi Sekolah'}</p>
                 <p className="truncate font-semibold text-[#0c4a6e]">{current}</p>
               </div>
             </div>

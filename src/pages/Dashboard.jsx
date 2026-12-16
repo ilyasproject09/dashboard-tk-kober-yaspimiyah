@@ -91,7 +91,7 @@ export default function Dashboard() {
 
   return (
     <div>
-      <PageHeader title="Dashboard Utama" subtitle="Tahun ajaran 2026/2027 · Semester ganjil" />
+      <PageHeader title="Dashboard Utama" subtitle="Tahun ajaran 2026/2027" />
 
       {(loadingClasses || loadingTeachers || loadingStudents) ? <SkeletonCards count={4} /> : (
       <div className="grid grid-cols-2 gap-2.5 sm:gap-4 xl:grid-cols-4">

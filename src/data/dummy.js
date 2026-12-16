@@ -80,11 +80,6 @@ export const academicYears = [
   { id: 'TA3', year: '2026/2027', semester: 'Ganjil', start: '01-07-2026', end: '31-12-2026', status: 'Aktif' },
 ];
 
-export const semesters = [
-  { id: 'SM1', name: 'Ganjil', year: '2026/2027', start: 'Juli 2026', end: 'Desember 2026', status: 'Aktif' },
-  { id: 'SM2', name: 'Genap', year: '2026/2027', start: 'Januari 2027', end: 'Juni 2027', status: 'Nonaktif' },
-];
-
 export const gradeLevels = ['TK', 'Kober'];
 
 export const schedule = [

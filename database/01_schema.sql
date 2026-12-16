@@ -22,18 +22,6 @@ $$;
 create table if not exists public.academic_years (
   id uuid primary key default gen_random_uuid(),
   year text not null unique,
-  semester text,
-  start_date date,
-  end_date date,
-  status text not null default 'Aktif',
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
-);
-
-create table if not exists public.semesters (
-  id uuid primary key default gen_random_uuid(),
-  name text not null,
-  year text,
   start_date date,
   end_date date,
   status text not null default 'Aktif',
@@ -110,6 +98,7 @@ create table if not exists public.schedule (
 create table if not exists public.student_attendance (
   id uuid primary key default gen_random_uuid(),
   date date not null,
+  academic_year text,
   class_id uuid not null references public.classes(id) on delete cascade,
   present integer not null default 0,
   sick integer not null default 0,
@@ -126,6 +115,7 @@ create table if not exists public.student_attendance_detail (
   student_name text not null,
   nis text,
   date date not null,
+  academic_year text,
   class_id uuid not null references public.classes(id) on delete cascade,
   status text not null default 'Hadir' check (status in ('Hadir', 'Sakit', 'Izin', 'Alpa')),
   note text,
@@ -138,6 +128,7 @@ create table if not exists public.teacher_attendance (
   teacher_id uuid references public.teachers(id) on delete set null,
   teacher_name text not null,
   date date not null,
+  academic_year text,
   time_in text,
   time_out text,
   status text not null default 'Hadir' check (status in ('Hadir', 'Izin', 'Sakit', 'Alpa')),
@@ -150,6 +141,7 @@ create table if not exists public.grades (
   student_id uuid references public.students(id) on delete set null,
   student_name text not null,
   nis text,
+  academic_year text,
   class_id uuid not null references public.classes(id) on delete cascade,
   subject text not null,
   daily numeric(5, 2),
@@ -166,6 +158,7 @@ create table if not exists public.report_cards (
   student_id uuid references public.students(id) on delete set null,
   student_name text not null,
   nis text,
+  academic_year text,
   class_id uuid not null references public.classes(id) on delete cascade,
   average numeric(5, 2),
   rank_no integer,
@@ -386,7 +379,7 @@ declare
   t text;
 begin
   foreach t in array array[
-    'academic_years', 'semesters', 'teachers', 'classes', 'students', 'parents',
+    'academic_years', 'teachers', 'classes', 'students', 'parents',
     'schedule', 'student_attendance', 'student_attendance_detail',
     'teacher_attendance', 'grades', 'report_cards', 'calendar_events',
     'teaching_assignments', 'ppdb_applicants', 'alumni', 'spp_bills',

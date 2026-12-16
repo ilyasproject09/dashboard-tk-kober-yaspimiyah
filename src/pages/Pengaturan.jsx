@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { DatabaseBackup, RotateCcw, Save } from 'lucide-react';
 import { downloadText, useCollection } from '../lib/crud';
-import { academicYears as seedYears, semesters as seedSemesters } from '../data/dummy';
+import { academicYears as seedYears } from '../data/dummy';
 import { Badge, Card, PageHeader, SkeletonBox } from '../components/ui';
 import { store } from '../app/store';
 import { confirmWithStore } from '../app/popupSlice';
@@ -31,8 +31,7 @@ function Field({ label, ...props }) {
 export default function Pengaturan() {
   const [tab, setTab] = useState('Profil Sekolah');
   const [saved, setSaved] = useState(false);
-  const { rows: years, loadingYears, savingAcademicYears } = useCollection('academicYears', seedYears);
-  const { rows: semesters, loadingSemesters, savingSemesters } = useCollection('semesters', seedSemesters);
+  const { rows: years, loadingYears } = useCollection('academicYears', seedYears);
 
   const defaults = useMemo(() => ({
     schoolName: '', npsn: '', address: '', phone: '', email: '',
@@ -68,7 +67,7 @@ export default function Pengaturan() {
     window.location.reload();
   };
 
-  const tabs = ['Profil Sekolah', 'Tahun Aktif', 'Semester Aktif', 'Identitas', 'Backup', 'Sistem'];
+  const tabs = ['Profil Sekolah', 'Tahun Aktif', 'Identitas', 'Backup', 'Sistem'];
 
   return (
     <div>
@@ -84,7 +83,7 @@ export default function Pengaturan() {
 
       <form onSubmit={save}>
         <Card>
-          {(tab === 'Tahun Aktif' && loadingYears) || (tab === 'Semester Aktif' && loadingSemesters) ? (
+          {tab === 'Tahun Aktif' && loadingYears ? (
             <div role="status" aria-label="Memuat data..." className="grid grid-cols-2 gap-2.5 sm:gap-4"><span className="sr-only">Memuat data...</span><SkeletonBox className="h-11 w-full" /><SkeletonBox className="h-20 w-full" /></div>
           ) : (<>
           {tab === 'Profil Sekolah' && (
@@ -110,25 +109,6 @@ export default function Pengaturan() {
                 <p className="text-[11px] font-semibold uppercase tracking-wide text-[#0369a1]">Saat ini dipakai</p>
                 <p className="mt-1 font-semibold text-[#0c4a6e]">Tahun ajaran {values.activeYear}</p>
                 <p className="text-sm text-[#57707f]">Atur di Data Master.</p>
-              </div>
-            </div>
-          )}
-
-          {tab === 'Semester Aktif' && (
-            <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
-              <label className="block">
-                <span className={labelCls}>Semester Aktif</span>
-                <select value={values.activeSemester} onChange={(e) => set('activeSemester', e.target.value)} className={inputCls}>
-                  <option value="">Pilih semester</option>
-                  {semesters.map((s) => <option key={s.id} value={s.name}>{s.name}</option>)}
-                  <option value="Ganjil">Ganjil</option>
-                  <option value="Genap">Genap</option>
-                </select>
-              </label>
-              <div className="rounded-md bg-[#f0f9ff] p-4">
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-[#0369a1]">Saat ini dipakai</p>
-                <p className="mt-1 font-semibold text-[#0c4a6e]">Semester {values.activeSemester} · {values.activeYear}</p>
-                <p className="text-sm text-[#57707f]">Judul memakai periode ini.</p>
               </div>
             </div>
           )}

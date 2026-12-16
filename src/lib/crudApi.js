@@ -677,9 +677,34 @@ export async function deleteRow(key, id) {
   const def = COLLECTIONS[key];
   if (!def) throw new Error('Jenis data tidak dikenal: ' + key);
   if (key === 'academicYears') {
-    const { data: old, error: oldErr } = await supabase.from('academic_years').select('archived').eq('id', id).single();
+    const { data: old, error: oldErr } = await supabase.from('academic_years').select('archived, year, status, ganjil_start, ganjil_end, genap_start, genap_end, start_date, end_date').eq('id', id).single();
     if (oldErr) throw oldErr;
     if (old?.archived) throw new Error('Tahun ajaran ini sudah permanen dan tidak bisa dihapus.');
+    const year = old.year;
+    const start = old.ganjil_start || old.start_date;
+    const endDate = old.genap_end || old.end_date;
+    const isActive = old.status === 'Aktif';
+    // Hapus absensi (lewat tahun ajaran atau rentang tanggal) dan nilai/rapor (lewat tahun ajaran).
+    const deleteAttendance = async (table) => {
+      let q = supabase.from(table).delete();
+      if (start && endDate) q = q.or(`academic_year.eq."${year}",and(date.gte.${start},date.lte.${endDate})`);
+      else if (isActive) q = q.or(`academic_year.eq."${year}",academic_year.is.null`);
+      else q = q.eq('academic_year', year);
+      const { error } = await q;
+      if (error) throw error;
+    };
+    const deleteByYear = async (table) => {
+      let q = supabase.from(table).delete();
+      if (isActive) q = q.or(`academic_year.eq."${year}",academic_year.is.null`);
+      else q = q.eq('academic_year', year);
+      const { error } = await q;
+      if (error) throw error;
+    };
+    await deleteAttendance('student_attendance');
+    await deleteAttendance('student_attendance_detail');
+    await deleteAttendance('teacher_attendance');
+    await deleteByYear('grades');
+    await deleteByYear('report_cards');
   }
   const { error } = await supabase.from(def.table).delete().eq('id', id);
   if (error) throw error;

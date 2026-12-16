@@ -20,6 +20,7 @@ Semua tabel mulai **kosong**.
 | `11_hapus_absensi_tersisa.sql` | Hapus absensi yang tahun ajarannya kosong atau sudah tidak ada | Sekali, bila perlu |
 | `12_kelas_tk_kober.sql` | Tambahkan kelas TK dan Kober bila belum ada | Sekali, aman diulang |
 | `13_hapus_skema_tidak_dipakai.sql` | Hapus tabel yang tidak lagi dipakai | Sekali, tidak bisa dibatalkan |
+| `14_app_settings.sql` | Tabel pengaturan global (Mode Pengembangan, dll.) | Sekali, aman diulang |
 
 ## Langkah setup
 

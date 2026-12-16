@@ -35,7 +35,7 @@ declare
     'student_attendance', 'student_attendance_detail',
     'teacher_attendance', 'grades', 'report_cards',
     'announcements', 'news', 'activities',
-    'notifications', 'parent_info', 'profiles'
+    'notifications', 'parent_info', 'profiles', 'app_settings'
   ];
 begin
   foreach t in array daftar_table

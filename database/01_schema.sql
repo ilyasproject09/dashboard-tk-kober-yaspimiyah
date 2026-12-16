@@ -331,3 +331,13 @@ from public.classes c
 left join public.teachers t on t.id = c.homeroom_teacher_id
 left join public.students s on s.class_id = c.id
 group by c.id, c.name, c.level, c.room, c.capacity, c.homeroom_teacher_id, t.name;
+
+-- ---------------------------------------------------------------------
+-- Pengaturan global (berlaku untuk semua perangkat admin)
+-- ---------------------------------------------------------------------
+
+create table if not exists public.app_settings (
+  key text primary key,
+  value text,
+  updated_at timestamptz not null default now()
+);

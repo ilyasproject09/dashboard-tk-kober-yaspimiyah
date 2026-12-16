@@ -1,6 +1,6 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { DatabaseBackup, RotateCcw, Save, Upload } from 'lucide-react';
-import { downloadText, useCollection, resetAllData } from '../lib/crud';
+import { downloadText, useCollection, resetAllData, getDevMode, setDevMode } from '../lib/crud';
 import { academicYears as seedYears } from '../data/dummy';
 import { Badge, Card, PageHeader, SkeletonBox } from '../components/ui';
 import { store, crudApi, withGlobalLoading } from '../app/store';
@@ -36,6 +36,10 @@ export default function Pengaturan() {
   const fileInputRef = useRef(null);
   const { rows: years, loadingYears } = useCollection('academicYears', seedYears);
 
+  useEffect(() => {
+    getDevMode().then((v) => setValues((prev) => ({ ...prev, devMode: v ? 'Aktif' : 'Mati' }))).catch(() => {});
+  }, []);
+
   const defaults = useMemo(() => ({
     schoolName: '', npsn: '', address: '', phone: '', email: '',
     headmaster: '', activeYear: '', activeSemester: '',
@@ -45,9 +49,15 @@ export default function Pengaturan() {
   const [values, setValues] = useState(() => ({ ...defaults, ...loadSettings() }));
   const set = (key, v) => { setValues((prev) => ({ ...prev, [key]: v })); setSaved(false); };
 
-  const save = (e) => {
+  const save = async (e) => {
     e.preventDefault();
     try { localStorage.setItem(KEY, JSON.stringify(values)); } catch { /* abaikan */ }
+    try {
+      await withGlobalLoading('Menyimpan pengaturan...', () => setDevMode(values.devMode === 'Aktif'));
+    } catch (err) {
+      store.dispatch(showNotice({ kind: 'error', title: 'Gagal', message: 'Gagal menyimpan mode pengembangan.\nAlasan: ' + (err.message || err) }));
+      return;
+    }
     setSaved(true);
   };
 

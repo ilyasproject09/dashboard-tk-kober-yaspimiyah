@@ -3,7 +3,7 @@ import { useCollection } from '../lib/crud';
 import {
   academicYears as seedYears, gradeLevels, grades as seedGrades, reportCards as seedReports,
   studentAttendance as seedAttendance, studentAttendanceDetail as seedAttendanceDetail,
-  teacherAttendance as seedTeacherAttendance,
+  teacherAttendance as seedTeacherAttendance, students as seedStudents,
 } from '../data/dummy';
 import { Link } from 'react-router-dom';
 import { Badge, Card, CrudModal, DataTable, PageHeader } from '../components/ui';
@@ -55,6 +55,7 @@ function MissingAttendanceWarning({ dates, scope, to }) {
 export function StudentAttendancePage() {
   const { rows: allSummary, loading: loadingAttendance } = useCollection('studentAttendance', seedAttendance);
   const { rows: allDetail, loading: loadingAttendanceDetail } = useCollection('studentAttendanceDetail', seedAttendanceDetail);
+  const { rows: students, loading: loadingStudents } = useCollection('students', seedStudents);
   const { rows: years } = useCollection('academicYears', seedYears);
   const [removeAttendance, removeState] = useDeleteAttendanceMutation();
   const [editAttendance, editState] = useEditAttendanceMutation();
@@ -73,7 +74,33 @@ export function StudentAttendancePage() {
     return false;
   };
   const summary = useMemo(() => allSummary.filter((s) => s.class === kelas && inSelectedYear(s)), [allSummary, kelas, selectedYear, yearText]);
-  const detail = useMemo(() => allDetail.filter((s) => s.class === kelas && inSelectedYear(s)), [allDetail, kelas, selectedYear, yearText]);
+  const classStudents = useMemo(() => students.filter((s) => s.class === kelas), [students, kelas]);
+  // Tampilkan semua siswa sekelas pada tanggal yang sudah punya absensi;
+  // siswa yang belum punya catatan diberi baris otomatis berstatus Alpa.
+  const detail = useMemo(() => {
+    const base = allDetail.filter((s) => s.class === kelas && inSelectedYear(s));
+    const groups = new Map();
+    base.forEach((row) => {
+      const iso = isoOf(row.date);
+      if (!iso) return;
+      if (!groups.has(iso)) groups.set(iso, { label: row.date, names: new Set(), nis: new Set() });
+      const g = groups.get(iso);
+      if (row.name) g.names.add(row.name);
+      if (row.nis) g.nis.add(String(row.nis));
+    });
+    const extras = [];
+    groups.forEach((g, iso) => {
+      classStudents.forEach((s) => {
+        if (g.names.has(s.name)) return;
+        if (s.nis && g.nis.has(String(s.nis))) return;
+        extras.push({
+          id: `auto::${iso}::${s.id}`, auto: true, date: g.label, name: s.name, nis: s.nis || '',
+          class: kelas, status: 'Alpa', note: '', academicYear: yearText || '',
+        });
+      });
+    });
+    return [...base, ...extras];
+  }, [allDetail, classStudents, kelas, selectedYear, yearText]);
   const hapusAbsensi = async (row) => {
     const ok = await confirmWithStore(store, {
       title: 'Hapus Absensi',
@@ -89,8 +116,16 @@ export function StudentAttendancePage() {
     store.dispatch(showNotice({ kind: 'success', title: 'Berhasil', message: 'Absensi berhasil dihapus. Tanggal ini kembali belum diabsen.' }));
   };
   const simpanEditDetail = async (values) => {
+    const isAuto = String(values.id || '').startsWith('auto::');
+    const payload = isAuto
+      ? {
+          kind: 'studentDetail', id: null, date: values.date, className: values.class,
+          studentId: String(values.id).split('::')[2], name: values.name, nis: values.nis,
+          status: values.status, note: values.note,
+        }
+      : { kind: 'studentDetail', id: values.id, status: values.status, note: values.note };
     const res = await editAttendance({
-      kind: 'studentDetail', id: values.id, status: values.status, note: values.note,
+      ...payload,
       tags: ['studentAttendance', 'studentAttendanceDetail'],
     });
     if (res.error) {
@@ -147,7 +182,7 @@ export function StudentAttendancePage() {
         rows={summary}
       />
       <h2 className="mb-3 mt-6 font-semibold text-[#0c4a6e]">Daftar hadir per siswa - {kelas}</h2>
-      <DataTable loading={loadingAttendanceDetail}
+      <DataTable loading={loadingAttendanceDetail || loadingStudents}
         searchPlaceholder="Cari nama, NIS, atau tanggal..."
         title="Absensi Siswa"
         onRowEdit={setEditDetail}

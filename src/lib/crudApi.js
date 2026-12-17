@@ -503,31 +503,31 @@ export async function saveTeacherAttendance({ date, rows }) {
   }
 }
 
-// Ubah satu baris absensi siswa (status dan keterangan), lalu hitung ulang rekap kelas.
-export async function updateStudentAttendanceDetail({ id, status, note }) {
-  await blockIfDevMode();
-  const lk = await getLookups();
-  const { data: row, error: getErr } = await supabase.from('student_attendance_detail')
-    .select('id, date, class_id, academic_year').eq('id', id).single();
-  if (getErr) throw getErr;
-  const { error: updErr } = await supabase.from('student_attendance_detail')
-    .update({ status: status || 'Hadir', note: cleanText(note) }).eq('id', id);
-  if (updErr) throw updErr;
-  // Hitung ulang rekap dari daftar hadir per siswa.
+// Hitung ulang rekap satu kelas pada satu tanggal dari daftar hadir per siswa.
+async function recalcStudentAttendanceSummary(date, classId, academicYear, lk) {
   const { data: details, error: dErr } = await supabase.from('student_attendance_detail')
-    .select('status').eq('date', row.date).eq('class_id', row.class_id);
+    .select('student_id, student_name, status').eq('date', date).eq('class_id', classId);
   if (dErr) throw dErr;
   const rows = details || [];
+  // Siswa sekelas yang belum punya baris dihitung Alpa.
+  const classStudents = (lk.students || []).filter((s) => s.class_id === classId);
+  const recorded = new Set();
+  rows.forEach((r) => {
+    if (r.student_id) recorded.add(r.student_id);
+    if (r.student_name) recorded.add(r.student_name);
+  });
+  const missing = classStudents.filter((s) => !recorded.has(s.id) && !recorded.has(s.name)).length;
   const count = (st) => rows.filter((r) => (r.status || 'Hadir') === st).length;
-  const present = count('Hadir'), sick = count('Sakit'), excused = count('Izin'), absent = count('Alpa');
-  const percent = rows.length ? Math.round((present / rows.length) * 10000) / 100 : 0;
+  const present = count('Hadir'), sick = count('Sakit'), excused = count('Izin'), absent = count('Alpa') + missing;
+  const total = Math.max(classStudents.length, rows.length);
+  const percent = total ? Math.round((present / total) * 10000) / 100 : 0;
   const summaryPayload = {
-    date: row.date, class_id: row.class_id,
-    academic_year: row.academic_year || yearForDate(String(row.date).slice(0, 10), lk),
+    date, class_id: classId,
+    academic_year: academicYear || yearForDate(String(date).slice(0, 10), lk),
     present, sick, excused, absent, percent,
   };
   const { data: sums, error: sumErr } = await supabase.from('student_attendance')
-    .select('id').eq('date', row.date).eq('class_id', row.class_id).limit(1);
+    .select('id').eq('date', date).eq('class_id', classId).limit(1);
   if (sumErr) throw sumErr;
   if (sums && sums.length) {
     const { error } = await supabase.from('student_attendance').update(summaryPayload).eq('id', sums[0].id);
@@ -536,6 +536,54 @@ export async function updateStudentAttendanceDetail({ id, status, note }) {
     const { error } = await supabase.from('student_attendance').insert(summaryPayload);
     if (error) throw error;
   }
+}
+
+// Ubah satu baris absensi siswa (status dan keterangan), lalu hitung ulang rekap kelas.
+// Jika `id` kosong, baris dibuat dari data siswa (untuk baris Alpa otomatis di riwayat).
+export async function updateStudentAttendanceDetail({ id, date, className, studentId, name, nis, status, note }) {
+  await blockIfDevMode();
+  const lk = await getLookups();
+  let targetDate;
+  let targetClassId;
+  let targetYear;
+  let targetId = id || null;
+
+  if (targetId) {
+    const { data: row, error: getErr } = await supabase.from('student_attendance_detail')
+      .select('id, date, class_id, academic_year').eq('id', targetId).single();
+    if (getErr) throw getErr;
+    targetDate = row.date;
+    targetClassId = row.class_id;
+    targetYear = row.academic_year;
+  } else {
+    targetDate = isoDate(date) || todayIso();
+    const classId = lk.classByName[className]?.id;
+    if (!classId) throw new Error(`Kelas "${className || '-'}" belum ada di Data Kelas.`);
+    targetClassId = classId;
+    targetYear = yearForDate(targetDate, lk);
+    const student = lk.studentById[studentId] || lk.studentByName[name];
+    const { data: existing, error: exErr } = await supabase.from('student_attendance_detail')
+      .select('id').eq('date', targetDate).eq('class_id', classId)
+      .eq(student?.id ? 'student_id' : 'student_name', student?.id || name).limit(1);
+    if (exErr) throw exErr;
+    if (existing && existing.length) {
+      targetId = existing[0].id;
+    } else {
+      const { error: insErr } = await supabase.from('student_attendance_detail').insert({
+        student_id: student?.id ?? null, student_name: name || student?.name || '', nis: nis || student?.nis || null,
+        date: targetDate, class_id: classId, academic_year: targetYear,
+        status: status || 'Alpa', note: cleanText(note),
+      });
+      if (insErr) throw insErr;
+      await recalcStudentAttendanceSummary(targetDate, classId, targetYear, lk);
+      return;
+    }
+  }
+
+  const { error: updErr } = await supabase.from('student_attendance_detail')
+    .update({ status: status || 'Hadir', note: cleanText(note) }).eq('id', targetId);
+  if (updErr) throw updErr;
+  await recalcStudentAttendanceSummary(targetDate, targetClassId, targetYear, lk);
 }
 
 // Ubah satu baris absensi guru (status, jam masuk, jam pulang).
@@ -850,14 +898,22 @@ export async function scanStudentAttendance({ code, date, deviceId }) {
     const { error } = await supabase.from('student_attendance_detail').insert(payload);
     if (error) throw error;
   }
-  // Rekap ulang dari detail.
+  // Rekap ulang dari detail. Siswa sekelas yang belum scan dihitung Alpa.
   const { data: details, error: dErr } = await supabase
-    .from('student_attendance_detail').select('status').eq('date', iso).eq('class_id', cls.id);
+    .from('student_attendance_detail').select('student_id, student_name, status').eq('date', iso).eq('class_id', cls.id);
   if (dErr) throw dErr;
   const rows = details || [];
+  const classStudents = (lk.students || []).filter((s) => s.class_id === cls.id);
+  const recorded = new Set();
+  rows.forEach((r) => {
+    if (r.student_id) recorded.add(r.student_id);
+    if (r.student_name) recorded.add(r.student_name);
+  });
+  const missing = classStudents.filter((s) => !recorded.has(s.id) && !recorded.has(s.name)).length;
   const count = (st) => rows.filter((r) => (r.status || 'Hadir') === st).length;
-  const present = count('Hadir'), sick = count('Sakit'), excused = count('Izin'), absent = count('Alpa');
-  const percent = rows.length ? Math.round((present / rows.length) * 10000) / 100 : 0;
+  const present = count('Hadir'), sick = count('Sakit'), excused = count('Izin'), absent = count('Alpa') + missing;
+  const total = Math.max(classStudents.length, rows.length);
+  const percent = total ? Math.round((present / total) * 10000) / 100 : 0;
   const summaryPayload = { date: iso, class_id: cls.id, academic_year: yearForDate(iso, lk), present, sick, excused, absent, percent };
   const { data: sums } = await supabase.from('student_attendance').select('id').eq('date', iso).eq('class_id', cls.id).limit(1);
   if (sums && sums.length) {

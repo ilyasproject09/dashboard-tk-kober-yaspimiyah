@@ -13,6 +13,7 @@ import {
   ActivitiesPage, AnnouncementsPage, NewsPage, NotificationsPage, ParentInfoPage,
 } from './pages/Komunikasi';
 import { AbsensiGuruPage, AbsensiSiswaPage } from './pages/Absensi';
+import ParentsPage from './pages/OrangTua';
 import ScanAbsensiPage from './pages/ScanAbsensi';
 import StudentQrPage from './pages/StudentQr';
 import ReportsPage from './pages/Laporan';
@@ -180,6 +181,7 @@ function AuthedRoutes({ user, onLogout }) {
         <Route path="/master/siswa" element={<StudentsPage />} />
         <Route path="/master/siswa-qr" element={<StudentQrPage />} />
         <Route path="/master/guru" element={<TeachersPage />} />
+        <Route path="/master/orang-tua" element={<ParentsPage />} />
         <Route path="/master/tahun-ajaran" element={<AcademicYearsPage />} />
         <Route path="/akademik/absensi-siswa" element={<AbsensiSiswaPage />} />
         <Route path="/akademik/scan-absensi" element={<ScanAbsensiPage />} />

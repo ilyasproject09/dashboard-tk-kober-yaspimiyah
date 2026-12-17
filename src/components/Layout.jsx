@@ -19,6 +19,7 @@ export const menuGroups = [
       { to: '/master/siswa', label: 'Data Siswa', icon: GraduationCap, color: 'text-sky-300' },
       { to: '/master/siswa-qr', label: 'Kartu QR Siswa', icon: QrCode, color: 'text-sky-300' },
       { to: '/master/guru', label: 'Data Guru', icon: Users, color: 'text-teal-300' },
+      { to: '/master/orang-tua', label: 'Data Orang Tua', icon: Users, color: 'text-amber-300' },
       { to: '/master/tahun-ajaran', label: 'Tahun Ajaran', icon: CalendarDays, color: 'text-cyan-300' },
     ],
   },

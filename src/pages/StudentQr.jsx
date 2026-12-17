@@ -71,11 +71,33 @@ export default function StudentQrPage() {
     const qrImg = await loadImage(qrUrl);
     const logo = await loadImage('/logo-tk.png');
 
-    const W = 1000, H = 640;
+    // Pastikan font web sudah dimuat sebelum digambar ke canvas.
+    if (document.fonts?.load) {
+      try {
+        await Promise.all(
+          ['400', '500', '600', '700', '800'].map((w) => document.fonts.load(`${w} 20px "Plus Jakarta Sans"`))
+        );
+      } catch {
+        // Lanjut dengan font sistem bila gagal memuat.
+      }
+    }
+
+    const FONT = "'Plus Jakarta Sans', system-ui, sans-serif";
+    const W = 1040, H = 700;
     const canvas = document.createElement('canvas');
     canvas.width = W;
     canvas.height = H;
     const ctx = canvas.getContext('2d');
+
+    const roundRect = (x, y, w, h, r) => {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    };
 
     // Latar dan bingkai kartu
     ctx.fillStyle = '#ffffff';
@@ -85,15 +107,44 @@ export default function StudentQrPage() {
     ctx.strokeRect(2, 2, W - 4, H - 4);
 
     // Header
+    const headerH = 116;
     ctx.fillStyle = '#075985';
-    ctx.fillRect(0, 0, W, 110);
-    if (logo) ctx.drawImage(logo, 28, 20, 70, 70);
+    ctx.fillRect(0, 0, W, headerH);
+    if (logo) ctx.drawImage(logo, 32, 26, 64, 64);
+    const headerX = logo ? 116 : 36;
     ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 28px sans-serif';
-    ctx.fillText(school.name, logo ? 116 : 32, 54);
-    ctx.font = '14px sans-serif';
-    ctx.fillStyle = '#e0f2fe';
-    ctx.fillText('KARTU IDENTITAS SISWA', logo ? 116 : 32, 82);
+    ctx.font = `800 30px ${FONT}`;
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(school.name, headerX, 60);
+    ctx.font = `600 13px ${FONT}`;
+    ctx.fillStyle = '#bae6fd';
+    ctx.fillText('KARTU IDENTITAS SISWA', headerX, 88);
+
+    // Panel QR di kanan
+    const panelW = 300;
+    const panelX = W - 44 - panelW;
+    const panelY = 164;
+    const panelH = 404;
+    ctx.fillStyle = '#f0f9ff';
+    roundRect(panelX, panelY, panelW, panelH, 18);
+    ctx.fill();
+    ctx.strokeStyle = '#bae6fd';
+    ctx.lineWidth = 2;
+    roundRect(panelX, panelY, panelW, panelH, 18);
+    ctx.stroke();
+
+    const qrSize = 232;
+    const qrX = panelX + (panelW - qrSize) / 2;
+    const qrY = panelY + 34;
+    if (qrImg) ctx.drawImage(qrImg, qrX, qrY, qrSize, qrSize);
+    ctx.textAlign = 'center';
+    ctx.font = `700 13px ${FONT}`;
+    ctx.fillStyle = '#0369a1';
+    ctx.fillText('SCAN QR UNTUK ABSENSI', panelX + panelW / 2, qrY + qrSize + 44);
+    ctx.font = `500 11px ${FONT}`;
+    ctx.fillStyle = '#6b7f8c';
+    ctx.fillText(code, panelX + panelW / 2, qrY + qrSize + 66);
+    ctx.textAlign = 'left';
 
     // Identitas
     const jk = s.gender === 'L' ? 'Laki-laki' : s.gender === 'P' ? 'Perempuan' : (s.gender || '-');
@@ -109,49 +160,30 @@ export default function StudentQrPage() {
       ['No. HP Wali', s.parentPhone || '-'],
       ['Alamat', s.address || '-'],
     ];
-    let y = 150;
-    const leftX = 36;
-    const labelW = 190;
-    const valueX = leftX + labelW + 10;
-    const valueMaxW = 520;
+    const leftX = 48;
+    const valueX = 236;
+    const valueMaxW = panelX - 32 - valueX;
+    let y = 196;
     for (const [label, value, big] of rows) {
-      ctx.font = '13px sans-serif';
+      ctx.textBaseline = 'alphabetic';
+      ctx.font = `${big ? '700 13px' : '600 12px'} ${FONT}`;
       ctx.fillStyle = '#0369a1';
       ctx.fillText(label, leftX, y);
-      ctx.font = big ? 'bold 24px sans-serif' : '15px sans-serif';
+
+      const lineH = big ? 32 : 22;
+      ctx.font = big ? `800 26px ${FONT}` : `500 16px ${FONT}`;
       ctx.fillStyle = '#0c4a6e';
       const lines = wrapText(ctx, value, valueMaxW);
-      let ly = y;
-      for (const ln of lines.slice(0, 3)) {
-        ctx.fillText(ln, valueX, ly);
-        ly += big ? 28 : 20;
-      }
-      y = ly + (big ? 12 : 10);
-    }
+      lines.slice(0, big ? 2 : 3).forEach((ln, i) => ctx.fillText(ln, valueX, y + i * lineH));
 
-    // QR di kanan
-    const qrSize = 230;
-    const qrX = W - qrSize - 40;
-    const qrY = 150;
-    ctx.fillStyle = '#f0f9ff';
-    ctx.fillRect(qrX - 14, qrY - 14, qrSize + 28, qrSize + 28);
-    ctx.strokeStyle = '#bae6fd';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(qrX - 14, qrY - 14, qrSize + 28, qrSize + 28);
-    if (qrImg) ctx.drawImage(qrImg, qrX, qrY, qrSize, qrSize);
-    ctx.font = 'bold 13px sans-serif';
-    ctx.fillStyle = '#0369a1';
-    ctx.textAlign = 'center';
-    ctx.fillText('SCAN QR UNTUK ABSENSI', qrX + qrSize / 2, qrY + qrSize + 44);
-    ctx.font = '11px sans-serif';
-    ctx.fillStyle = '#6b7f8c';
-    ctx.fillText(code, qrX + qrSize / 2, qrY + qrSize + 64);
-    ctx.textAlign = 'left';
+      const blockH = Math.max(1, Math.min(lines.length, big ? 2 : 3)) * lineH;
+      y += Math.max(big ? 58 : 46, blockH + 16);
+    }
 
     // Footer
     ctx.fillStyle = '#6b7f8c';
-    ctx.font = '11px sans-serif';
-    ctx.fillText(`${school.foundation} · ${school.address}`, 36, H - 24);
+    ctx.font = `500 11px ${FONT}`;
+    ctx.fillText(`${school.foundation} · ${school.address}`, 48, H - 28);
 
     const a = document.createElement('a');
     a.href = canvas.toDataURL('image/png');

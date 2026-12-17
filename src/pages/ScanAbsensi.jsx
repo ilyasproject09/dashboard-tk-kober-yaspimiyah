@@ -87,20 +87,31 @@ export default function ScanAbsensiPage() {
   // Kamera
   useEffect(() => {
     if (mode !== 'camera' || !cameraOn) return;
+    let cancelled = false;
     const scanner = new Html5Qrcode('scan-reader');
     scannerRef.current = scanner;
-    scanner.start(
+    const startPromise = scanner.start(
       { facingMode: 'environment' },
       { fps: 10, qrbox: { width: 250, height: 250 } },
       (decoded) => { processCode(decoded); },
       () => {}
     ).catch(() => {
+      if (cancelled) return;
       store.dispatch(showNotice({ kind: 'error', title: 'Kamera', message: 'Kamera tidak bisa dibuka. Gunakan mode USB atau input manual.' }));
       setCameraOn(false);
     });
     return () => {
-      scanner.stop().catch(() => {});
-      scanner.clear();
+      cancelled = true;
+      // Tunggu proses start selesai dulu, baru hentikan dan bersihkan.
+      // Memanggil clear() saat kamera masih aktif melempar error yang membuat layar putih.
+      (async () => {
+        try { await startPromise; } catch { /* abaikan */ }
+        try {
+          if (scanner.isScanning) await scanner.stop();
+        } catch { /* abaikan */ }
+        try { scanner.clear(); } catch { /* abaikan */ }
+        if (scannerRef.current === scanner) scannerRef.current = null;
+      })();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, cameraOn]);

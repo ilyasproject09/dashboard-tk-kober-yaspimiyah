@@ -99,7 +99,8 @@ export function AbsensiSiswaPage() {
     const next = {};
     classStudents.forEach((s) => {
       const ex = byName[s.name];
-      next[s.id] = { status: ex?.status || 'Hadir', note: ex?.note && ex.note !== '-' ? ex.note : '' };
+      // Siswa yang belum terabsen default berstatus Alpa.
+      next[s.id] = { status: ex?.status || 'Alpa', note: ex?.note && ex.note !== '-' ? ex.note : '' };
     });
     setMarks(next);
   }, [classStudents, existingDetails]);
@@ -111,8 +112,8 @@ export function AbsensiSiswaPage() {
     [summaries],
   );
 
-  const setMark = (id, patch) => setMarks((prev) => ({ ...prev, [id]: { ...(prev[id] || { status: 'Hadir', note: '' }), ...patch } }));
-  const countBy = (st) => classStudents.filter((s) => (marks[s.id]?.status || 'Hadir') === st).length;
+  const setMark = (id, patch) => setMarks((prev) => ({ ...prev, [id]: { ...(prev[id] || { status: 'Alpa', note: '' }), ...patch } }));
+  const countBy = (st) => classStudents.filter((s) => (marks[s.id]?.status || 'Alpa') === st).length;
 
   const markAllPresent = () => setMarks((prev) => {
     const next = {};
@@ -125,7 +126,7 @@ export function AbsensiSiswaPage() {
       store.dispatch(showNotice({ kind: 'error', title: 'Gagal', message: 'Belum ada siswa di kelas ini.' }));
       return;
     }
-    const rows = classStudents.map((s) => ({ name: s.name, nis: s.nis, status: marks[s.id]?.status || 'Hadir', note: marks[s.id]?.note || '' }));
+    const rows = classStudents.map((s) => ({ name: s.name, nis: s.nis, status: marks[s.id]?.status || 'Alpa', note: marks[s.id]?.note || '' }));
     await run({ kind: 'student', date, className: kelas, rows, tags: ['studentAttendance', 'studentAttendanceDetail'] });
   };
 
@@ -192,7 +193,7 @@ export function AbsensiSiswaPage() {
                   </thead>
                   <tbody>
                     {classStudents.map((s, i) => {
-                      const m = marks[s.id] || { status: 'Hadir', note: '' };
+                      const m = marks[s.id] || { status: 'Alpa', note: '' };
                       return (
                         <tr key={s.id} className="border-t border-[#f0f9ff]">
                           <td className="px-3 py-2 text-[#6b7f8c]">{i + 1}</td>

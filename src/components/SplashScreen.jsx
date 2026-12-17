@@ -36,12 +36,7 @@ export default function SplashScreen() {
 
       <div className="absolute bottom-9 flex flex-col items-center">
         <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-sky-200/90">Powered by</p>
-        <div className="mt-1.5 flex items-center gap-2.5">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-1 shadow-[0_8px_20px_-8px_rgba(2,44,74,0.9)]">
-            <img src="/Gemini_Generated_Image_5506ec9f316fa272.png" alt="Logo Ilyas Project Agency" className="h-full w-full object-contain" />
-          </span>
-          <p className="text-xl font-extrabold tracking-tight text-white sm:text-2xl">Ilyas Project</p>
-        </div>
+        <p className="mt-1 text-xl font-extrabold tracking-tight text-white sm:text-2xl">Ilyas Project</p>
         <p className="mt-1.5 pl-[0.5em] text-[10px] font-light uppercase tracking-[0.5em] text-amber-300">Agency</p>
       </div>
     </div>

@@ -230,64 +230,125 @@ export default function StudentQrPage() {
     triggerDownload(canvas.toDataURL('image/png'), `kartu-${s.name || s.id}.png`);
   };
 
-  // Unduh semua kartu sesuai filter dalam PNG A4 siap cetak.
-  // Kartu 95 x 65 mm (ukuran kartu ujian umum), 2 kolom x 4 baris = 8 kartu per halaman, 300 DPI.
+  // Unduh semua kartu sesuai filter dalam dokumen Word (.docx) multi-halaman siap cetak.
+  // Kartu 95 x 65 mm (ukuran kartu ujian umum), 2 kolom x 4 baris = 8 kartu per halaman A4.
   const downloadAllQr = async () => {
     if (!filtered.length || downloadingAll) return;
     setDownloadingAll(true);
     try {
+      const { Document, Packer, Paragraph, Table, TableRow, TableCell, ImageRun, WidthType, PageBreak, AlignmentType, HeightRule, VerticalAlign, BorderStyle } = await import('docx');
       const logo = await loadImage('/logo-tk.png');
       await ensureFonts();
 
       const DPI = 300;
       const mm = (v) => Math.round((v / 25.4) * DPI);
-      const PAGE_W = mm(210);
-      const PAGE_H = mm(297);
       const CARD_W = mm(95);
       const CARD_H = mm(65);
       const COLS = 2;
       const ROWS = 4;
       const PER_PAGE = COLS * ROWS;
-      const GAP_X = (PAGE_W - COLS * CARD_W) / (COLS + 1);
-      const GAP_Y = (PAGE_H - ROWS * CARD_H) / (ROWS + 1);
+
+      // Ukuran A4 dalam twip (1 mm = 56,6929 twip), margin 10 mm.
+      const PAGE_W = 11906;
+      const PAGE_H = 16838;
+      const MARGIN = 567;
+      const CONTENT_W = PAGE_W - MARGIN * 2;
+      const COL_W = Math.floor(CONTENT_W / COLS);
+      // Ukuran gambar di Word dalam piksel (96 DPI).
+      const IMG_W = Math.round((95 / 25.4) * 96);
+      const IMG_H = Math.round((65 / 25.4) * 96);
 
       const qrUrls = await Promise.all(filtered.map((s) => qrDataUrl(s, 500)));
       const qrImgs = await Promise.all(qrUrls.map((u) => (u ? loadImage(u) : Promise.resolve(null))));
 
-      const totalPages = Math.ceil(filtered.length / PER_PAGE);
-      for (let p = 0; p < totalPages; p += 1) {
+      const noBorder = { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' };
+      const tableBorders = {
+        top: noBorder, bottom: noBorder, left: noBorder, right: noBorder,
+        insideHorizontal: noBorder, insideVertical: noBorder,
+      };
+
+      const cardBytes = (s, qrImg) => {
         const canvas = document.createElement('canvas');
-        canvas.width = PAGE_W;
-        canvas.height = PAGE_H;
+        canvas.width = CARD_W;
+        canvas.height = CARD_H;
         const ctx = canvas.getContext('2d');
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, PAGE_W, PAGE_H);
+        drawCard(ctx, s, qrImg, logo, 0, 0, CARD_W, CARD_H);
+        const base64 = canvas.toDataURL('image/png').split(',')[1];
+        const bin = atob(base64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+        return bytes;
+      };
 
-        const start = p * PER_PAGE;
-        const pageItems = filtered.slice(start, start + PER_PAGE);
-        pageItems.forEach((s, i) => {
-          const col = i % COLS;
-          const row = Math.floor(i / COLS);
-          const x = Math.round(GAP_X + col * (CARD_W + GAP_X));
-          const y = Math.round(GAP_Y + row * (CARD_H + GAP_Y));
-          drawCard(ctx, s, qrImgs[start + i], logo, x, y, CARD_W, CARD_H);
+      const totalPages = Math.ceil(filtered.length / PER_PAGE);
+      const children = [];
 
-          // Garis potong putus-putus tipis di sekeliling kartu.
-          ctx.save();
-          ctx.strokeStyle = '#94a3b8';
-          ctx.lineWidth = 1.5;
-          ctx.setLineDash([12, 10]);
-          ctx.strokeRect(x + 0.75, y + 0.75, CARD_W - 1.5, CARD_H - 1.5);
-          ctx.restore();
-        });
+      for (let p = 0; p < totalPages; p += 1) {
+        const rows = [];
+        for (let r = 0; r < ROWS; r += 1) {
+          const cells = [];
+          for (let c = 0; c < COLS; c += 1) {
+            const idx = p * PER_PAGE + r * COLS + c;
+            const s = filtered[idx];
+            const cellChildren = [];
+            if (s) {
+              const data = cardBytes(s, qrImgs[idx]);
+              cellChildren.push(new Paragraph({
+                alignment: AlignmentType.CENTER,
+                spacing: { before: 0, after: 0, line: 240 },
+                children: [
+                  new ImageRun({
+                    type: 'png',
+                    data,
+                    transformation: { width: IMG_W, height: IMG_H },
+                  }),
+                ],
+              }));
+            } else {
+              cellChildren.push(new Paragraph({ spacing: { before: 0, after: 0 }, children: [] }));
+            }
+            cells.push(new TableCell({
+              width: { size: COL_W, type: WidthType.DXA },
+              margins: { top: 0, bottom: 0, left: 0, right: 0 },
+              verticalAlign: VerticalAlign.CENTER,
+              children: cellChildren,
+            }));
+          }
+          rows.push(new TableRow({
+            height: { value: Math.round((65 / 25.4) * 1440), rule: HeightRule.ATLEAST },
+            children: cells,
+          }));
+        }
 
-        const filename = totalPages > 1
-          ? `kartu-qr-halaman-${p + 1}.png`
-          : 'kartu-qr.png';
-        triggerDownload(canvas.toDataURL('image/png'), filename);
-        // Beri jeda agar unduhan berurutan tidak diblokir browser.
-        if (p < totalPages - 1) await new Promise((r) => setTimeout(r, 400));
+        children.push(new Table({
+          width: { size: CONTENT_W, type: WidthType.DXA },
+          columnWidths: [COL_W, CONTENT_W - COL_W],
+          borders: tableBorders,
+          margins: { top: 0, bottom: 0, left: 0, right: 0 },
+          rows,
+        }));
+
+        if (p < totalPages - 1) {
+          children.push(new Paragraph({ spacing: { before: 0, after: 0 }, children: [new PageBreak()] }));
+        }
       }
+
+      const doc = new Document({
+        sections: [{
+          properties: {
+            page: {
+              size: { width: PAGE_W, height: PAGE_H },
+              margin: { top: MARGIN, bottom: MARGIN, left: MARGIN, right: MARGIN },
+            },
+          },
+          children,
+        }],
+      });
+
+      const blob = await Packer.toBlob(doc);
+      const url = URL.createObjectURL(blob);
+      triggerDownload(url, 'kartu-qr-siswa.docx');
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
     } finally {
       setDownloadingAll(false);
     }
@@ -313,10 +374,10 @@ export default function StudentQrPage() {
             onClick={downloadAllQr}
             disabled={!filtered.length || downloadingAll}
             className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-[#075985] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0c4a6e] disabled:cursor-not-allowed disabled:opacity-50"
-            title="Unduh semua kartu QR sesuai filter sebagai PNG A4 siap cetak (kartu 95 x 65 mm)"
+            title="Unduh semua kartu QR sesuai filter sebagai dokumen Word A4 siap cetak (kartu 95 x 65 mm)"
           >
             {downloadingAll ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
-            {downloadingAll ? 'Menyiapkan PNG...' : 'Unduh Semua QR (PNG)'}
+            {downloadingAll ? 'Menyiapkan Word...' : 'Unduh Semua QR (Word)'}
           </button>
         </div>
         {loading ? (

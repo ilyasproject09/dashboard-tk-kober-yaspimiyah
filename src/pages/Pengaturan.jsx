@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { DatabaseBackup, RotateCcw, Save, Upload } from 'lucide-react';
-import { downloadText, useCollection, resetAllData, getDevMode, setDevMode } from '../lib/crud';
+import { downloadText, useCollection, resetAllData, getDevMode, setDevMode, exportBackupData, restoreBackupData } from '../lib/crud';
 import { academicYears as seedYears } from '../data/dummy';
 import { Badge, Card, PageHeader, SkeletonBox } from '../components/ui';
 import { store, crudApi, withGlobalLoading } from '../app/store';
@@ -61,16 +61,21 @@ export default function Pengaturan() {
     setSaved(true);
   };
 
-  const backup = () => {
-    const data = {};
-    for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i);
-      if (k && k.startsWith('tk-')) {
-        try { data[k] = JSON.parse(localStorage.getItem(k)); } catch { data[k] = localStorage.getItem(k); }
+  const backup = async () => {
+    try {
+      const data = await withGlobalLoading('Menyiapkan backup...', () => exportBackupData());
+      // Pengaturan di browser ikut disimpan agar bisa dipulihkan juga.
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith('tk-') && !(k in data)) {
+          try { data[k] = JSON.parse(localStorage.getItem(k)); } catch { data[k] = localStorage.getItem(k); }
+        }
       }
+      downloadText('backup-tk-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify({ tanggal: new Date().toISOString(), data }, null, 2), 'application/json;charset=utf-8');
+      store.dispatch(showNotice({ kind: 'success', title: 'Berhasil', message: 'File backup berhasil diunduh.' }));
+    } catch (e) {
+      store.dispatch(showNotice({ kind: 'error', title: 'Gagal', message: 'Gagal membuat backup.\nAlasan: ' + (e.message || e) }));
     }
-    if (Object.keys(data).length <= 1) data.catatan = 'Belum ada data hasil ubahan. Data contoh dipakai.';
-    downloadText('backup-tk-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify({ tanggal: new Date().toISOString(), data }, null, 2), 'application/json;charset=utf-8');
   };
 
   const restoreBackup = async (file) => {
@@ -81,22 +86,27 @@ export default function Pengaturan() {
       const parsed = JSON.parse(text);
       const data = parsed && typeof parsed === 'object' ? (parsed.data || parsed) : null;
       if (!data || typeof data !== 'object') throw new Error('Format file backup tidak dikenali.');
-      const keys = Object.keys(data).filter((k) => k.startsWith('tk-'));
+      const keys = Object.keys(data).filter((k) => k.startsWith('tk-') && (Array.isArray(data[k]) ? data[k].length > 0 : Boolean(data[k])));
       if (keys.length === 0) throw new Error('File backup tidak berisi data yang bisa dipulihkan.');
       const ok = await confirmWithStore(store, {
         title: 'Pulihkan Data Backup',
-        message: `Pulihkan ${keys.length} data dari file backup? Data lokal yang ada akan ditimpa.`,
+        message: `Pulihkan data dari ${keys.length} bagian file backup ke database? Data dengan ID sama akan ditimpa.`,
         confirmLabel: 'Ya, Pulihkan',
       });
       if (!ok) return;
-      keys.forEach((k) => {
-        const value = data[k];
-        localStorage.setItem(k, typeof value === 'string' ? value : JSON.stringify(value));
-      });
+      const restored = await withGlobalLoading('Memulihkan backup...', () => restoreBackupData(data));
       if (data[KEY]) {
-        try { setValues({ ...defaults, ...JSON.parse(localStorage.getItem(KEY)) }); } catch { /* abaikan */ }
+        try {
+          localStorage.setItem(KEY, typeof data[KEY] === 'string' ? data[KEY] : JSON.stringify(data[KEY]));
+          setValues({ ...defaults, ...JSON.parse(localStorage.getItem(KEY)) });
+        } catch { /* abaikan */ }
       }
-      store.dispatch(showNotice({ kind: 'success', title: 'Berhasil', message: 'Data backup berhasil dipulihkan.' }));
+      store.dispatch(crudApi.util.invalidateTags([{ type: 'Collection' }]));
+      store.dispatch(showNotice({
+        kind: 'success',
+        title: 'Berhasil',
+        message: restored > 0 ? `Data backup berhasil dipulihkan (${restored} baris).` : 'Data backup berhasil dipulihkan.',
+      }));
       setSaved(false);
     } catch (e) {
       store.dispatch(showNotice({ kind: 'error', title: 'Gagal', message: 'Gagal memulihkan backup.\nAlasan: ' + (e.message || e) }));

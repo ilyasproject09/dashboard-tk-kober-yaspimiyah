@@ -745,6 +745,43 @@ export async function resetAllData() {
   }
 }
 
+// Tabel data yang ikut dicadangkan dan dipulihkan lewat menu Backup.
+// Urutan penting: tabel induk lebih dulu, tabel anak belakangan.
+const BACKUP_TABLES = [
+  'academic_years', 'academic_year_archives', 'teachers', 'classes', 'students',
+  'student_attendance', 'student_attendance_detail', 'teacher_attendance',
+  'grades', 'report_cards', 'announcements', 'news', 'activities',
+  'notifications', 'parent_info',
+];
+
+// Kolom unik untuk upsert; selain ini memakai kolom id.
+const BACKUP_CONFLICT = { academic_year_archives: 'academic_year' };
+
+export async function exportBackupData() {
+  const data = {};
+  for (const table of BACKUP_TABLES) {
+    const { data: rows, error } = await supabase.from(table).select('*');
+    if (error) throw new Error(`Gagal membaca data ${table}: ${error.message}`);
+    data['tk-' + table] = rows || [];
+  }
+  return data;
+}
+
+export async function restoreBackupData(data) {
+  await blockIfDevMode();
+  let restored = 0;
+  for (const table of BACKUP_TABLES) {
+    const rows = data['tk-' + table];
+    if (!Array.isArray(rows) || rows.length === 0) continue;
+    const conflict = BACKUP_CONFLICT[table] || 'id';
+    const payload = table === 'academic_year_archives' ? rows.map(({ id, ...rest }) => rest) : rows;
+    const { error } = await supabase.from(table).upsert(payload, { onConflict: conflict });
+    if (error) throw new Error(`Gagal memulihkan data ${table}: ${error.message}`);
+    restored += rows.length;
+  }
+  return restored;
+}
+
 
 
 // Scan absensi siswa: satu scan = satu siswa Hadir. Rekap kelas dihitung ulang.

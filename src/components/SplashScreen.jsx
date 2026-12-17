@@ -34,15 +34,10 @@ export default function SplashScreen() {
         </div>
       </div>
 
-      <div className="absolute bottom-10 flex flex-col items-center">
-        <p className="text-xs font-semibold tracking-wide text-sky-100">
-          Powered by <span className="font-extrabold text-white">Ilyas Project</span>
-        </p>
-        <p className="mt-1.5 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.42em] text-amber-300">
-          <span className="h-px w-5 bg-amber-300/60" />
-          Agency
-          <span className="h-px w-5 bg-amber-300/60" />
-        </p>
+      <div className="absolute bottom-9 flex flex-col items-center">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-sky-200/90">Powered by</p>
+        <p className="mt-1 text-xl font-extrabold tracking-tight text-white sm:text-2xl">Ilyas Project</p>
+        <p className="mt-1.5 pl-[0.5em] text-[10px] font-light uppercase tracking-[0.5em] text-amber-300">Agency</p>
       </div>
     </div>
   );

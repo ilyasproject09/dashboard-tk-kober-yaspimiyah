@@ -83,7 +83,8 @@ export default function StudentQrPage() {
     }
 
     const FONT = "'Plus Jakarta Sans', system-ui, sans-serif";
-    const W = 1040, H = 700;
+    // Ukuran kartu mengikuti KTP: 85,6 x 53,98 mm pada 300 DPI
+    const W = 1012, H = 638;
     const canvas = document.createElement('canvas');
     canvas.width = W;
     canvas.height = H;
@@ -107,43 +108,43 @@ export default function StudentQrPage() {
     ctx.strokeRect(2, 2, W - 4, H - 4);
 
     // Header
-    const headerH = 116;
+    const headerH = 94;
     ctx.fillStyle = '#075985';
     ctx.fillRect(0, 0, W, headerH);
-    if (logo) ctx.drawImage(logo, 32, 26, 64, 64);
-    const headerX = logo ? 116 : 36;
+    if (logo) ctx.drawImage(logo, 26, 19, 56, 56);
+    const headerX = logo ? 96 : 30;
     ctx.fillStyle = '#ffffff';
-    ctx.font = `800 30px ${FONT}`;
+    ctx.font = `800 27px ${FONT}`;
     ctx.textBaseline = 'alphabetic';
-    ctx.fillText(school.name, headerX, 60);
-    ctx.font = `600 13px ${FONT}`;
+    ctx.fillText(school.name, headerX, 51);
+    ctx.font = `600 12px ${FONT}`;
     ctx.fillStyle = '#bae6fd';
-    ctx.fillText('KARTU IDENTITAS SISWA', headerX, 88);
+    ctx.fillText('KARTU IDENTITAS SISWA', headerX, 73);
 
     // Panel QR di kanan
-    const panelW = 300;
-    const panelX = W - 44 - panelW;
-    const panelY = 164;
-    const panelH = 404;
+    const panelW = 264;
+    const panelX = W - 32 - panelW;
+    const panelY = 120;
+    const panelH = 398;
     ctx.fillStyle = '#f0f9ff';
-    roundRect(panelX, panelY, panelW, panelH, 18);
+    roundRect(panelX, panelY, panelW, panelH, 16);
     ctx.fill();
     ctx.strokeStyle = '#bae6fd';
     ctx.lineWidth = 2;
-    roundRect(panelX, panelY, panelW, panelH, 18);
+    roundRect(panelX, panelY, panelW, panelH, 16);
     ctx.stroke();
 
-    const qrSize = 232;
+    const qrSize = 212;
     const qrX = panelX + (panelW - qrSize) / 2;
-    const qrY = panelY + 34;
+    const qrY = panelY + 42;
     if (qrImg) ctx.drawImage(qrImg, qrX, qrY, qrSize, qrSize);
     ctx.textAlign = 'center';
-    ctx.font = `700 13px ${FONT}`;
+    ctx.font = `700 12px ${FONT}`;
     ctx.fillStyle = '#0369a1';
-    ctx.fillText('SCAN QR UNTUK ABSENSI', panelX + panelW / 2, qrY + qrSize + 44);
-    ctx.font = `500 11px ${FONT}`;
+    ctx.fillText('SCAN QR UNTUK ABSENSI', panelX + panelW / 2, qrY + qrSize + 38);
+    ctx.font = `500 10px ${FONT}`;
     ctx.fillStyle = '#6b7f8c';
-    ctx.fillText(code, panelX + panelW / 2, qrY + qrSize + 66);
+    ctx.fillText(code, panelX + panelW / 2, qrY + qrSize + 58);
     ctx.textAlign = 'left';
 
     // Identitas
@@ -160,30 +161,30 @@ export default function StudentQrPage() {
       ['No. HP Wali', s.parentPhone || '-'],
       ['Alamat', s.address || '-'],
     ];
-    const leftX = 48;
-    const valueX = 236;
-    const valueMaxW = panelX - 32 - valueX;
-    let y = 196;
+    const leftX = 34;
+    const valueX = 200;
+    const valueMaxW = panelX - 24 - valueX;
+    let y = 146;
     for (const [label, value, big] of rows) {
       ctx.textBaseline = 'alphabetic';
-      ctx.font = `${big ? '700 13px' : '600 12px'} ${FONT}`;
+      ctx.font = `${big ? '700 12px' : '600 11px'} ${FONT}`;
       ctx.fillStyle = '#0369a1';
       ctx.fillText(label, leftX, y);
 
-      const lineH = big ? 32 : 22;
-      ctx.font = big ? `800 26px ${FONT}` : `500 16px ${FONT}`;
+      const lineH = big ? 28 : 20;
+      ctx.font = big ? `800 23px ${FONT}` : `500 15px ${FONT}`;
       ctx.fillStyle = '#0c4a6e';
       const lines = wrapText(ctx, value, valueMaxW);
       lines.slice(0, big ? 2 : 3).forEach((ln, i) => ctx.fillText(ln, valueX, y + i * lineH));
 
       const blockH = Math.max(1, Math.min(lines.length, big ? 2 : 3)) * lineH;
-      y += Math.max(big ? 58 : 46, blockH + 16);
+      y += Math.max(big ? 52 : 42, blockH + (big ? 16 : 12));
     }
 
     // Footer
     ctx.fillStyle = '#6b7f8c';
-    ctx.font = `500 11px ${FONT}`;
-    ctx.fillText(`${school.foundation} · ${school.address}`, 48, H - 28);
+    ctx.font = `500 10px ${FONT}`;
+    ctx.fillText(`${school.foundation} · ${school.address}`, 34, H - 20);
 
     const a = document.createElement('a');
     a.href = canvas.toDataURL('image/png');

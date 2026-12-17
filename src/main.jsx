@@ -5,6 +5,7 @@ import { Provider } from 'react-redux'
 import { store } from './app/store.js'
 import App from './App.jsx'
 import GlobalPopup from './components/Popup.jsx'
+import SplashScreen from './components/SplashScreen.jsx'
 import './index.css'
 
 createRoot(document.getElementById('root')).render(
@@ -13,6 +14,7 @@ createRoot(document.getElementById('root')).render(
       <HashRouter>
         <App />
         <GlobalPopup />
+        <SplashScreen />
       </HashRouter>
     </Provider>
   </StrictMode>,

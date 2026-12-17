@@ -11,6 +11,31 @@ import { students as seedStudents, teachers as seedTeachers, studentAttendance a
 
 const CLASS_OPTIONS = ['TK', 'Kober'];
 
+// Bunyi "tit" singkat saat scan absensi berhasil.
+let audioCtxRef = null;
+const playSuccessBeep = () => {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    if (!audioCtxRef) audioCtxRef = new Ctx();
+    const ctx = audioCtxRef;
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = 1000;
+    gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.14);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.15);
+  } catch {
+    // Abaikan jika browser tidak mengizinkan audio.
+  }
+};
+
 export default function ScanAbsensiPage() {
   const { rows: students, loading: loadingStudents } = useCollection('students', seedStudents);
   const { rows: teachers, loading: loadingTeachers } = useCollection('teachers', seedTeachers);
@@ -72,6 +97,7 @@ export default function ScanAbsensiPage() {
           store.dispatch(showNotice({ kind: 'warning', title: 'Sudah Terabsen', message: res.message }));
         } else {
           setResults((prev) => [{ time: new Date().toLocaleTimeString('id-ID'), name: res.name, className: res.className, status: 'Hadir', msg: res.message }, ...prev].slice(0, 50));
+          playSuccessBeep();
           store.dispatch(showNotice({ kind: 'success', title: 'Berhasil', message: res.message }));
         }
       } else {
@@ -81,6 +107,7 @@ export default function ScanAbsensiPage() {
           store.dispatch(showNotice({ kind: 'warning', title: 'Sudah Terabsen', message: res.message }));
         } else {
           setResults((prev) => [{ time: new Date().toLocaleTimeString('id-ID'), name: res.name, className: '-', status: 'Hadir', msg: res.message }, ...prev].slice(0, 50));
+          playSuccessBeep();
           store.dispatch(showNotice({ kind: 'success', title: 'Berhasil', message: res.message }));
         }
       }

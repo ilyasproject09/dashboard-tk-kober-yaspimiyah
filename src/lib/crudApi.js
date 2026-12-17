@@ -503,6 +503,49 @@ export async function saveTeacherAttendance({ date, rows }) {
   }
 }
 
+// Ubah satu baris absensi siswa (status dan keterangan), lalu hitung ulang rekap kelas.
+export async function updateStudentAttendanceDetail({ id, status, note }) {
+  await blockIfDevMode();
+  const lk = await getLookups();
+  const { data: row, error: getErr } = await supabase.from('student_attendance_detail')
+    .select('id, date, class_id, academic_year').eq('id', id).single();
+  if (getErr) throw getErr;
+  const { error: updErr } = await supabase.from('student_attendance_detail')
+    .update({ status: status || 'Hadir', note: cleanText(note) }).eq('id', id);
+  if (updErr) throw updErr;
+  // Hitung ulang rekap dari daftar hadir per siswa.
+  const { data: details, error: dErr } = await supabase.from('student_attendance_detail')
+    .select('status').eq('date', row.date).eq('class_id', row.class_id);
+  if (dErr) throw dErr;
+  const rows = details || [];
+  const count = (st) => rows.filter((r) => (r.status || 'Hadir') === st).length;
+  const present = count('Hadir'), sick = count('Sakit'), excused = count('Izin'), absent = count('Alpa');
+  const percent = rows.length ? Math.round((present / rows.length) * 10000) / 100 : 0;
+  const summaryPayload = {
+    date: row.date, class_id: row.class_id,
+    academic_year: row.academic_year || yearForDate(String(row.date).slice(0, 10), lk),
+    present, sick, excused, absent, percent,
+  };
+  const { data: sums, error: sumErr } = await supabase.from('student_attendance')
+    .select('id').eq('date', row.date).eq('class_id', row.class_id).limit(1);
+  if (sumErr) throw sumErr;
+  if (sums && sums.length) {
+    const { error } = await supabase.from('student_attendance').update(summaryPayload).eq('id', sums[0].id);
+    if (error) throw error;
+  } else {
+    const { error } = await supabase.from('student_attendance').insert(summaryPayload);
+    if (error) throw error;
+  }
+}
+
+// Ubah satu baris absensi guru (status, jam masuk, jam pulang).
+export async function updateTeacherAttendanceRow({ id, status, in: timeIn, out: timeOut }) {
+  await blockIfDevMode();
+  const { error } = await supabase.from('teacher_attendance')
+    .update({ status: status || 'Hadir', time_in: cleanText(timeIn), time_out: cleanText(timeOut) }).eq('id', id);
+  if (error) throw error;
+}
+
 // Hapus absensi siswa satu kelas pada satu tanggal agar tanggal itu kembali
 // berstatus belum diabsen.
 export async function deleteStudentAttendance({ date, className }) {
@@ -827,7 +870,10 @@ export async function scanStudentAttendance({ code, date, deviceId }) {
     device_id: deviceId || null, result: duplicate ? 'duplikat' : 'berhasil',
     note: duplicate ? 'Sudah tercatat sebelumnya' : null,
   });
-  return { ok: true, duplicate, name: student.name || '', className: cls.name, message: duplicate ? `${student.name} sudah tercatat hari ini.` : `${student.name} hadir.` };
+  return {
+    ok: true, duplicate, name: student.name || '', className: cls.name,
+    message: duplicate ? `Siswa tersebut sudah terabsen pada tanggal ${dispDate(iso)}.` : `${student.name} hadir.`,
+  };
 }
 
 // Scan absensi guru: satu scan = satu guru Hadir.
@@ -854,5 +900,8 @@ export async function scanTeacherAttendance({ code, date, deviceId }) {
     device_id: deviceId || null, result: duplicate ? 'duplikat' : 'berhasil',
     note: duplicate ? 'Sudah tercatat sebelumnya' : null,
   });
-  return { ok: true, duplicate, name: teacher.name || '', message: duplicate ? `${teacher.name} sudah tercatat hari ini.` : `${teacher.name} hadir.` };
+  return {
+    ok: true, duplicate, name: teacher.name || '',
+    message: duplicate ? `Guru tersebut sudah terabsen pada tanggal ${dispDate(iso)}.` : `${teacher.name} hadir.`,
+  };
 }

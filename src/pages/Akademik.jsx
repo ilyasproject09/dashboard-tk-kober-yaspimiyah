@@ -6,9 +6,9 @@ import {
   teacherAttendance as seedTeacherAttendance,
 } from '../data/dummy';
 import { Link } from 'react-router-dom';
-import { Badge, Card, DataTable, PageHeader } from '../components/ui';
+import { Badge, Card, CrudModal, DataTable, PageHeader } from '../components/ui';
 import { isoOf, missingAttendanceDates, todayIso } from '../lib/attendance';
-import { store, useDeleteAttendanceMutation } from '../app/store';
+import { store, useDeleteAttendanceMutation, useEditAttendanceMutation } from '../app/store';
 import { confirmWithStore, showNotice } from '../app/popupSlice';
 
 const selectCls = 'w-full rounded-md border border-[#e0f2fe] bg-[#f0f9ff] px-3 py-2.5 text-[13px] font-semibold text-[#0c4a6e] outline-none focus:border-[#0ea5e9] focus:bg-white';
@@ -57,6 +57,8 @@ export function StudentAttendancePage() {
   const { rows: allDetail, loading: loadingAttendanceDetail } = useCollection('studentAttendanceDetail', seedAttendanceDetail);
   const { rows: years } = useCollection('academicYears', seedYears);
   const [removeAttendance, removeState] = useDeleteAttendanceMutation();
+  const [editAttendance, editState] = useEditAttendanceMutation();
+  const [editDetail, setEditDetail] = useState(null);
   const [kelas, setKelas] = useState('TK');
   const [yearId, setYearId] = useState('');
   const selectedYear = years.find((y) => y.id === yearId) || years.find((y) => y.status === 'Aktif') || years[0] || null;
@@ -85,6 +87,18 @@ export function StudentAttendancePage() {
       return;
     }
     store.dispatch(showNotice({ kind: 'success', title: 'Berhasil', message: 'Absensi berhasil dihapus. Tanggal ini kembali belum diabsen.' }));
+  };
+  const simpanEditDetail = async (values) => {
+    const res = await editAttendance({
+      kind: 'studentDetail', id: values.id, status: values.status, note: values.note,
+      tags: ['studentAttendance', 'studentAttendanceDetail'],
+    });
+    if (res.error) {
+      store.dispatch(showNotice({ kind: 'error', title: 'Gagal', message: res.error.data || 'Absensi gagal diubah.' }));
+      return;
+    }
+    store.dispatch(showNotice({ kind: 'success', title: 'Berhasil', message: 'Absensi berhasil diubah.' }));
+    setEditDetail(null);
   };
   const recent = useMemo(() => {
     const today = todayIso();
@@ -136,12 +150,27 @@ export function StudentAttendancePage() {
       <DataTable loading={loadingAttendanceDetail}
         searchPlaceholder="Cari nama, NIS, atau tanggal..."
         title="Absensi Siswa"
+        onRowEdit={setEditDetail}
+        saving={editState.isLoading}
         columns={[
           { key: 'name', label: 'Nama Siswa' }, { key: 'nis', label: 'NIS' }, { key: 'date', label: 'Tanggal' },
           { key: 'status', label: 'Kehadiran', badge: true }, { key: 'note', label: 'Keterangan' },
         ]}
         rows={detail}
       />
+      {editDetail && (
+        <CrudModal
+          saving={editState.isLoading}
+          title="Edit Absensi Siswa"
+          fields={[
+            { key: 'status', label: 'Kehadiran', type: 'select', options: ['Hadir', 'Sakit', 'Izin', 'Alpa'], required: true },
+            { key: 'note', label: 'Keterangan', type: 'textarea', full: true },
+          ]}
+          initial={editDetail}
+          onClose={() => setEditDetail(null)}
+          onSave={simpanEditDetail}
+        />
+      )}
     </div>
   );
 }
@@ -149,6 +178,8 @@ export function StudentAttendancePage() {
 export function TeacherAttendancePage() {
   const { rows: all, loading: loadingTeacherAttendance } = useCollection('teacherAttendance', seedTeacherAttendance);
   const { rows: years } = useCollection('academicYears', seedYears);
+  const [editAttendance, editState] = useEditAttendanceMutation();
+  const [editRow, setEditRow] = useState(null);
   const [yearId, setYearId] = useState('');
   const selectedYear = years.find((y) => y.id === yearId) || years.find((y) => y.status === 'Aktif') || years[0] || null;
   const yearText = selectedYear?.year || '';
@@ -165,6 +196,18 @@ export function TeacherAttendancePage() {
   const missingDates = useMemo(() => missingAttendanceDates({ teacherAttendance: rows })
     .filter((it) => it.missing.some((m) => m.kind === 'teacher'))
     .map((it) => it.label), [rows]);
+  const simpanEdit = async (values) => {
+    const res = await editAttendance({
+      kind: 'teacherRow', id: values.id, status: values.status, in: values.in, out: values.out,
+      tags: ['teacherAttendance'],
+    });
+    if (res.error) {
+      store.dispatch(showNotice({ kind: 'error', title: 'Gagal', message: res.error.data || 'Absensi gagal diubah.' }));
+      return;
+    }
+    store.dispatch(showNotice({ kind: 'success', title: 'Berhasil', message: 'Absensi berhasil diubah.' }));
+    setEditRow(null);
+  };
   return (
     <div>
       <PageHeader title="Riwayat Absensi Guru" subtitle="Riwayat jam masuk dan pulang guru." />
@@ -181,12 +224,28 @@ export function TeacherAttendancePage() {
       <DataTable loading={loadingTeacherAttendance}
         searchPlaceholder="Cari nama guru, tanggal, atau status..."
         title="Absensi Guru"
+        onRowEdit={setEditRow}
+        saving={editState.isLoading}
         columns={[
           { key: 'name', label: 'Nama Guru' }, { key: 'date', label: 'Tanggal' }, { key: 'in', label: 'Masuk' },
           { key: 'out', label: 'Pulang' }, { key: 'status', label: 'Status', badge: true },
         ]}
         rows={rows}
       />
+      {editRow && (
+        <CrudModal
+          saving={editState.isLoading}
+          title="Edit Absensi Guru"
+          fields={[
+            { key: 'in', label: 'Jam Masuk', placeholder: '07.00' },
+            { key: 'out', label: 'Jam Pulang', placeholder: '14.00' },
+            { key: 'status', label: 'Status', type: 'select', options: ['Hadir', 'Sakit', 'Izin', 'Alpa'], required: true, full: true },
+          ]}
+          initial={editRow}
+          onClose={() => setEditRow(null)}
+          onSave={simpanEdit}
+        />
+      )}
     </div>
   );
 }

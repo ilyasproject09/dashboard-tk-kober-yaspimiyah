@@ -67,12 +67,22 @@ export default function ScanAbsensiPage() {
     try {
       if (target === 'siswa') {
         const res = await scanStudentAttendance({ code: c, date, deviceId: deviceId || null });
-        setResults((prev) => [{ time: new Date().toLocaleTimeString('id-ID'), name: res.name, className: res.className, status: res.duplicate ? 'Duplikat' : 'Hadir', msg: res.message }, ...prev].slice(0, 50));
-        store.dispatch(showNotice({ kind: res.duplicate ? 'warning' : 'success', title: res.duplicate ? 'Duplikat' : 'Berhasil', message: res.message }));
+        if (res.duplicate) {
+          // Siswa sudah terabsen pada tanggal tersebut: tolak dan jangan masuk hasil scan real-time.
+          store.dispatch(showNotice({ kind: 'warning', title: 'Sudah Terabsen', message: res.message }));
+        } else {
+          setResults((prev) => [{ time: new Date().toLocaleTimeString('id-ID'), name: res.name, className: res.className, status: 'Hadir', msg: res.message }, ...prev].slice(0, 50));
+          store.dispatch(showNotice({ kind: 'success', title: 'Berhasil', message: res.message }));
+        }
       } else {
         const res = await scanTeacherAttendance({ code: c, date, deviceId: deviceId || null });
-        setResults((prev) => [{ time: new Date().toLocaleTimeString('id-ID'), name: res.name, className: '-', status: res.duplicate ? 'Duplikat' : 'Hadir', msg: res.message }, ...prev].slice(0, 50));
-        store.dispatch(showNotice({ kind: res.duplicate ? 'warning' : 'success', title: res.duplicate ? 'Duplikat' : 'Berhasil', message: res.message }));
+        if (res.duplicate) {
+          // Guru sudah terabsen pada tanggal tersebut: tolak dan jangan masuk hasil scan real-time.
+          store.dispatch(showNotice({ kind: 'warning', title: 'Sudah Terabsen', message: res.message }));
+        } else {
+          setResults((prev) => [{ time: new Date().toLocaleTimeString('id-ID'), name: res.name, className: '-', status: 'Hadir', msg: res.message }, ...prev].slice(0, 50));
+          store.dispatch(showNotice({ kind: 'success', title: 'Berhasil', message: res.message }));
+        }
       }
       store.dispatch(crudApi.util.invalidateTags([{ type: 'Collection', id: 'studentAttendance' }, { type: 'Collection', id: 'studentAttendanceDetail' }, { type: 'Collection', id: 'teacherAttendance' }]));
     } catch (e) {

@@ -4,7 +4,7 @@ import { configureStore } from '@reduxjs/toolkit';
 // dengan argumen berupa nama koleksi, misalnya 'students' atau 'teachers'.
 // Data hasil query disimpan RTK Query, jadi pindah halaman tidak memuat ulang.
 import { createApi } from '@reduxjs/toolkit/query/react';
-import { loadRows, saveRow, deleteRow, saveStudentAttendance, saveTeacherAttendance, deleteStudentAttendance, deleteTeacherAttendance } from '../lib/crudApi';
+import { loadRows, saveRow, deleteRow, saveStudentAttendance, saveTeacherAttendance, deleteStudentAttendance, deleteTeacherAttendance, updateStudentAttendanceDetail, updateTeacherAttendanceRow } from '../lib/crudApi';
 import popupReducer, { setLoading, showNotice } from './popupSlice';
 
 export const crudApi = createApi({
@@ -60,6 +60,18 @@ export const crudApi = createApi({
       },
       invalidatesTags: (result, error, arg) => (arg.tags || []).map((id) => ({ type: 'Collection', id })),
     }),
+    editAttendance: build.mutation({
+      queryFn: async (arg) => {
+        try {
+          if (arg.kind === 'studentDetail') await updateStudentAttendanceDetail(arg);
+          else await updateTeacherAttendanceRow(arg);
+          return { data: { ok: true } };
+        } catch (e) {
+          return { error: { status: 'FETCH_ERROR', data: e.message || 'Gagal menyimpan perubahan absensi.' } };
+        }
+      },
+      invalidatesTags: (result, error, arg) => (arg.tags || []).map((id) => ({ type: 'Collection', id })),
+    }),
     deleteCollection: build.mutation({
       queryFn: async ({ key, id }) => {
         try {
@@ -78,7 +90,7 @@ export const crudApi = createApi({
   }),
 });
 
-export const { useCollectionQuery, useSaveCollectionMutation, useDeleteCollectionMutation, useSaveAttendanceMutation, useDeleteAttendanceMutation } = crudApi;
+export const { useCollectionQuery, useSaveCollectionMutation, useDeleteCollectionMutation, useSaveAttendanceMutation, useDeleteAttendanceMutation, useEditAttendanceMutation } = crudApi;
 
 // Semua proses yang berjalan ke database dicatat di sini, supaya overlay
 // loading tampil selama masih ada proses yang belum selesai.
@@ -134,6 +146,7 @@ const MUTATION_LOADS = [
   [crudApi.endpoints.deleteCollection, 'Menghapus data...'],
   [crudApi.endpoints.saveAttendance, 'Menyimpan absensi...'],
   [crudApi.endpoints.deleteAttendance, 'Menghapus absensi...'],
+  [crudApi.endpoints.editAttendance, 'Menyimpan perubahan absensi...'],
 ];
 
 const popupMiddleware = (storeApi) => (next) => (action) => {

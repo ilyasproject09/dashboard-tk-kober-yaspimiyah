@@ -18,7 +18,7 @@ const confirmHapus = async (pesan) => {
 };
 
 export function AnnouncementsPage() {
-  const { rows, add, update, remove, loadingAnnouncements, savingAnnouncements } = useCollection('announcements', seedAnnouncements);
+  const { rows, add, update, remove, loading: loadingAnnouncements, saving: savingAnnouncements } = useCollection('announcements', seedAnnouncements);
   const [modal, setModal] = useState(null);
   const fields = [
     { key: 'title', label: 'Judul Pengumuman', required: true, full: true },
@@ -42,7 +42,7 @@ export function AnnouncementsPage() {
 }
 
 export function NewsPage() {
-  const { rows, add, update, remove, loadingNews, savingNews } = useCollection('news', seedNews);
+  const { rows, add, update, remove, loading: loadingNews, saving: savingNews } = useCollection('news', seedNews);
   const [modal, setModal] = useState(null);
   const fields = [
     { key: 'title', label: 'Judul Berita', required: true, full: true },
@@ -82,7 +82,7 @@ export function NewsPage() {
 }
 
 export function ActivitiesPage() {
-  const { rows, add, update, remove, loadingActivities, savingActivities } = useCollection('activities', seedActivities);
+  const { rows, add, update, remove, loading: loadingActivities, saving: savingActivities } = useCollection('activities', seedActivities);
   return (
     <div>
       <PageHeader title="Kegiatan Sekolah" subtitle="Agenda mendatang." />
@@ -108,7 +108,7 @@ export function ActivitiesPage() {
 }
 
 export function NotificationsPage() {
-  const { rows, add, update, remove, loadingNotifications, savingNotifications } = useCollection('notifications', seedNotifications);
+  const { rows, add, update, remove, loading: loadingNotifications, saving: savingNotifications } = useCollection('notifications', seedNotifications);
   const { rows: studentAttendance } = useCollection('studentAttendance', seedStudentAttendance);
   const { rows: teacherAttendance } = useCollection('teacherAttendance', seedTeacherAttendance);
   const { rows: years } = useCollection('academicYears', []);
@@ -174,7 +174,7 @@ export function NotificationsPage() {
 }
 
 export function ParentInfoPage() {
-  const { rows, add, update, remove, loadingParentInfo, savingParentInfo } = useCollection('parentInfo', seedParentInfo);
+  const { rows, add, update, remove, loading: loadingParentInfo, saving: savingParentInfo } = useCollection('parentInfo', seedParentInfo);
   const [modal, setModal] = useState(null);
   const fields = [
     { key: 'title', label: 'Judul Info', required: true, full: true },

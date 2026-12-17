@@ -49,6 +49,7 @@ create table if not exists public.teachers (
   phone text,
   password text,
   status text not null default 'Aktif',
+  qr_token text unique default gen_random_uuid()::text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -76,6 +77,7 @@ create table if not exists public.students (
   address text,
   parent_name text,
   parent_phone text,
+  qr_token text unique default gen_random_uuid()::text,
   status text not null default 'Aktif',
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -110,6 +112,9 @@ create table if not exists public.student_attendance_detail (
   academic_year text,
   class_id uuid not null references public.classes(id) on delete cascade,
   status text not null default 'Hadir' check (status in ('Hadir', 'Sakit', 'Izin', 'Alpa')),
+  source text not null default 'manual' check (source in ('manual', 'scan')),
+  scan_time timestamptz,
+  device_id text,
   note text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -124,9 +129,29 @@ create table if not exists public.teacher_attendance (
   time_in text,
   time_out text,
   status text not null default 'Hadir' check (status in ('Hadir', 'Izin', 'Sakit', 'Alpa')),
+  source text not null default 'manual' check (source in ('manual', 'scan')),
+  scan_time timestamptz,
+  device_id text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+create table if not exists public.attendance_scans (
+  id uuid primary key default gen_random_uuid(),
+  student_id uuid references public.students(id) on delete set null,
+  teacher_id uuid references public.teachers(id) on delete set null,
+  scan_target text not null check (scan_target in ('siswa', 'guru')),
+  scan_code text not null,
+  scanned_at timestamptz not null default now(),
+  device_id text,
+  operator_id uuid references auth.users(id) on delete set null,
+  result text not null default 'berhasil' check (result in ('berhasil', 'duplikat', 'tidak_dikenal', 'gagal')),
+  note text,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists idx_attendance_scans_time on public.attendance_scans(scanned_at);
+create index if not exists idx_attendance_scans_student on public.attendance_scans(student_id);
 
 create table if not exists public.grades (
   id uuid primary key default gen_random_uuid(),
@@ -310,6 +335,19 @@ create index if not exists idx_grades_class on public.grades(class_id);
 create index if not exists idx_report_cards_class on public.report_cards(class_id);
 create index if not exists idx_profiles_class on public.profiles(class_id);
 create index if not exists idx_profiles_username on public.profiles(username);
+
+-- Migrasi untuk database yang sudah ada: tambah kolom baru bila belum ada.
+alter table public.students add column if not exists qr_token text unique default gen_random_uuid()::text;
+alter table public.teachers add column if not exists qr_token text unique default gen_random_uuid()::text;
+alter table public.student_attendance_detail add column if not exists source text not null default 'manual';
+alter table public.student_attendance_detail add column if not exists scan_time timestamptz;
+alter table public.student_attendance_detail add column if not exists device_id text;
+alter table public.teacher_attendance add column if not exists source text not null default 'manual';
+alter table public.teacher_attendance add column if not exists scan_time timestamptz;
+alter table public.teacher_attendance add column if not exists device_id text;
+
+create index if not exists idx_students_qr_token on public.students(qr_token);
+create index if not exists idx_teachers_qr_token on public.teachers(qr_token);
 
 -- ---------------------------------------------------------------------
 -- View ringkasan kelas (dipakai halaman Data Kelas / Wali Kelas)

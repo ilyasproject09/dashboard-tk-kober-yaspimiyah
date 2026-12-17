@@ -105,8 +105,8 @@ const ROLE_CODE = {
 async function getLookups() {
   const [classes, teachers, students, years] = await Promise.all([
     supabase.from('classes').select('id,name,room,homeroom_teacher_id'),
-    supabase.from('teachers').select('id,name,nik,phone,password'),
-    supabase.from('students').select('id,name,nis,class_id,gender,parent_name,parent_phone,address'),
+    supabase.from('teachers').select('id,name,nik,phone,password,qr_token'),
+    supabase.from('students').select('id,name,nis,class_id,gender,parent_name,parent_phone,address,qr_token'),
     supabase.from('academic_years').select('id,year,start_date,end_date,status,ganjil_start,ganjil_end,genap_start,genap_end,archived,archived_at'),
   ]);
   for (const r of [classes, teachers, students, years]) {
@@ -155,6 +155,7 @@ const COLLECTIONS = {
     read: (r, lk) => ({
       id: r.id, name: r.name || '', nis: r.nis || '', nisn: r.nisn || '',
       class: lk.classById[r.class_id]?.name || '', gender: r.gender || '',
+      qrToken: r.qr_token || '',
       birth: dispDate(r.birth_date), birthPlace: r.birth_place || '',
       address: r.address || '',
       parent: r.parent_name || '', parentPhone: r.parent_phone || '', phone: r.parent_phone || '',
@@ -199,7 +200,7 @@ const COLLECTIONS = {
     table: 'teachers',
     read: (r, lk) => ({
       id: r.id, name: r.name || '', nik: r.nik || '', phone: r.phone || '', password: r.password || '',
-      status: r.status || 'Aktif',
+      status: r.status || 'Aktif', qrToken: r.qr_token || '',
       homeroom: lk.classes.filter((c) => c.homeroom_teacher_id === r.id).map((c) => c.name).join(', ') || '-',
     }),
     write: (v) => {
@@ -745,3 +746,76 @@ export async function resetAllData() {
 }
 
 
+
+// Scan absensi siswa: satu scan = satu siswa Hadir. Rekap kelas dihitung ulang.
+export async function scanStudentAttendance({ code, date, deviceId }) {
+  await blockIfDevMode();
+  const lk = await getLookups();
+  const iso = isoDate(date) || todayIso();
+  const student = (lk.students || []).find((s) => s.qr_token === code || s.id === code || s.nis === code);
+  if (!student) throw new Error('Kode QR / NIS tidak dikenal.');
+  const cls = lk.classById[student.class_id];
+  if (!cls) throw new Error('Kelas siswa tidak ditemukan.');
+  const { data: existing, error: exErr } = await supabase
+    .from('student_attendance_detail').select('id').eq('date', iso).eq('class_id', cls.id).eq('student_id', student.id).maybeSingle();
+  if (exErr) throw exErr;
+  const duplicate = !!existing;
+  if (!duplicate) {
+    const payload = {
+      student_id: student.id, student_name: student.name || '', nis: student.nis || null,
+      date: iso, class_id: cls.id, academic_year: yearForDate(iso, lk),
+      status: 'Hadir', note: null, source: 'scan', scan_time: new Date().toISOString(),
+      device_id: deviceId || null,
+    };
+    const { error } = await supabase.from('student_attendance_detail').insert(payload);
+    if (error) throw error;
+  }
+  // Rekap ulang dari detail.
+  const { data: details, error: dErr } = await supabase
+    .from('student_attendance_detail').select('status').eq('date', iso).eq('class_id', cls.id);
+  if (dErr) throw dErr;
+  const rows = details || [];
+  const count = (st) => rows.filter((r) => (r.status || 'Hadir') === st).length;
+  const present = count('Hadir'), sick = count('Sakit'), excused = count('Izin'), absent = count('Alpa');
+  const percent = rows.length ? Math.round((present / rows.length) * 10000) / 100 : 0;
+  const summaryPayload = { date: iso, class_id: cls.id, academic_year: yearForDate(iso, lk), present, sick, excused, absent, percent };
+  const { data: sums } = await supabase.from('student_attendance').select('id').eq('date', iso).eq('class_id', cls.id).limit(1);
+  if (sums && sums.length) {
+    await supabase.from('student_attendance').update(summaryPayload).eq('id', sums[0].id);
+  } else {
+    await supabase.from('student_attendance').insert(summaryPayload);
+  }
+  await supabase.from('attendance_scans').insert({
+    scan_target: 'siswa', scan_code: code, student_id: student.id, scanned_at: new Date().toISOString(),
+    device_id: deviceId || null, result: duplicate ? 'duplikat' : 'berhasil',
+    note: duplicate ? 'Sudah tercatat sebelumnya' : null,
+  });
+  return { ok: true, duplicate, name: student.name || '', className: cls.name, message: duplicate ? `${student.name} sudah tercatat hari ini.` : `${student.name} hadir.` };
+}
+
+// Scan absensi guru: satu scan = satu guru Hadir.
+export async function scanTeacherAttendance({ code, date, deviceId }) {
+  await blockIfDevMode();
+  const lk = await getLookups();
+  const iso = isoDate(date) || todayIso();
+  const teacher = (lk.teachers || []).find((t) => t.qr_token === code || t.id === code || t.nik === code);
+  if (!teacher) throw new Error('Kode QR / NIK tidak dikenal.');
+  const { data: existing } = await supabase
+    .from('teacher_attendance').select('id').eq('date', iso).eq('teacher_id', teacher.id).maybeSingle();
+  const duplicate = !!existing;
+  if (!duplicate) {
+    const payload = {
+      teacher_id: teacher.id, teacher_name: teacher.name || '', date: iso,
+      academic_year: yearForDate(iso, lk), time_in: null, time_out: null, status: 'Hadir',
+      source: 'scan', scan_time: new Date().toISOString(), device_id: deviceId || null,
+    };
+    const { error } = await supabase.from('teacher_attendance').insert(payload);
+    if (error) throw error;
+  }
+  await supabase.from('attendance_scans').insert({
+    scan_target: 'guru', scan_code: code, teacher_id: teacher.id, scanned_at: new Date().toISOString(),
+    device_id: deviceId || null, result: duplicate ? 'duplikat' : 'berhasil',
+    note: duplicate ? 'Sudah tercatat sebelumnya' : null,
+  });
+  return { ok: true, duplicate, name: teacher.name || '', message: duplicate ? `${teacher.name} sudah tercatat hari ini.` : `${teacher.name} hadir.` };
+}

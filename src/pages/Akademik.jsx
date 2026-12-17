@@ -192,7 +192,7 @@ export function TeacherAttendancePage() {
 }
 
 export function GradesPage() {
-  const { rows: all, add, update, remove, loadingGrades, savingGrades } = useCollection('grades', seedGrades);
+  const { rows: all, add, update, remove, loading: loadingGrades, saving: savingGrades } = useCollection('grades', seedGrades);
   const { rows: years } = useCollection('academicYears', seedYears);
   const [kelas, setKelas] = useState('TK');
   const [yearId, setYearId] = useState('');
@@ -251,7 +251,7 @@ export function GradesPage() {
 }
 
 export function ReportCardsPage() {
-  const { rows: all, add, update, remove, loadingReportCards, savingReportCards } = useCollection('reportCards', seedReports);
+  const { rows: all, add, update, remove, loading: loadingReportCards, saving: savingReportCards } = useCollection('reportCards', seedReports);
   const { rows: years } = useCollection('academicYears', seedYears);
   const [kelas, setKelas] = useState('TK');
   const [yearId, setYearId] = useState('');

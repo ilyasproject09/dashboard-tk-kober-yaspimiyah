@@ -15,12 +15,12 @@ import { dateInRange, dispOf, isoOf, semesterRange, todayIso } from '../lib/atte
 const selectCls = 'w-full rounded-md border border-[#e0f2fe] bg-[#f0f9ff] px-3 py-2.5 text-[13px] font-semibold text-[#0c4a6e] outline-none focus:border-[#0ea5e9] focus:bg-white';
 
 export default function Laporan() {
-  const { rows: students, loadingStudents, savingStudents } = useCollection('students', seedStudents);
-  const { rows: teachers, loadingTeachers, savingTeachers } = useCollection('teachers', seedTeachers);
-  const { rows: attendance, loadingAttendance, savingStudentAttendance } = useCollection('studentAttendance', seedAttendance);
+  const { rows: students, loading: loadingStudents, saving: savingStudents } = useCollection('students', seedStudents);
+  const { rows: teachers, loading: loadingTeachers, saving: savingTeachers } = useCollection('teachers', seedTeachers);
+  const { rows: attendance, loading: loadingAttendance, saving: savingStudentAttendance } = useCollection('studentAttendance', seedAttendance);
   const { rows: attendanceDetail, loading: loadingAttendanceDetail } = useCollection('studentAttendanceDetail', seedAttendanceDetail);
-  const { rows: teacherAttendance, loadingTeacherAttendance, savingTeacherAttendance } = useCollection('teacherAttendance', seedTeacherAttendance);
-  const { rows: grades, loadingGrades, savingGrades } = useCollection('grades', seedGrades);
+  const { rows: teacherAttendance, loading: loadingTeacherAttendance, saving: savingTeacherAttendance } = useCollection('teacherAttendance', seedTeacherAttendance);
+  const { rows: grades, loading: loadingGrades, saving: savingGrades } = useCollection('grades', seedGrades);
   const { rows: years } = useCollection('academicYears', seedYears);
 
   const loadingAny = loadingStudents || loadingTeachers || loadingAttendance || loadingAttendanceDetail || loadingTeacherAttendance || loadingGrades;

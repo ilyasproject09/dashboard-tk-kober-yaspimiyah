@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Bell, BookOpen, CalendarDays, ClipboardList, FileBarChart, FileText,
-  GraduationCap, LayoutDashboard, LogOut, Mail, Megaphone, Menu, Settings,
+  GraduationCap, LayoutDashboard, LogOut, Mail, Megaphone, Menu, QrCode, ScanLine, Settings,
   ShieldCheck, Users, Wallet, X,
 } from 'lucide-react';
 import { useCollection } from '../lib/crud';
@@ -17,6 +17,7 @@ export const menuGroups = [
     title: 'Data Master',
     items: [
       { to: '/master/siswa', label: 'Data Siswa', icon: GraduationCap, color: 'text-sky-300' },
+      { to: '/master/siswa-qr', label: 'Kartu QR Siswa', icon: QrCode, color: 'text-sky-300' },
       { to: '/master/guru', label: 'Data Guru', icon: Users, color: 'text-teal-300' },
       { to: '/master/tahun-ajaran', label: 'Tahun Ajaran', icon: CalendarDays, color: 'text-cyan-300' },
     ],
@@ -25,6 +26,7 @@ export const menuGroups = [
     title: 'Akademik',
     items: [
       { to: '/akademik/absensi-siswa', label: 'Absensi Siswa', icon: ClipboardList, color: 'text-sky-300' },
+      { to: '/akademik/scan-absensi', label: 'Scan Absensi', icon: ScanLine, color: 'text-rose-300' },
       { to: '/akademik/absensi-guru', label: 'Absensi Guru', icon: ClipboardList, color: 'text-teal-300' },
       { to: '/akademik/riwayat-absensi-siswa', label: 'Riwayat Absensi Siswa', icon: ClipboardList, color: 'text-sky-300' },
       { to: '/akademik/riwayat-absensi-guru', label: 'Riwayat Absensi Guru', icon: ClipboardList, color: 'text-cyan-300' },

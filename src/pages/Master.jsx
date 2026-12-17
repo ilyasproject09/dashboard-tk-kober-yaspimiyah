@@ -76,8 +76,8 @@ const studentFields = [
 const normStudent = (r) => ({ ...r, gender: r.gender === 'Laki-laki' ? 'L' : r.gender === 'Perempuan' ? 'P' : (r.gender || 'L') });
 
 export function StudentsPage() {
-  const { rows: allStudents, add, update, remove, loadingStudents, savingStudents } = useCollection('students', seedStudents);
-  const { rows: allClasses, loadingClasses, savingClasses } = useCollection('classes', seedClasses);
+  const { rows: allStudents, add, update, remove, loading: loadingStudents, saving: savingStudents } = useCollection('students', seedStudents);
+  const { rows: allClasses, loading: loadingClasses, saving: savingClasses } = useCollection('classes', seedClasses);
   const classOptions = useMemo(
     () => (allClasses.length ? allClasses.map((c) => c.name) : [...gradeLevels]),
     [allClasses]
@@ -174,7 +174,7 @@ export function StudentsPage() {
 }
 
 export function TeachersPage() {
-  const { rows, add, update, remove, loadingTeachers, savingTeachers } = useCollection('teachers', seedTeachers);
+  const { rows, add, update, remove, loading: loadingTeachers, saving: savingTeachers } = useCollection('teachers', seedTeachers);
   return (
     <div>
       <PageHeader title="Data Guru" subtitle="Guru dan tenaga pendidik." />
@@ -203,7 +203,7 @@ export function TeachersPage() {
 }
 
 export function AcademicYearsPage() {
-  const { rows, add, update, remove, loadingYears, savingAcademicYears } = useCollection('academicYears', seedYears);
+  const { rows, add, update, remove, loading: loadingYears, saving: savingAcademicYears } = useCollection('academicYears', seedYears);
   const { rows: studentDetails } = useCollection('studentAttendanceDetail', []);
   const { rows: teacherAttendance } = useCollection('teacherAttendance', []);
   const { rows: grades } = useCollection('grades', []);

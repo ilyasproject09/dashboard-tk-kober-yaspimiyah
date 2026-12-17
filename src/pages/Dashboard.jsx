@@ -17,12 +17,12 @@ const MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 
 const DAYS = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
 
 export default function Dashboard() {
-  const { rows: classes, loadingClasses, savingClasses } = useCollection('classes', seedClasses);
-  const { rows: teachers, loadingTeachers, savingTeachers } = useCollection('teachers', seedTeachers);
-  const { rows: students, loadingStudents, savingStudents } = useCollection('students', seedStudents);
-  const { rows: announcements, loadingAnnouncements, savingAnnouncements } = useCollection('announcements', seedAnnouncements);
-  const { rows: activities, loadingActivities, savingActivities } = useCollection('activities', seedActivities);
-  const { rows: notifications, loadingNotifications, savingNotifications } = useCollection('notifications', seedNotifications);
+  const { rows: classes, loading: loadingClasses, saving: savingClasses } = useCollection('classes', seedClasses);
+  const { rows: teachers, loading: loadingTeachers, saving: savingTeachers } = useCollection('teachers', seedTeachers);
+  const { rows: students, loading: loadingStudents, saving: savingStudents } = useCollection('students', seedStudents);
+  const { rows: announcements, loading: loadingAnnouncements, saving: savingAnnouncements } = useCollection('announcements', seedAnnouncements);
+  const { rows: activities, loading: loadingActivities, saving: savingActivities } = useCollection('activities', seedActivities);
+  const { rows: notifications, loading: loadingNotifications, saving: savingNotifications } = useCollection('notifications', seedNotifications);
   const { rows: studentAttendance, loading: loadingStudentAttendance } = useCollection('studentAttendance', seedStudentAttendance);
   const { rows: teacherAttendance, loading: loadingTeacherAttendance } = useCollection('teacherAttendance', seedTeacherAttendance);
   const { rows: years } = useCollection('academicYears', []);

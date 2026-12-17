@@ -27,7 +27,7 @@ export default function SplashScreen() {
         </div>
 
         <p className="mt-7 text-[11px] font-bold uppercase tracking-[0.3em] text-sky-200">TK Kober Yaspimiyah</p>
-        <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-white sm:text-5xl">Smart Attendance</h1>
+        <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-white sm:text-5xl">Absensi Pintar</h1>
 
         <div className="mt-7 h-1.5 w-44 overflow-hidden rounded-full bg-white/20">
           <div className="splash-bar h-full rounded-full bg-gradient-to-r from-sky-200 via-white to-amber-300" />

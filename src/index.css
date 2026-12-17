@@ -53,7 +53,7 @@ input, select, textarea { transition: border-color .25s ease, background-color .
 @keyframes splashGlow { 0%, 100% { box-shadow: 0 0 0 0 rgba(186, 230, 253, .35), 0 24px 60px -18px rgba(2, 44, 74, .8); } 50% { box-shadow: 0 0 0 14px rgba(186, 230, 253, 0), 0 24px 60px -18px rgba(2, 44, 74, .8); } }
 @keyframes splashBar { from { width: 0%; } to { width: 100%; } }
 .splash-logo { animation: splashPop .55s cubic-bezier(.22, 1, .36, 1) both, splashGlow 1.8s ease-out .55s infinite; }
-.splash-bar { animation: splashBar 2.95s cubic-bezier(.3, .7, .3, 1) both; }
+.splash-bar { animation: splashBar 4.45s cubic-bezier(.3, .7, .3, 1) both; }
 
 /* Perubahan halaman: konten naik dan muncul perlahan. */
 .page-transition { animation: riseIn .34s ease both; }

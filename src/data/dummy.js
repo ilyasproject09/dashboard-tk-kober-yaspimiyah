@@ -14,18 +14,18 @@ export const school = {
 };
 
 export const students = [
-  { id: 'S001', nis: '202601001', name: 'Aisyah Nurramadhani', class: 'Kober', gender: 'P', birth: '12-03-2013', parent: 'H. Muhammad Ridwan', phone: '0812-3456-7801', address: 'Jl. Raya Garut No. 10, Garut', birthPlace: 'Bandung', parentPhone: '0812-3456-7801', nisn: '0071234001', status: 'Aktif' },
-  { id: 'S002', nis: '202601002', name: 'Bagas Pratama Saputra', class: 'Kober', gender: 'L', birth: '28-07-2013', parent: 'Slamet Riyadi', phone: '0813-4567-8902', address: 'Jl. Merdeka No. 22, Garut', birthPlace: 'Bogor', parentPhone: '0813-4567-8902', nisn: '0071234002', status: 'Aktif' },
-  { id: 'S003', nis: '202601003', name: 'Citra Dewi Lestari', class: 'Kober', gender: 'P', birth: '05-11-2013', parent: 'Agus Setiawan', phone: '0857-5678-9013', address: 'Jl. Pajajaran No. 5, Garut', birthPlace: 'Jakarta', parentPhone: '0857-5678-9013', nisn: '0071234003', status: 'Aktif' },
-  { id: 'S004', nis: '202601004', name: 'Fauzan Hakim Ramadhan', class: 'Kober', gender: 'L', birth: '19-01-2014', parent: 'Hakim Abdullah', phone: '0821-6789-0124', address: 'Jl. KH Abdullah bin Nuh, Garut', birthPlace: 'Bandung', parentPhone: '0821-6789-0124', nisn: '0071234004', status: 'Aktif' },
-  { id: 'S005', nis: '202601005', name: 'Intan Permata Sari', class: 'Kober', gender: 'P', birth: '30-09-2013', parent: 'Bambang Sutrisno', phone: '0838-7890-1235', address: 'Kp. Cibodas, Sukabumi', birthPlace: 'Sukabumi', parentPhone: '0838-7890-1235', nisn: '0071234005', status: 'Aktif' },
-  { id: 'S006', nis: '202601006', name: 'Rizky Ananda Putra', class: 'TK', gender: 'L', birth: '14-05-2012', parent: 'Ananda Wijaya', phone: '0815-8901-2346', address: 'Jl. Ir. H. Juanda, Garut', birthPlace: 'Garut', parentPhone: '0815-8901-2346', nisn: '0071234006', status: 'Aktif' },
-  { id: 'S007', nis: '202601007', name: 'Salsabila Zahra', class: 'TK', gender: 'P', birth: '22-08-2012', parent: 'Zahra Khairunnisa', phone: '0819-9012-3457', address: 'Jl. Siliwangi No. 18, Garut', birthPlace: 'Bandung', parentPhone: '0819-9012-3457', nisn: '0071234007', status: 'Aktif' },
-  { id: 'S008', nis: '202601008', name: 'Daffa Alfarizi', class: 'TK', gender: 'L', birth: '09-12-2012', parent: 'Alfarizi Rahman', phone: '0822-0123-4568', address: 'Jl. Dr. Muwardi, Garut', birthPlace: 'Jakarta', parentPhone: '0822-0123-4568', nisn: '0071234008', status: 'Aktif' },
-  { id: 'S009', nis: '202601009', name: 'Nabila Putri Ayu', class: 'TK', gender: 'P', birth: '17-04-2012', parent: 'Putri Handayani', phone: '0856-1234-5679', address: 'Perum Griya Asri Blok C3, Garut', birthPlace: 'Bogor', parentPhone: '0856-1234-5679', nisn: '0071234009', status: 'Aktif' },
-  { id: 'S010', nis: '202601010', name: 'Yusuf Maulana Iqbal', class: 'TK', gender: 'L', birth: '03-06-2011', parent: 'Maulana Yusuf', phone: '0817-2345-6780', address: 'Jl. Raya Sukabumi Km 4, Garut', birthPlace: 'Sukabumi', parentPhone: '0817-2345-6780', nisn: '0071234010', status: 'Aktif' },
-  { id: 'S011', nis: '202601011', name: 'Khansa Nadhira', class: 'TK', gender: 'P', birth: '25-10-2011', parent: 'Nadhira Kamila', phone: '0818-3456-7891', address: 'Jl. KH Saleh No. 7, Garut', birthPlace: 'Bandung', parentPhone: '0818-3456-7891', nisn: '0071234011', status: 'Aktif' },
-  { id: 'S012', nis: '202601012', name: 'Reza Aditya Nugraha', class: 'TK', gender: 'L', birth: '08-02-2011', parent: 'Aditya Nugraha', phone: '0831-4567-8902', address: 'Kp. Babakan, Garut', birthPlace: 'Garut', parentPhone: '0831-4567-8902', nisn: '0071234012', status: 'Aktif' },
+  { id: 'S001', nis: '202601001', name: 'Aisyah Nurramadhani', class: 'Kelompok A - Utsman', gender: 'P', birth: '12-03-2013', parent: 'H. Muhammad Ridwan', phone: '0812-3456-7801', address: 'Jl. Raya Garut No. 10, Garut', birthPlace: 'Bandung', parentPhone: '0812-3456-7801', nisn: '0071234001', status: 'Aktif' },
+  { id: 'S002', nis: '202601002', name: 'Bagas Pratama Saputra', class: 'Kelompok A - Utsman', gender: 'L', birth: '28-07-2013', parent: 'Slamet Riyadi', phone: '0813-4567-8902', address: 'Jl. Merdeka No. 22, Garut', birthPlace: 'Bogor', parentPhone: '0813-4567-8902', nisn: '0071234002', status: 'Aktif' },
+  { id: 'S003', nis: '202601003', name: 'Citra Dewi Lestari', class: 'Kelompok A - Utsman', gender: 'P', birth: '05-11-2013', parent: 'Agus Setiawan', phone: '0857-5678-9013', address: 'Jl. Pajajaran No. 5, Garut', birthPlace: 'Jakarta', parentPhone: '0857-5678-9013', nisn: '0071234003', status: 'Aktif' },
+  { id: 'S004', nis: '202601004', name: 'Fauzan Hakim Ramadhan', class: 'Kelompok A - Utsman', gender: 'L', birth: '19-01-2014', parent: 'Hakim Abdullah', phone: '0821-6789-0124', address: 'Jl. KH Abdullah bin Nuh, Garut', birthPlace: 'Bandung', parentPhone: '0821-6789-0124', nisn: '0071234004', status: 'Aktif' },
+  { id: 'S005', nis: '202601005', name: 'Intan Permata Sari', class: 'Kelompok A - Utsman', gender: 'P', birth: '30-09-2013', parent: 'Bambang Sutrisno', phone: '0838-7890-1235', address: 'Kp. Cibodas, Sukabumi', birthPlace: 'Sukabumi', parentPhone: '0838-7890-1235', nisn: '0071234005', status: 'Aktif' },
+  { id: 'S006', nis: '202601006', name: 'Rizky Ananda Putra', class: 'Kelompok B - Abu Bakar', gender: 'L', birth: '14-05-2012', parent: 'Ananda Wijaya', phone: '0815-8901-2346', address: 'Jl. Ir. H. Juanda, Garut', birthPlace: 'Garut', parentPhone: '0815-8901-2346', nisn: '0071234006', status: 'Aktif' },
+  { id: 'S007', nis: '202601007', name: 'Salsabila Zahra', class: 'Kelompok B - Abu Bakar', gender: 'P', birth: '22-08-2012', parent: 'Zahra Khairunnisa', phone: '0819-9012-3457', address: 'Jl. Siliwangi No. 18, Garut', birthPlace: 'Bandung', parentPhone: '0819-9012-3457', nisn: '0071234007', status: 'Aktif' },
+  { id: 'S008', nis: '202601008', name: 'Daffa Alfarizi', class: 'Kelompok B - Abu Bakar', gender: 'L', birth: '09-12-2012', parent: 'Alfarizi Rahman', phone: '0822-0123-4568', address: 'Jl. Dr. Muwardi, Garut', birthPlace: 'Jakarta', parentPhone: '0822-0123-4568', nisn: '0071234008', status: 'Aktif' },
+  { id: 'S009', nis: '202601009', name: 'Nabila Putri Ayu', class: 'Kelompok B - Abu Bakar', gender: 'P', birth: '17-04-2012', parent: 'Putri Handayani', phone: '0856-1234-5679', address: 'Perum Griya Asri Blok C3, Garut', birthPlace: 'Bogor', parentPhone: '0856-1234-5679', nisn: '0071234009', status: 'Aktif' },
+  { id: 'S010', nis: '202601010', name: 'Yusuf Maulana Iqbal', class: 'Kelompok B - Abu Bakar', gender: 'L', birth: '03-06-2011', parent: 'Maulana Yusuf', phone: '0817-2345-6780', address: 'Jl. Raya Sukabumi Km 4, Garut', birthPlace: 'Sukabumi', parentPhone: '0817-2345-6780', nisn: '0071234010', status: 'Aktif' },
+  { id: 'S011', nis: '202601011', name: 'Khansa Nadhira', class: 'Kelompok B - Abu Bakar', gender: 'P', birth: '25-10-2011', parent: 'Nadhira Kamila', phone: '0818-3456-7891', address: 'Jl. KH Saleh No. 7, Garut', birthPlace: 'Bandung', parentPhone: '0818-3456-7891', nisn: '0071234011', status: 'Aktif' },
+  { id: 'S012', nis: '202601012', name: 'Reza Aditya Nugraha', class: 'Kelompok B - Abu Bakar', gender: 'L', birth: '08-02-2011', parent: 'Aditya Nugraha', phone: '0831-4567-8902', address: 'Kp. Babakan, Garut', birthPlace: 'Garut', parentPhone: '0831-4567-8902', nisn: '0071234012', status: 'Aktif' },
 ];
 
 
@@ -36,9 +36,9 @@ const familyNames = ['Pratama', 'Saputra', 'Ramadhan', 'Nugraha', 'Santoso', 'Wi
 let seedNum = 42;
 const rnd = () => { seedNum = (seedNum * 1103515245 + 12345) % 2147483648; return seedNum / 2147483648; };
 const pick = (a) => a[Math.floor(rnd() * a.length)];
-const need = { 'Kober': { L: 19, P: 19 }, 'TK': { L: 20, P: 20 } };
+const need = { 'Kelompok A - Utsman': { L: 19, P: 19 }, 'Kelompok B - Abu Bakar': { L: 20, P: 20 } };
 let seq = 13;
-for (const cls of ['Kober', 'TK']) {
+for (const cls of ['Kelompok A - Utsman', 'Kelompok B - Abu Bakar']) {
   for (const g of ['L', 'P']) {
     for (let i = 0; i < need[cls][g]; i++) {
       const nm = (g === 'L' ? pick(firstMale) : pick(firstFemale)) + ' ' + pick(familyNames);
@@ -49,19 +49,19 @@ for (const cls of ['Kober', 'TK']) {
 }
 
 export const teachers = [
-  { id: 'G001', nik: '198505122010011001', name: 'Ai Alwah Syamsiah, S.Pd.', phone: '0812-1111-0001', password: 'guru001', status: 'Aktif', homeroom: 'Kober' },
+  { id: 'G001', nik: '198505122010011001', name: 'Ai Alwah Syamsiah, S.Pd.', phone: '0812-1111-0001', password: 'guru001', status: 'Aktif', homeroom: 'Kelompok A - Utsman' },
   { id: 'G002', nik: '198703042012021002', name: 'Ust. Ahmad Fauzi, S.Pd.I.', phone: '0813-2222-0002', password: 'guru002', status: 'Aktif', homeroom: '-' },
-  { id: 'G003', nik: '199001152015031003', name: 'Dewi Lestari, S.Pd.', phone: '0857-3333-0003', password: 'guru003', status: 'Aktif', homeroom: 'TK' },
+  { id: 'G003', nik: '199001152015031003', name: 'Dewi Lestari, S.Pd.', phone: '0857-3333-0003', password: 'guru003', status: 'Aktif', homeroom: 'Kelompok B - Abu Bakar' },
   { id: 'G004', nik: '199204202017021004', name: 'Budi Santoso, S.Pd.', phone: '0821-4444-0004', password: 'guru004', status: 'Aktif', homeroom: '-' },
-  { id: 'G005', nik: '199508122019032005', name: 'Rina Amelia, S.Pd.', phone: '0838-5555-0005', password: 'guru005', status: 'Aktif', homeroom: 'TK' },
+  { id: 'G005', nik: '199508122019032005', name: 'Rina Amelia, S.Pd.', phone: '0838-5555-0005', password: 'guru005', status: 'Aktif', homeroom: 'Kelompok B - Abu Bakar' },
   { id: 'G006', nik: '199611302020011006', name: 'Hendra Wijaya, S.Pd.', phone: '0815-6666-0006', password: 'guru006', status: 'Aktif', homeroom: '-' },
   { id: 'G007', nik: '199712052021022007', name: 'Fitri Rahmawati, S.Pd.', phone: '0819-7777-0007', password: 'guru007', status: 'Aktif', homeroom: '-' },
   { id: 'G008', nik: '198810182014031008', name: 'Yusuf Hamdani, S.Ag.', phone: '0822-8888-0008', password: 'guru008', status: 'Aktif', homeroom: '-' },
 ];
 
 export const classes = [
-  { id: 'K1', name: 'Kober', level: 'Kober', homeroom: 'Ai Alwah Syamsiah, S.Pd.', room: 'Ruang Kober', capacity: 38, male: 19, female: 19 },
-  { id: 'K2', name: 'TK', level: 'TK', homeroom: 'Novi Fauziah, S.Pd.', room: 'Ruang TK', capacity: 40, male: 20, female: 20 },
+  { id: 'K1', name: 'Kelompok A - Utsman', level: 'Kelompok A - Utsman', homeroom: 'Ai Alwah Syamsiah, S.Pd.', room: 'Ruang Kelompok A', capacity: 38, male: 19, female: 19 },
+  { id: 'K2', name: 'Kelompok B - Abu Bakar', level: 'Kelompok B - Abu Bakar', homeroom: 'Novi Fauziah, S.Pd.', room: 'Ruang Kelompok B', capacity: 40, male: 20, female: 20 },
 ];
 
 
@@ -80,30 +80,30 @@ export const academicYears = [
   { id: 'TA3', year: '2026/2027', ganjilStart: '01-07-2026', ganjilEnd: '31-12-2026', genapStart: '01-01-2027', genapEnd: '30-06-2027', start: '01-07-2026', end: '30-06-2027', status: 'Aktif', archived: false },
 ];
 
-export const gradeLevels = ['TK', 'Kober'];
+export const gradeLevels = ['Kelompok A - Utsman', 'Kelompok B - Abu Bakar'];
 
 export const schedule = [
-  { id: 'J1', day: 'Senin', time: '07.00–08.30', subject: 'Calistung Dasar', teacher: 'Dra. Siti Maryam, M.Pd.', class: 'Kober', room: 'Ruang Kober' },
-  { id: 'J2', day: 'Senin', time: '08.30–10.00', subject: 'Pendidikan Agama Islam', teacher: 'Ust. Ahmad Fauzi, S.Pd.I.', class: 'Kober', room: 'Ruang Kober' },
-  { id: 'J3', day: 'Selasa', time: '07.00–08.30', subject: 'Bahasa Inggris Anak', teacher: 'Rina Amelia, S.Pd.', class: 'TK', room: 'Ruang TK' },
-  { id: 'J4', day: 'Rabu', time: '07.00–08.30', subject: 'Sains Anak', teacher: 'Budi Santoso, S.Pd.', class: 'TK', room: 'Lab IPA' },
-  { id: 'J5', day: 'Kamis', time: '09.00–10.30', subject: 'Komputer Kids', teacher: 'Fitri Rahmawati, S.Pd.', class: 'TK', room: 'Lab Komputer' },
-  { id: 'J6', day: 'Jumat', time: '07.00–08.30', subject: 'Tahfidz Al-Qur’an', teacher: 'Yusuf Hamdani, S.Ag.', class: 'Kober', room: 'Aula' },
-  { id: 'J7', day: 'Senin', time: '10.00-11.30', subject: 'Sains Anak', teacher: 'Budi Santoso, S.Pd.', class: 'Kober', room: 'Lab IPA' },
-  { id: 'J8', day: 'Selasa', time: '10.00-11.30', subject: 'Komputer Kids', teacher: 'Fitri Rahmawati, S.Pd.', class: 'Kober', room: 'Lab Komputer' },
-  { id: 'J9', day: 'Rabu', time: '09.00-10.30', subject: 'Calistung Dasar', teacher: 'Dra. Siti Maryam, M.Pd.', class: 'TK', room: 'Ruang TK' },
-  { id: 'J10', day: 'Kamis', time: '07.00-08.30', subject: 'Bahasa Anak', teacher: 'Dewi Lestari, S.Pd.', class: 'TK', room: 'Ruang TK' },
-  { id: 'J11', day: 'Jumat', time: '07.00-08.30', subject: 'Tahfidz', teacher: 'Yusuf Hamdani, S.Ag.', class: 'TK', room: 'Aula' },
-  { id: 'J12', day: 'Senin', time: '07.00-08.30', subject: 'Calistung Dasar', teacher: 'Dra. Siti Maryam, M.Pd.', class: 'TK', room: 'Ruang TK' },
-  { id: 'J13', day: 'Selasa', time: '09.00-10.30', subject: 'Sains Anak', teacher: 'Budi Santoso, S.Pd.', class: 'TK', room: 'Lab IPA' },
-  { id: 'J14', day: 'Rabu', time: '07.00-08.30', subject: 'Bahasa Anak', teacher: 'Dewi Lestari, S.Pd.', class: 'TK', room: 'Ruang TK' },
-  { id: 'J15', day: 'Jumat', time: '07.00-08.30', subject: 'Tahfidz', teacher: 'Yusuf Hamdani, S.Ag.', class: 'TK', room: 'Aula' },
+  { id: 'J1', day: 'Senin', time: '07.00–08.30', subject: 'Calistung Dasar', teacher: 'Dra. Siti Maryam, M.Pd.', class: 'Kelompok A - Utsman', room: 'Ruang Kelompok A' },
+  { id: 'J2', day: 'Senin', time: '08.30–10.00', subject: 'Pendidikan Agama Islam', teacher: 'Ust. Ahmad Fauzi, S.Pd.I.', class: 'Kelompok A - Utsman', room: 'Ruang Kelompok A' },
+  { id: 'J3', day: 'Selasa', time: '07.00–08.30', subject: 'Bahasa Inggris Anak', teacher: 'Rina Amelia, S.Pd.', class: 'Kelompok B - Abu Bakar', room: 'Ruang Kelompok B' },
+  { id: 'J4', day: 'Rabu', time: '07.00–08.30', subject: 'Sains Anak', teacher: 'Budi Santoso, S.Pd.', class: 'Kelompok B - Abu Bakar', room: 'Lab IPA' },
+  { id: 'J5', day: 'Kamis', time: '09.00–10.30', subject: 'Komputer Kids', teacher: 'Fitri Rahmawati, S.Pd.', class: 'Kelompok B - Abu Bakar', room: 'Lab Komputer' },
+  { id: 'J6', day: 'Jumat', time: '07.00–08.30', subject: 'Tahfidz Al-Qur’an', teacher: 'Yusuf Hamdani, S.Ag.', class: 'Kelompok A - Utsman', room: 'Aula' },
+  { id: 'J7', day: 'Senin', time: '10.00-11.30', subject: 'Sains Anak', teacher: 'Budi Santoso, S.Pd.', class: 'Kelompok A - Utsman', room: 'Lab IPA' },
+  { id: 'J8', day: 'Selasa', time: '10.00-11.30', subject: 'Komputer Kids', teacher: 'Fitri Rahmawati, S.Pd.', class: 'Kelompok A - Utsman', room: 'Lab Komputer' },
+  { id: 'J9', day: 'Rabu', time: '09.00-10.30', subject: 'Calistung Dasar', teacher: 'Dra. Siti Maryam, M.Pd.', class: 'Kelompok B - Abu Bakar', room: 'Ruang Kelompok B' },
+  { id: 'J10', day: 'Kamis', time: '07.00-08.30', subject: 'Bahasa Anak', teacher: 'Dewi Lestari, S.Pd.', class: 'Kelompok B - Abu Bakar', room: 'Ruang Kelompok B' },
+  { id: 'J11', day: 'Jumat', time: '07.00-08.30', subject: 'Tahfidz', teacher: 'Yusuf Hamdani, S.Ag.', class: 'Kelompok B - Abu Bakar', room: 'Aula' },
+  { id: 'J12', day: 'Senin', time: '07.00-08.30', subject: 'Calistung Dasar', teacher: 'Dra. Siti Maryam, M.Pd.', class: 'Kelompok B - Abu Bakar', room: 'Ruang Kelompok B' },
+  { id: 'J13', day: 'Selasa', time: '09.00-10.30', subject: 'Sains Anak', teacher: 'Budi Santoso, S.Pd.', class: 'Kelompok B - Abu Bakar', room: 'Lab IPA' },
+  { id: 'J14', day: 'Rabu', time: '07.00-08.30', subject: 'Bahasa Anak', teacher: 'Dewi Lestari, S.Pd.', class: 'Kelompok B - Abu Bakar', room: 'Ruang Kelompok B' },
+  { id: 'J15', day: 'Jumat', time: '07.00-08.30', subject: 'Tahfidz', teacher: 'Yusuf Hamdani, S.Ag.', class: 'Kelompok B - Abu Bakar', room: 'Aula' },
 ];
 
 export const studentAttendance = [
-  { id: 'A1', date: '15-12-2026', class: 'Kober', present: 61, sick: 2, excused: 1, absent: 1, percent: 94 },
-  { id: 'A2', date: '15-12-2026', class: 'TK', present: 60, sick: 2, excused: 0, absent: 0, percent: 97 },
-  { id: 'A3', date: '15-12-2026', class: 'TK', present: 58, sick: 1, excused: 1, absent: 0, percent: 97 },
+  { id: 'A1', date: '15-12-2026', class: 'Kelompok A - Utsman', present: 61, sick: 2, excused: 1, absent: 1, percent: 94 },
+  { id: 'A2', date: '15-12-2026', class: 'Kelompok B - Abu Bakar', present: 60, sick: 2, excused: 0, absent: 0, percent: 97 },
+  { id: 'A3', date: '15-12-2026', class: 'Kelompok B - Abu Bakar', present: 58, sick: 1, excused: 1, absent: 0, percent: 97 },
 ];
 
 export const teacherAttendance = [
@@ -124,32 +124,32 @@ export const studentAttendanceDetail = students.map((st, i) => ({
   note: ['Hadir tepat waktu', 'Hadir tepat waktu', 'Surat keterangan orang tua', 'Izin keluarga', 'Hadir tepat waktu'][i % 5],
 }));
 export const grades = [
-  { id: 'N6', nis: '202601004', name: 'Fauzan Hakim Ramadhan', class: 'Kober', subject: 'Nilai Islami', daily: 84, mid: 86, final: 88, total: 86, predikat: 'B' },
-  { id: 'N7', nis: '202601005', name: 'Intan Permata Sari', class: 'Kober', subject: 'Bahasa Inggris Anak', daily: 90, mid: 88, final: 91, total: 90, predikat: 'A' },
-  { id: 'N8', nis: '202601006', name: 'Rizky Ananda Putra', class: 'TK', subject: 'Calistung Dasar', daily: 78, mid: 80, final: 82, total: 80, predikat: 'B' },
-  { id: 'N9', nis: '202601008', name: 'Daffa Alfarizi', class: 'TK', subject: 'Bahasa Anak', daily: 88, mid: 85, final: 87, total: 86, predikat: 'B' },
-  { id: 'N10', nis: '202601009', name: 'Nabila Putri Ayu', class: 'TK', subject: 'Bahasa Inggris Anak', daily: 92, mid: 90, final: 93, total: 92, predikat: 'A' },
-  { id: 'N11', nis: '202601010', name: 'Yusuf Maulana Iqbal', class: 'TK', subject: 'Calistung Dasar', daily: 84, mid: 82, final: 86, total: 84, predikat: 'B' },
-  { id: 'N12', nis: '202601012', name: 'Reza Aditya Nugraha', class: 'TK', subject: 'Sains Anak', daily: 80, mid: 78, final: 83, total: 81, predikat: 'B' },
-  { id: 'N1', nis: '202601001', name: 'Aisyah Nurramadhani', class: 'Kober', subject: 'Calistung Dasar', daily: 88, mid: 90, final: 92, total: 90, predikat: 'A' },
-  { id: 'N2', nis: '202601002', name: 'Bagas Pratama Saputra', class: 'Kober', subject: 'Calistung Dasar', daily: 80, mid: 82, final: 85, total: 82, predikat: 'B' },
-  { id: 'N3', nis: '202601003', name: 'Citra Dewi Lestari', class: 'Kober', subject: 'Bahasa Anak', daily: 92, mid: 89, final: 94, total: 92, predikat: 'A' },
-  { id: 'N4', nis: '202601007', name: 'Salsabila Zahra', class: 'TK', subject: 'Sains Anak', daily: 90, mid: 88, final: 91, total: 90, predikat: 'A' },
-  { id: 'N5', nis: '202601011', name: 'Khansa Nadhira', class: 'TK', subject: 'Bahasa Inggris Anak', daily: 86, mid: 84, final: 88, total: 86, predikat: 'B' },
+  { id: 'N6', nis: '202601004', name: 'Fauzan Hakim Ramadhan', class: 'Kelompok A - Utsman', subject: 'Nilai Islami', daily: 84, mid: 86, final: 88, total: 86, predikat: 'B' },
+  { id: 'N7', nis: '202601005', name: 'Intan Permata Sari', class: 'Kelompok A - Utsman', subject: 'Bahasa Inggris Anak', daily: 90, mid: 88, final: 91, total: 90, predikat: 'A' },
+  { id: 'N8', nis: '202601006', name: 'Rizky Ananda Putra', class: 'Kelompok B - Abu Bakar', subject: 'Calistung Dasar', daily: 78, mid: 80, final: 82, total: 80, predikat: 'B' },
+  { id: 'N9', nis: '202601008', name: 'Daffa Alfarizi', class: 'Kelompok B - Abu Bakar', subject: 'Bahasa Anak', daily: 88, mid: 85, final: 87, total: 86, predikat: 'B' },
+  { id: 'N10', nis: '202601009', name: 'Nabila Putri Ayu', class: 'Kelompok B - Abu Bakar', subject: 'Bahasa Inggris Anak', daily: 92, mid: 90, final: 93, total: 92, predikat: 'A' },
+  { id: 'N11', nis: '202601010', name: 'Yusuf Maulana Iqbal', class: 'Kelompok B - Abu Bakar', subject: 'Calistung Dasar', daily: 84, mid: 82, final: 86, total: 84, predikat: 'B' },
+  { id: 'N12', nis: '202601012', name: 'Reza Aditya Nugraha', class: 'Kelompok B - Abu Bakar', subject: 'Sains Anak', daily: 80, mid: 78, final: 83, total: 81, predikat: 'B' },
+  { id: 'N1', nis: '202601001', name: 'Aisyah Nurramadhani', class: 'Kelompok A - Utsman', subject: 'Calistung Dasar', daily: 88, mid: 90, final: 92, total: 90, predikat: 'A' },
+  { id: 'N2', nis: '202601002', name: 'Bagas Pratama Saputra', class: 'Kelompok A - Utsman', subject: 'Calistung Dasar', daily: 80, mid: 82, final: 85, total: 82, predikat: 'B' },
+  { id: 'N3', nis: '202601003', name: 'Citra Dewi Lestari', class: 'Kelompok A - Utsman', subject: 'Bahasa Anak', daily: 92, mid: 89, final: 94, total: 92, predikat: 'A' },
+  { id: 'N4', nis: '202601007', name: 'Salsabila Zahra', class: 'Kelompok B - Abu Bakar', subject: 'Sains Anak', daily: 90, mid: 88, final: 91, total: 90, predikat: 'A' },
+  { id: 'N5', nis: '202601011', name: 'Khansa Nadhira', class: 'Kelompok B - Abu Bakar', subject: 'Bahasa Inggris Anak', daily: 86, mid: 84, final: 88, total: 86, predikat: 'B' },
 ];
 
 export const reportCards = [
-  { id: 'R5', nis: '202601004', name: 'Fauzan Hakim Ramadhan', class: 'Kober', attendance: '96%', average: 86, rank: 3, status: 'Sudah Terbit' },
-  { id: 'R6', nis: '202601005', name: 'Intan Permata Sari', class: 'Kober', attendance: '99%', average: 90, rank: 2, status: 'Sudah Terbit' },
-  { id: 'R7', nis: '202601006', name: 'Rizky Ananda Putra', class: 'TK', attendance: '94%', average: 80, rank: 5, status: 'Proses' },
-  { id: 'R8', nis: '202601008', name: 'Daffa Alfarizi', class: 'TK', attendance: '97%', average: 86, rank: 3, status: 'Sudah Terbit' },
-  { id: 'R9', nis: '202601009', name: 'Nabila Putri Ayu', class: 'TK', attendance: '99%', average: 92, rank: 2, status: 'Sudah Terbit' },
-  { id: 'R10', nis: '202601010', name: 'Yusuf Maulana Iqbal', class: 'TK', attendance: '95%', average: 84, rank: 3, status: 'Proses' },
-  { id: 'R11', nis: '202601012', name: 'Reza Aditya Nugraha', class: 'TK', attendance: '93%', average: 81, rank: 4, status: 'Sudah Terbit' },
-  { id: 'R1', nis: '202601001', name: 'Aisyah Nurramadhani', class: 'Kober', attendance: '98%', average: 90, rank: 1, status: 'Sudah Terbit' },
-  { id: 'R2', nis: '202601002', name: 'Bagas Pratama Saputra', class: 'Kober', attendance: '95%', average: 82, rank: 4, status: 'Sudah Terbit' },
-  { id: 'R3', nis: '202601007', name: 'Salsabila Zahra', class: 'TK', attendance: '99%', average: 90, rank: 1, status: 'Sudah Terbit' },
-  { id: 'R4', nis: '202601011', name: 'Khansa Nadhira', class: 'TK', attendance: '97%', average: 86, rank: 2, status: 'Proses' },
+  { id: 'R5', nis: '202601004', name: 'Fauzan Hakim Ramadhan', class: 'Kelompok A - Utsman', attendance: '96%', average: 86, rank: 3, status: 'Sudah Terbit' },
+  { id: 'R6', nis: '202601005', name: 'Intan Permata Sari', class: 'Kelompok A - Utsman', attendance: '99%', average: 90, rank: 2, status: 'Sudah Terbit' },
+  { id: 'R7', nis: '202601006', name: 'Rizky Ananda Putra', class: 'Kelompok B - Abu Bakar', attendance: '94%', average: 80, rank: 5, status: 'Proses' },
+  { id: 'R8', nis: '202601008', name: 'Daffa Alfarizi', class: 'Kelompok B - Abu Bakar', attendance: '97%', average: 86, rank: 3, status: 'Sudah Terbit' },
+  { id: 'R9', nis: '202601009', name: 'Nabila Putri Ayu', class: 'Kelompok B - Abu Bakar', attendance: '99%', average: 92, rank: 2, status: 'Sudah Terbit' },
+  { id: 'R10', nis: '202601010', name: 'Yusuf Maulana Iqbal', class: 'Kelompok B - Abu Bakar', attendance: '95%', average: 84, rank: 3, status: 'Proses' },
+  { id: 'R11', nis: '202601012', name: 'Reza Aditya Nugraha', class: 'Kelompok B - Abu Bakar', attendance: '93%', average: 81, rank: 4, status: 'Sudah Terbit' },
+  { id: 'R1', nis: '202601001', name: 'Aisyah Nurramadhani', class: 'Kelompok A - Utsman', attendance: '98%', average: 90, rank: 1, status: 'Sudah Terbit' },
+  { id: 'R2', nis: '202601002', name: 'Bagas Pratama Saputra', class: 'Kelompok A - Utsman', attendance: '95%', average: 82, rank: 4, status: 'Sudah Terbit' },
+  { id: 'R3', nis: '202601007', name: 'Salsabila Zahra', class: 'Kelompok B - Abu Bakar', attendance: '99%', average: 90, rank: 1, status: 'Sudah Terbit' },
+  { id: 'R4', nis: '202601011', name: 'Khansa Nadhira', class: 'Kelompok B - Abu Bakar', attendance: '97%', average: 86, rank: 2, status: 'Proses' },
 ];
 
 export const calendarEvents = [
@@ -176,10 +176,10 @@ export const alumni = [
 ];
 
 export const sppBills = [
-  { id: 'B1', invoice: 'INV-202612-001', student: 'Aisyah Nurramadhani', class: 'Kober', month: 'Desember 2026', amount: 'Rp150.000', due: '10-12-2026', status: 'Lunas' },
-  { id: 'B2', invoice: 'INV-202612-002', student: 'Bagas Pratama Saputra', class: 'Kober', month: 'Desember 2026', amount: 'Rp150.000', due: '10-12-2026', status: 'Belum Lunas' },
-  { id: 'B3', invoice: 'INV-202612-003', student: 'Salsabila Zahra', class: 'TK', month: 'Desember 2026', amount: 'Rp150.000', due: '10-12-2026', status: 'Lunas' },
-  { id: 'B4', invoice: 'INV-202612-004', student: 'Yusuf Maulana Iqbal', class: 'TK', month: 'Desember 2026', amount: 'Rp175.000', due: '10-12-2026', status: 'Jatuh Tempo' },
+  { id: 'B1', invoice: 'INV-202612-001', student: 'Aisyah Nurramadhani', class: 'Kelompok A - Utsman', month: 'Desember 2026', amount: 'Rp150.000', due: '10-12-2026', status: 'Lunas' },
+  { id: 'B2', invoice: 'INV-202612-002', student: 'Bagas Pratama Saputra', class: 'Kelompok A - Utsman', month: 'Desember 2026', amount: 'Rp150.000', due: '10-12-2026', status: 'Belum Lunas' },
+  { id: 'B3', invoice: 'INV-202612-003', student: 'Salsabila Zahra', class: 'Kelompok B - Abu Bakar', month: 'Desember 2026', amount: 'Rp150.000', due: '10-12-2026', status: 'Lunas' },
+  { id: 'B4', invoice: 'INV-202612-004', student: 'Yusuf Maulana Iqbal', class: 'Kelompok B - Abu Bakar', month: 'Desember 2026', amount: 'Rp175.000', due: '10-12-2026', status: 'Jatuh Tempo' },
 ];
 
 export const paymentHistory = [
@@ -214,7 +214,7 @@ export const activities = [
 
 export const notifications = [
   { id: 'NT1', title: 'Tagihan SPP Desember belum lunas', message: 'INV-202612-002 atas nama Bagas Pratama Saputra menunggu pembayaran.', time: '2 jam lalu', read: false, target: 'Orang Tua' },
-  { id: 'NT2', title: 'Rapor semester ganjil terbit', message: 'Rapor Aisyah Nurramadhani (Kober) sudah dapat dilihat orang tua.', time: 'Kemarin', read: false, target: 'Orang Tua' },
+  { id: 'NT2', title: 'Rapor semester ganjil terbit', message: 'Rapor Aisyah Nurramadhani (Kelompok A - Utsman) sudah dapat dilihat orang tua.', time: 'Kemarin', read: false, target: 'Orang Tua' },
   { id: 'NT3', title: 'PPDB gelombang 1 dibuka', message: 'Pendaftaran siswa baru tahun ajaran 2027/2028 resmi dibuka.', time: '3 hari lalu', read: true, target: 'Umum' },
 ];
 

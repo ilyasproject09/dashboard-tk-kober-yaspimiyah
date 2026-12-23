@@ -7,9 +7,9 @@ import { store, crudApi } from '../app/store';
 import { showNotice } from '../app/popupSlice';
 import { Card, LoadingData, PageHeader } from '../components/ui';
 import { dispOf, isoOf, missingAttendanceDates, todayIso } from '../lib/attendance';
-import { students as seedStudents, teachers as seedTeachers, studentAttendance as seedStudentAttendance, studentAttendanceDetail as seedStudentDetail, teacherAttendance as seedTeacherAttendance } from '../data/dummy';
+import { gradeLevels, students as seedStudents, teachers as seedTeachers, studentAttendance as seedStudentAttendance, studentAttendanceDetail as seedStudentDetail, teacherAttendance as seedTeacherAttendance } from '../data/dummy';
 
-const CLASS_OPTIONS = ['TK', 'Kober'];
+const CLASS_OPTIONS = gradeLevels;
 
 // Bunyi "tit" singkat saat scan absensi berhasil.
 let audioCtxRef = null;
@@ -44,7 +44,7 @@ export default function ScanAbsensiPage() {
   const { rows: teacherAttendance, loading: loadingTeacherAttendance } = useCollection('teacherAttendance', seedTeacherAttendance);
 
   const [target, setTarget] = useState('siswa'); // siswa | guru
-  const [kelas, setKelas] = useState('TK');
+  const [kelas, setKelas] = useState(gradeLevels[0]);
   const [date, setDate] = useState(todayIso());
   const [deviceId, setDeviceId] = useState('');
   const [mode, setMode] = useState('camera'); // camera | usb | manual

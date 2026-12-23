@@ -1,14 +1,15 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useCollection } from '../lib/crud';
 import {
   academicYears as seedYears, classes as seedClasses, gradeLevels,
   students as seedStudents, teachers as seedTeachers,
 } from '../data/dummy';
 import { dateInRange, isoOf, yearEndInfo } from '../lib/attendance';
-import { archiveAcademicYear } from '../lib/crud';
+import { archiveAcademicYear, importStudents } from '../lib/crud';
+import { downloadStudentTemplate, parseStudentExcel } from '../lib/studentExcel';
 import { store, crudApi, withGlobalLoading } from '../app/store';
 import { confirmWithStore, showNotice } from '../app/popupSlice';
-import { Eye, EyeOff, Lock } from 'lucide-react';
+import { Download, Eye, EyeOff, Loader2, Lock, Upload } from 'lucide-react';
 import { Badge, Card, DataTable, PageHeader } from '../components/ui';
 
 function PasswordCell({ password }) {
@@ -56,24 +57,24 @@ function SummaryCards({ items }) {
   );
 }
 
-const genderLabel = (v) => (v === 'L' ? 'Laki-laki' : 'Perempuan');
+const genderLabel = (v) => (v === 'L' ? 'Laki-laki' : v === 'P' ? 'Perempuan' : '-');
 const statusOptions = ['Aktif', 'Nonaktif', 'Lulus', 'Selesai'];
 
 const studentFields = [
   { key: 'name', label: 'Nama Siswa', required: true },
-  { key: 'nis', label: 'NIS', required: true },
+  { key: 'nis', label: 'NIS' },
   { key: 'nisn', label: 'NISN' },
-  { key: 'class', label: 'Kelas', type: 'select', options: gradeLevels, required: true },
-  { key: 'gender', label: 'Jenis Kelamin', type: 'select', options: ['Laki-laki', 'Perempuan'], required: true },
+  { key: 'class', label: 'Kelas', type: 'select', options: gradeLevels },
+  { key: 'gender', label: 'Jenis Kelamin', type: 'select', options: ['Laki-laki', 'Perempuan'] },
   { key: 'birthPlace', label: 'Tempat Lahir' },
   { key: 'birth', label: 'Tanggal Lahir', type: 'dateScroll' },
-  { key: 'address', label: 'Alamat', full: true, required: true },
-  { key: 'parent', label: 'Nama Orang Tua / Wali', required: true },
-  { key: 'parentPhone', label: 'No. Telepon Wali', type: 'tel', required: true, placeholder: '08xxxxxxxxxx' },
+  { key: 'address', label: 'Alamat', full: true },
+  { key: 'parent', label: 'Nama Orang Tua / Wali' },
+  { key: 'parentPhone', label: 'No. Telepon Wali', type: 'tel', placeholder: '08xxxxxxxxxx' },
   { key: 'status', label: 'Status', type: 'select', options: statusOptions },
 ];
 
-const normStudent = (r) => ({ ...r, gender: r.gender === 'Laki-laki' ? 'L' : r.gender === 'Perempuan' ? 'P' : (r.gender || 'L') });
+const normStudent = (r) => ({ ...r, gender: r.gender === 'Laki-laki' ? 'L' : r.gender === 'Perempuan' ? 'P' : (r.gender || '') });
 
 export function StudentsPage() {
   const { rows: allStudents, add, update, remove, loading: loadingStudents, saving: savingStudents } = useCollection('students', seedStudents);
@@ -87,7 +88,7 @@ export function StudentsPage() {
     () => (hasNoClass ? [...classOptions, 'Tanpa Kelas'] : classOptions),
     [classOptions, hasNoClass]
   );
-  const [kelas, setKelas] = useState('TK');
+  const [kelas, setKelas] = useState(gradeLevels[0]);
   const [selected, setSelected] = useState(null);
   const [gender, setGender] = useState('Semua');
   const activeKelas = classNames.includes(kelas) ? kelas : (classNames[0] || kelas);
@@ -102,11 +103,63 @@ export function StudentsPage() {
   );
   const male = rows.filter((r) => r.gender === 'L').length;
   const female = rows.filter((r) => r.gender === 'P').length;
+  const fileRef = useRef(null);
+  const [importing, setImporting] = useState(false);
+
+  const importExcel = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    let parsed;
+    try {
+      parsed = await parseStudentExcel(file);
+    } catch (err) {
+      store.dispatch(showNotice({ kind: 'error', title: 'Gagal Membaca File', message: String(err.message || err) }));
+      return;
+    }
+    const ok = await confirmWithStore(store, {
+      title: 'Import Data Siswa',
+      message: `Import ${parsed.rows.length} siswa dari file "${file.name}" ke kelas yang tertulis di file?`,
+      confirmLabel: 'Ya, Import',
+    });
+    if (!ok) return;
+    setImporting(true);
+    try {
+      const res = await importStudents(parsed.rows);
+      const allErrors = [...parsed.errors, ...res.errors].slice(0, 5);
+      const more = parsed.errors.length + res.errors.length - allErrors.length;
+      const lines = [`${res.saved} siswa berhasil diimport.`];
+      if (parsed.errors.length + res.errors.length > 0) {
+        lines.push(`${parsed.errors.length + res.errors.length} baris dilewati:`);
+        lines.push(...allErrors);
+        if (more > 0) lines.push(`... dan ${more} baris lain.`);
+      }
+      store.dispatch(showNotice({
+        kind: res.saved > 0 ? 'success' : 'error',
+        title: res.saved > 0 ? 'Import Selesai' : 'Import Gagal',
+        message: lines.join('\n'),
+      }));
+      store.dispatch(crudApi.util.invalidateTags([{ type: 'Collection', id: 'students' }]));
+    } catch (err) {
+      store.dispatch(showNotice({ kind: 'error', title: 'Import Gagal', message: String(err.message || err) }));
+    } finally {
+      setImporting(false);
+    }
+  };
 
   return (
     <div>
             <PageHeader title={'Data Siswa ' + activeKelas} subtitle={'Siswa ' + activeKelas + ' · 2026/2027'} actionLabel="Tambah Siswa" onAction={() => document.getElementById('btn-students-add')?.click()} />
 
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        <button type="button" disabled={importing} onClick={() => downloadStudentTemplate(classOptions[0] || '')} className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-semibold text-[#0c4a6e] ring-1 ring-[#e0f2fe] hover:bg-[#f0f9ff] disabled:opacity-60">
+          <Download size={15} /> Unduh Template Excel
+        </button>
+        <button type="button" disabled={importing} onClick={() => fileRef.current?.click()} className="inline-flex items-center gap-1.5 rounded-full bg-[#0c4a6e] px-4 py-2 text-sm font-semibold text-white hover:bg-[#075985] disabled:opacity-60">
+          {importing ? <Loader2 size={15} className="animate-spin" /> : <Upload size={15} />} {importing ? 'Mengimport...' : 'Upload Excel'}
+        </button>
+        <input ref={fileRef} type="file" accept=".xlsx,.xls" className="hidden" onChange={importExcel} />
+      </div>
       <ClassFilter value={activeKelas} options={classNames} onChange={(g) => { setKelas(g); setSelected(null); }} />
       <SummaryCards items={[
         { label: 'Jumlah siswa ' + activeKelas, value: rows.length + ' siswa' },
@@ -129,7 +182,7 @@ export function StudentsPage() {
         addLabel="Tambah Siswa"
         addButtonId="btn-students-add"
         fields={fields}
-        onAdd={(v) => add(normStudent({ ...v, class: v.class || activeKelas }))}
+        onAdd={(v) => add(normStudent({ ...v, class: v.class || (activeKelas === 'Tanpa Kelas' ? '' : activeKelas) }))}
         onEdit={(id, v) => update(id, normStudent(v))}
         onDelete={remove}
         columns={[

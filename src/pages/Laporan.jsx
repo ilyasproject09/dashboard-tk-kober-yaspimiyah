@@ -5,6 +5,7 @@ import {
   academicYears as seedYears, grades as seedGrades, studentAttendance as seedAttendance,
   studentAttendanceDetail as seedAttendanceDetail,
   students as seedStudents, teacherAttendance as seedTeacherAttendance, teachers as seedTeachers,
+  gradeLevels,
 } from '../data/dummy';
 import { Badge, Card, DataTable, PageHeader } from '../components/ui';
 import { downloadStudentAttendancePdf } from '../lib/studentPdf';
@@ -55,11 +56,12 @@ export default function Laporan() {
         .filter((r) => r.class === cls && (() => { const iso = isoOf(r.date); return iso && iso >= start && iso <= today; })())
         .sort((a, b) => isoOf(b.date).localeCompare(isoOf(a.date)) || String(a.name).localeCompare(String(b.name)));
     };
-    const attendanceReports = ['TK', 'Kober'].flatMap((cls) => [
+    const clsSlug = (cls) => cls.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    const attendanceReports = gradeLevels.flatMap((cls) => [
       {
         name: `Unduh Riwayat Absensi Siswa ${cls}`,
         desc: `Riwayat absensi siswa ${cls} 30 hari terakhir dalam bentuk PDF`,
-        filename: `riwayat-absensi-siswa-${cls.toLowerCase()}-30-hari.pdf`,
+        filename: `riwayat-absensi-siswa-${clsSlug(cls)}-30-hari.pdf`,
         pdf: 'student',
         className: cls,
         columns: detailColumns,
@@ -70,7 +72,7 @@ export default function Laporan() {
       {
         name: `Laporan Absensi Siswa ${cls}`,
         desc: `Rekap kehadiran siswa ${cls}`,
-        filename: `laporan-absensi-siswa-${cls.toLowerCase()}.csv`,
+        filename: `laporan-absensi-siswa-${clsSlug(cls)}.csv`,
         columns: [{ key: 'date', label: 'Tanggal' }, { key: 'class', label: 'Kelas' }, { key: 'present', label: 'Hadir' }, { key: 'sick', label: 'Sakit' }, { key: 'excused', label: 'Izin' }, { key: 'absent', label: 'Alpa' }, { key: 'percent', label: 'Kehadiran %' }],
         rows: attendance.filter((r) => r.class === cls),
       },
@@ -114,7 +116,7 @@ export default function Laporan() {
     {
       name: 'Laporan Kelas', desc: 'Ringkasan wali kelas dari data siswa', filename: 'laporan-kelas.csv',
       columns: [{ key: 'name', label: 'Kelas' }, { key: 'total', label: 'Jumlah Siswa' }, { key: 'male', label: 'Laki-laki' }, { key: 'female', label: 'Perempuan' }],
-      rows: ['TK', 'Kober'].map((c) => ({
+      rows: gradeLevels.map((c) => ({
         name: c,
         total: students.filter((s) => s.class === c).length,
         male: students.filter((s) => s.class === c && s.gender === 'L').length,

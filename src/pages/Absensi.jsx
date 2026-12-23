@@ -5,14 +5,14 @@ import { useSaveAttendanceMutation, useDeleteAttendanceMutation } from '../app/s
 import { store } from '../app/store';
 import { confirmWithStore, showNotice } from '../app/popupSlice';
 import {
-  students as seedStudents, studentAttendance as seedStudentAttendance,
+  gradeLevels, students as seedStudents, studentAttendance as seedStudentAttendance,
   studentAttendanceDetail as seedStudentDetail, teachers as seedTeachers,
   teacherAttendance as seedTeacherAttendance,
 } from '../data/dummy';
 import { Card, LoadingData, PageHeader } from '../components/ui';
 import { dispOf, isoOf, missingAttendanceDates, todayIso } from '../lib/attendance';
 
-const CLASS_OPTIONS = ['TK', 'Kober'];
+const CLASS_OPTIONS = gradeLevels;
 const STATUS_OPTIONS = ['Hadir', 'Sakit', 'Izin', 'Alpa'];
 const statusTone = {
   Hadir: 'border-emerald-200 bg-emerald-50 text-emerald-700',
@@ -84,7 +84,7 @@ export function AbsensiSiswaPage() {
   const { rows: summaries, loading: loadingSummary } = useCollection('studentAttendance', seedStudentAttendance);
   const { rows: details, loading: loadingDetail } = useCollection('studentAttendanceDetail', seedStudentDetail);
   const { saving, run } = useAttendanceSaver();
-  const [kelas, setKelas] = useState('TK');
+  const [kelas, setKelas] = useState(gradeLevels[0]);
   const [date, setDate] = useState(todayIso());
   const [marks, setMarks] = useState({});
 

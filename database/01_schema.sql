@@ -56,8 +56,8 @@ create table if not exists public.teachers (
 
 create table if not exists public.classes (
   id uuid primary key default gen_random_uuid(),
-  name text not null unique check (name in ('TK', 'Kober')),
-  level text check (level is null or level in ('TK', 'Kober')),
+  name text not null unique check (name in ('Kelompok A - Utsman', 'Kelompok B - Abu Bakar')),
+  level text check (level is null or level in ('Kelompok A - Utsman', 'Kelompok B - Abu Bakar')),
   room text,
   capacity integer check (capacity is null or capacity >= 0),
   homeroom_teacher_id uuid references public.teachers(id) on delete set null,

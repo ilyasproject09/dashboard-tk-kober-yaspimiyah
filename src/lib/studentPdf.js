@@ -1,6 +1,7 @@
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { isoOf, dispOf, todayIso } from './attendance';
+import { gradeLevels } from '../data/dummy';
 
 const pad = (n) => String(n).padStart(2, '0');
 
@@ -90,8 +91,7 @@ export function downloadStudentAttendancePdf({ details = [], summary = [], class
 
   const dayCount = new Set((useDetail ? detailRows : summaryRows).map((r) => isoOf(r.date))).size;
   const studentCount = new Set(detailRows.map((r) => r.nis || r.name)).size;
-  const tkRows = detailRows.filter((r) => r.class === 'TK');
-  const koberRows = detailRows.filter((r) => r.class === 'Kober');
+  const rowsByClass = gradeLevels.map((cls) => [cls, detailRows.filter((r) => r.class === cls)]);
 
   const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
   const pageWidth = doc.internal.pageSize.getWidth();
@@ -179,10 +179,10 @@ export function downloadStudentAttendancePdf({ details = [], summary = [], class
     if (className) {
       notes.push(`Kelas ${className}: Hadir ${stats.Hadir}, Sakit ${stats.Sakit}, Izin ${stats.Izin}, Alpa ${stats.Alpa} (kehadiran ${stats.percent}%).`);
     } else {
-      const tk = countStatus(tkRows);
-      const kober = countStatus(koberRows);
-      notes.push(`Kelas TK: Hadir ${tk.Hadir}, Sakit ${tk.Sakit}, Izin ${tk.Izin}, Alpa ${tk.Alpa} (kehadiran ${tk.percent}%).`);
-      notes.push(`Kelas Kober: Hadir ${kober.Hadir}, Sakit ${kober.Sakit}, Izin ${kober.Izin}, Alpa ${kober.Alpa} (kehadiran ${kober.percent}%).`);
+      for (const [cls, clsRows] of rowsByClass) {
+        const st = countStatus(clsRows);
+        notes.push(`Kelas ${cls}: Hadir ${st.Hadir}, Sakit ${st.Sakit}, Izin ${st.Izin}, Alpa ${st.Alpa} (kehadiran ${st.percent}%).`);
+      }
     }
   } else if (rows.length) {
     notes.push('Data per siswa belum tersedia, sehingga laporan memakai rekap absensi per tanggal dan kelas.');
@@ -217,5 +217,6 @@ export function downloadStudentAttendancePdf({ details = [], summary = [], class
     doc.text('TK Kober Yaspimiyah - Sistem Informasi Sekolah', margin, pageHeight - 6);
   }
 
-  doc.save(`riwayat-absensi-siswa${className ? `-${className.toLowerCase()}` : ''}-30-hari.pdf`);
+  const clsSlug = className ? `-${className.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')}` : '';
+  doc.save(`riwayat-absensi-siswa${clsSlug}-30-hari.pdf`);
 }

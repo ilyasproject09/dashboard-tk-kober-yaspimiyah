@@ -1,4 +1,5 @@
 import { supabase } from './supabase';
+import { gradeLevels } from '../data/dummy';
 
 export async function getDevMode() {
   try {
@@ -162,17 +163,17 @@ const COLLECTIONS = {
       status: r.status || 'Aktif',
     }),
     write: (v, lk) => {
-      const parentName = String(v.parent || '').trim();
-      const parentPhone = String(v.parentPhone || v.phone || '').trim();
-      const address = String(v.address || '').trim();
-      if (!parentName) throw new Error('Nama orang tua / wali tidak boleh kosong.');
-      if (!parentPhone) throw new Error('No. telepon wali tidak boleh kosong.');
-      if (!address) throw new Error('Alamat tidak boleh kosong.');
+      const name = String(v.name || '').trim();
+      if (!name) throw new Error('Nama siswa wajib diisi.');
+      // Kolom lain opsional; bisa dilengkapi lewat edit data.
+      const className = String(v.class || '').trim();
+      const text = (x) => String(x ?? '').trim() || null;
       return {
-      name: v.name || '', nis: v.nis || null, nisn: v.nisn || null,
-      class_id: needClass(v, lk), gender: normGender(v.gender),
-      birth_place: v.birthPlace || null, birth_date: isoDate(v.birth),
-      address, parent_name: parentName, parent_phone: parentPhone, status: v.status || 'Aktif',
+      name, nis: text(v.nis), nisn: text(v.nisn),
+      class_id: className ? needClass(v, lk) : null, gender: normGender(v.gender),
+      birth_place: text(v.birthPlace), birth_date: isoDate(v.birth),
+      address: text(v.address), parent_name: text(v.parent),
+      parent_phone: text(v.parentPhone || v.phone), status: v.status || 'Aktif',
       };
     },
   },
@@ -186,8 +187,8 @@ const COLLECTIONS = {
     }),
     write: (v, lk) => {
       const namaKelas = String(v.name || '').trim();
-      if (!['TK', 'Kober'].includes(namaKelas)) {
-        throw new Error('Nama kelas hanya boleh TK atau Kober.');
+      if (!gradeLevels.includes(namaKelas)) {
+        throw new Error(`Nama kelas hanya boleh ${gradeLevels.join(' atau ')}.`);
       }
       return {
       name: namaKelas, level: namaKelas, room: v.room || null,
@@ -697,6 +698,36 @@ export async function saveRow(key, id, values) {
   if (key === 'teachers') await syncTeacherHomeroom(res.data.id, values, lk);
 }
 
+// Impor siswa dari Excel sekaligus. Baris yang gagal dilewati dan dilaporkan.
+export async function importStudents(rows) {
+  await blockIfDevMode();
+  const lk = await getLookups();
+  const existingNis = new Set((lk.students || []).map((s) => String(s.nis || '').trim()).filter(Boolean));
+  const payload = [];
+  const errors = [];
+  for (const item of rows) {
+    const { rowNo, data } = item;
+    const nis = String(data.nis || '').trim();
+    try {
+      if (nis && existingNis.has(nis)) throw new Error(`NIS ${nis} sudah terdaftar.`);
+      const w = COLLECTIONS.students.write(data, lk);
+      if (String(data.gender || '').trim() && !w.gender) throw new Error('Jenis Kelamin harus Laki-laki atau Perempuan.');
+      if (!['Aktif', 'Nonaktif', 'Lulus', 'Selesai'].includes(w.status)) {
+        throw new Error('Status harus Aktif, Nonaktif, Lulus, atau Selesai.');
+      }
+      if (nis) existingNis.add(nis);
+      payload.push(w);
+    } catch (e) {
+      errors.push(`Baris ${rowNo}: ${e.message || e}`);
+    }
+  }
+  if (payload.length) {
+    const { error } = await supabase.from('students').insert(payload);
+    if (error) throw error;
+  }
+  return { saved: payload.length, errors };
+}
+
 export async function deleteRow(key, id) {
   await blockIfDevMode();
   if (key === 'users') {
@@ -819,7 +850,7 @@ export async function archiveAcademicYear(yearId) {
 }
 
 // Tabel yang dikosongkan saat reset data. Akun login (profiles), role, dan
-// kelas bawaan (TK, Kober) tidak ikut dihapus.
+// kelas bawaan (Kelompok A, Kelompok B) tidak ikut dihapus.
 const RESET_TABLES = [
   'student_attendance_detail', 'student_attendance', 'teacher_attendance',
   'grades', 'report_cards', 'announcements', 'news', 'activities',

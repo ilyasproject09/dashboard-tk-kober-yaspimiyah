@@ -60,7 +60,7 @@ export function StudentAttendancePage() {
   const [removeAttendance, removeState] = useDeleteAttendanceMutation();
   const [editAttendance, editState] = useEditAttendanceMutation();
   const [editDetail, setEditDetail] = useState(null);
-  const [kelas, setKelas] = useState('TK');
+  const [kelas, setKelas] = useState(gradeLevels[0]);
   const [yearId, setYearId] = useState('');
   const selectedYear = years.find((y) => y.id === yearId) || years.find((y) => y.status === 'Aktif') || years[0] || null;
   const yearText = selectedYear?.year || '';
@@ -288,7 +288,7 @@ export function TeacherAttendancePage() {
 export function GradesPage() {
   const { rows: all, add, update, remove, loading: loadingGrades, saving: savingGrades } = useCollection('grades', seedGrades);
   const { rows: years } = useCollection('academicYears', seedYears);
-  const [kelas, setKelas] = useState('TK');
+  const [kelas, setKelas] = useState(gradeLevels[0]);
   const [yearId, setYearId] = useState('');
   const selectedYear = years.find((y) => y.id === yearId) || years.find((y) => y.status === 'Aktif') || years[0] || null;
   const yearText = selectedYear?.year || '';
@@ -347,7 +347,7 @@ export function GradesPage() {
 export function ReportCardsPage() {
   const { rows: all, add, update, remove, loading: loadingReportCards, saving: savingReportCards } = useCollection('reportCards', seedReports);
   const { rows: years } = useCollection('academicYears', seedYears);
-  const [kelas, setKelas] = useState('TK');
+  const [kelas, setKelas] = useState(gradeLevels[0]);
   const [yearId, setYearId] = useState('');
   const selectedYear = years.find((y) => y.id === yearId) || years.find((y) => y.status === 'Aktif') || years[0] || null;
   const yearText = selectedYear?.year || '';

@@ -1,3 +1,5 @@
+import { gradeLevels } from '../data/dummy';
+
 const pad = (n) => String(n).padStart(2, '0');
 
 // Ubah tanggal DD-MM-YYYY atau YYYY-MM-DD menjadi YYYY-MM-DD.
@@ -92,7 +94,7 @@ export function missingAttendanceDates({ studentAttendance = [], teacherAttendan
     const iso = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
     if (range && (iso < range.start || iso > range.end)) continue;
     const missing = [];
-    for (const cls of ['TK', 'Kober']) {
+    for (const cls of gradeLevels) {
       if (!studentAttendance.some((r) => isoOf(r.date) === iso && r.class === cls)) {
         missing.push({ kind: 'student', class: cls, label: 'Absensi ' + cls });
       }

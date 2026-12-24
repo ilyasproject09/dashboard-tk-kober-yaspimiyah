@@ -7,9 +7,7 @@ import { store, crudApi } from '../app/store';
 import { showNotice } from '../app/popupSlice';
 import { Card, LoadingData, PageHeader } from '../components/ui';
 import { dispOf, isoOf, missingAttendanceDates, todayIso } from '../lib/attendance';
-import { gradeLevels, students as seedStudents, teachers as seedTeachers, studentAttendance as seedStudentAttendance, studentAttendanceDetail as seedStudentDetail, teacherAttendance as seedTeacherAttendance } from '../data/dummy';
-
-const CLASS_OPTIONS = gradeLevels;
+import { students as seedStudents, teachers as seedTeachers, studentAttendance as seedStudentAttendance, studentAttendanceDetail as seedStudentDetail, teacherAttendance as seedTeacherAttendance } from '../data/dummy';
 
 // Bunyi "tit" singkat saat scan absensi berhasil.
 let audioCtxRef = null;
@@ -42,9 +40,12 @@ export default function ScanAbsensiPage() {
   const { rows: summaries, loading: loadingSummary } = useCollection('studentAttendance', seedStudentAttendance);
   const { rows: details, loading: loadingDetail } = useCollection('studentAttendanceDetail', seedStudentDetail);
   const { rows: teacherAttendance, loading: loadingTeacherAttendance } = useCollection('teacherAttendance', seedTeacherAttendance);
+  const { rows: classes } = useCollection('classes', []);
+  const classOptions = useMemo(() => classes.map((c) => c.name).filter(Boolean), [classes]);
 
   const [target, setTarget] = useState('siswa'); // siswa | guru
-  const [kelas, setKelas] = useState(gradeLevels[0]);
+  const [selectedKelas, setKelas] = useState('');
+  const kelas = classOptions.includes(selectedKelas) ? selectedKelas : (classOptions[0] || '');
   const [date, setDate] = useState(todayIso());
   const [deviceId, setDeviceId] = useState('');
   const [mode, setMode] = useState('camera'); // camera | usb | manual
@@ -60,14 +61,14 @@ export default function ScanAbsensiPage() {
 
   const missing = useMemo(() => {
     if (target === 'siswa') {
-      return missingAttendanceDates({ studentAttendance: summaries, teacherAttendance: [] })
+      return missingAttendanceDates({ studentAttendance: summaries, teacherAttendance: [], classes })
         .filter((it) => it.missing.some((m) => m.kind === 'student'))
         .map((it) => ({ ...it, missing: it.missing.filter((m) => m.kind === 'student') }));
     }
-    return missingAttendanceDates({ studentAttendance: [], teacherAttendance })
+    return missingAttendanceDates({ studentAttendance: [], teacherAttendance, classes })
       .filter((it) => it.missing.some((m) => m.kind === 'teacher'))
       .map((it) => ({ ...it, missing: it.missing.filter((m) => m.kind === 'teacher') }));
-  }, [summaries, teacherAttendance, target]);
+  }, [summaries, teacherAttendance, classes, target]);
 
   const warning7 = useMemo(() => {
     const d = new Date(date + 'T00:00:00');
@@ -194,7 +195,8 @@ export default function ScanAbsensiPage() {
                 <label className="block">
                   <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-[#0369a1]">Kelas</span>
                   <select value={kelas} onChange={(e) => setKelas(e.target.value)} className="rounded border border-[#e0f2fe] bg-[#f0f9ff] px-3 py-2 text-[13px] text-[#0c4a6e]">
-                    {CLASS_OPTIONS.map((g) => <option key={g} value={g}>{g}</option>)}
+                    {classOptions.length === 0 && <option value="">Belum ada kelas</option>}
+                    {classOptions.map((g) => <option key={g} value={g}>{g}</option>)}
                   </select>
                 </label>
               )}

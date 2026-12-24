@@ -5,7 +5,6 @@ import {
   academicYears as seedYears, grades as seedGrades, studentAttendance as seedAttendance,
   studentAttendanceDetail as seedAttendanceDetail,
   students as seedStudents, teacherAttendance as seedTeacherAttendance, teachers as seedTeachers,
-  gradeLevels,
 } from '../data/dummy';
 import { Badge, Card, DataTable, PageHeader } from '../components/ui';
 import { downloadStudentAttendancePdf } from '../lib/studentPdf';
@@ -23,6 +22,8 @@ export default function Laporan() {
   const { rows: teacherAttendance, loading: loadingTeacherAttendance, saving: savingTeacherAttendance } = useCollection('teacherAttendance', seedTeacherAttendance);
   const { rows: grades, loading: loadingGrades, saving: savingGrades } = useCollection('grades', seedGrades);
   const { rows: years } = useCollection('academicYears', seedYears);
+  const { rows: classes } = useCollection('classes', []);
+  const classNames = useMemo(() => classes.map((c) => c.name).filter(Boolean), [classes]);
 
   const loadingAny = loadingStudents || loadingTeachers || loadingAttendance || loadingAttendanceDetail || loadingTeacherAttendance || loadingGrades;
   const [active, setActive] = useState(0);
@@ -57,7 +58,7 @@ export default function Laporan() {
         .sort((a, b) => isoOf(b.date).localeCompare(isoOf(a.date)) || String(a.name).localeCompare(String(b.name)));
     };
     const clsSlug = (cls) => cls.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-    const attendanceReports = gradeLevels.flatMap((cls) => [
+    const attendanceReports = classNames.flatMap((cls) => [
       {
         name: `Unduh Riwayat Absensi Siswa ${cls}`,
         desc: `Riwayat absensi siswa ${cls} 30 hari terakhir dalam bentuk PDF`,
@@ -116,7 +117,7 @@ export default function Laporan() {
     {
       name: 'Laporan Kelas', desc: 'Ringkasan wali kelas dari data siswa', filename: 'laporan-kelas.csv',
       columns: [{ key: 'name', label: 'Kelas' }, { key: 'total', label: 'Jumlah Siswa' }, { key: 'male', label: 'Laki-laki' }, { key: 'female', label: 'Perempuan' }],
-      rows: gradeLevels.map((c) => ({
+      rows: classNames.map((c) => ({
         name: c,
         total: students.filter((s) => s.class === c).length,
         male: students.filter((s) => s.class === c && s.gender === 'L').length,
@@ -130,7 +131,7 @@ export default function Laporan() {
     },
     ];
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [students, teachers, attendance, attendanceDetail, teacherAttendance, grades, semester, yearText, range?.start, range?.end]);
+  }, [students, teachers, attendance, attendanceDetail, teacherAttendance, grades, classNames, semester, yearText, range?.start, range?.end]);
 
   const current = reports[active];
   const download = (r) => {

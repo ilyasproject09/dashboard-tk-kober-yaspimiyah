@@ -32,7 +32,7 @@ export const crudApi = createApi({
       },
       invalidatesTags: (result, error, arg) => {
         const tags = [{ type: 'Collection', id: arg.key }];
-        if (arg.key === 'students') tags.push({ type: 'Collection', id: 'parents' });
+        if (arg.key === 'students') tags.push({ type: 'Collection', id: 'parents' }, { type: 'Collection', id: 'classes' });
         return tags;
       },
     }),
@@ -83,7 +83,7 @@ export const crudApi = createApi({
       },
       invalidatesTags: (result, error, arg) => {
         const tags = [{ type: 'Collection', id: arg.key }];
-        if (arg.key === 'students') tags.push({ type: 'Collection', id: 'parents' });
+        if (arg.key === 'students') tags.push({ type: 'Collection', id: 'parents' }, { type: 'Collection', id: 'classes' });
         return tags;
       },
     }),

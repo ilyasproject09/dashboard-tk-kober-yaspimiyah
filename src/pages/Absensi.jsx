@@ -5,14 +5,13 @@ import { useSaveAttendanceMutation, useDeleteAttendanceMutation } from '../app/s
 import { store } from '../app/store';
 import { confirmWithStore, showNotice } from '../app/popupSlice';
 import {
-  gradeLevels, students as seedStudents, studentAttendance as seedStudentAttendance,
+  students as seedStudents, studentAttendance as seedStudentAttendance,
   studentAttendanceDetail as seedStudentDetail, teachers as seedTeachers,
   teacherAttendance as seedTeacherAttendance,
 } from '../data/dummy';
 import { Card, LoadingData, PageHeader } from '../components/ui';
 import { dispOf, isoOf, missingAttendanceDates, todayIso } from '../lib/attendance';
 
-const CLASS_OPTIONS = gradeLevels;
 const STATUS_OPTIONS = ['Hadir', 'Sakit', 'Izin', 'Alpa'];
 const statusTone = {
   Hadir: 'border-emerald-200 bg-emerald-50 text-emerald-700',
@@ -48,11 +47,12 @@ function useAttendanceSaver() {
   return { saving, run, hapus };
 }
 
-function ClassFilter({ value, onChange }) {
+function ClassFilter({ value, onChange, options = [] }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
       <span className="text-xs font-semibold uppercase tracking-wide text-[#0369a1]">Kelas</span>
-      {CLASS_OPTIONS.map((g) => (
+      {options.length === 0 && <span className="text-xs font-semibold text-[#6b7f8c]">Belum ada kelas. Tambahkan siswa dengan kelas terlebih dahulu.</span>}
+      {options.map((g) => (
         <button key={g} type="button" onClick={() => onChange(g)} className={value === g ? 'rounded-full bg-[#0ea5e9] px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-sky-600/25' : 'rounded-full bg-white px-4 py-2 text-sm font-semibold text-[#0c4a6e] ring-1 ring-[#e0f2fe] hover:bg-[#f0f9ff]'}>
           {g}
         </button>
@@ -83,8 +83,11 @@ export function AbsensiSiswaPage() {
   const { rows: students, loading: loadingStudents } = useCollection('students', seedStudents);
   const { rows: summaries, loading: loadingSummary } = useCollection('studentAttendance', seedStudentAttendance);
   const { rows: details, loading: loadingDetail } = useCollection('studentAttendanceDetail', seedStudentDetail);
+  const { rows: classes } = useCollection('classes', []);
   const { saving, run } = useAttendanceSaver();
-  const [kelas, setKelas] = useState(gradeLevels[0]);
+  const classOptions = useMemo(() => classes.map((c) => c.name).filter(Boolean), [classes]);
+  const [selectedKelas, setKelas] = useState('');
+  const kelas = classOptions.includes(selectedKelas) ? selectedKelas : (classOptions[0] || '');
   const [date, setDate] = useState(todayIso());
   const [marks, setMarks] = useState({});
 
@@ -106,10 +109,10 @@ export function AbsensiSiswaPage() {
   }, [classStudents, existingDetails]);
 
   const missing = useMemo(
-    () => missingAttendanceDates({ studentAttendance: summaries, teacherAttendance: [] })
+    () => missingAttendanceDates({ studentAttendance: summaries, teacherAttendance: [], classes })
       .filter((it) => it.missing.some((m) => m.kind === 'student'))
       .map((it) => ({ ...it, missing: it.missing.filter((m) => m.kind === 'student') })),
-    [summaries],
+    [summaries, classes],
   );
 
   const setMark = (id, patch) => setMarks((prev) => ({ ...prev, [id]: { ...(prev[id] || { status: 'Alpa', note: '' }), ...patch } }));
@@ -143,7 +146,7 @@ export function AbsensiSiswaPage() {
         <div className="min-w-0 space-y-2.5 sm:space-y-4 lg:col-span-2">
           <Card>
             <div className="flex flex-wrap items-end justify-between gap-3">
-              <ClassFilter value={kelas} onChange={setKelas} />
+              <ClassFilter value={kelas} onChange={setKelas} options={classOptions} />
               <label className="block">
                 <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-[#0369a1]">Tanggal</span>
                 <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={inputCls} />
@@ -228,6 +231,7 @@ export function AbsensiSiswaPage() {
 export function AbsensiGuruPage() {
   const { rows: teachers, loading: loadingTeachers } = useCollection('teachers', seedTeachers);
   const { rows: attendance, loading: loadingAttendance } = useCollection('teacherAttendance', seedTeacherAttendance);
+  const { rows: classes } = useCollection('classes', []);
   const { saving, run, hapus } = useAttendanceSaver();
   const [date, setDate] = useState(todayIso());
   const [marks, setMarks] = useState({});
@@ -251,10 +255,10 @@ export function AbsensiGuruPage() {
   }, [teachers, existing]);
 
   const missing = useMemo(
-    () => missingAttendanceDates({ studentAttendance: [], teacherAttendance: attendance })
+    () => missingAttendanceDates({ studentAttendance: [], teacherAttendance: attendance, classes })
       .filter((it) => it.missing.some((m) => m.kind === 'teacher'))
       .map((it) => ({ ...it, missing: it.missing.filter((m) => m.kind === 'teacher') })),
-    [attendance],
+    [attendance, classes],
   );
 
   const setMark = (name, patch) => setMarks((prev) => ({ ...prev, [name]: { ...(prev[name] || { status: 'Hadir', in: '', out: '' }), ...patch } }));

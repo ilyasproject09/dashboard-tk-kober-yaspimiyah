@@ -112,8 +112,9 @@ export function NotificationsPage() {
   const { rows: studentAttendance } = useCollection('studentAttendance', seedStudentAttendance);
   const { rows: teacherAttendance } = useCollection('teacherAttendance', seedTeacherAttendance);
   const { rows: years } = useCollection('academicYears', []);
+  const { rows: classes } = useCollection('classes', []);
   const yearRange = activeYearRange(years);
-  const missing = useMemo(() => missingAttendanceDates({ studentAttendance, teacherAttendance, range: yearRange }), [studentAttendance, teacherAttendance, yearRange?.start, yearRange?.end]);
+  const missing = useMemo(() => missingAttendanceDates({ studentAttendance, teacherAttendance, classes, range: yearRange }), [studentAttendance, teacherAttendance, classes, yearRange?.start, yearRange?.end]);
   const [modal, setModal] = useState(null);
   const fields = [
     { key: 'title', label: 'Judul Notifikasi', required: true, full: true },

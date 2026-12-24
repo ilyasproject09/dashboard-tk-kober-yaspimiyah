@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { useCollection } from '../lib/crud';
 import {
-  academicYears as seedYears, classes as seedClasses, gradeLevels,
+  academicYears as seedYears, classes as seedClasses,
   students as seedStudents, teachers as seedTeachers,
 } from '../data/dummy';
 import { dateInRange, isoOf, yearEndInfo } from '../lib/attendance';
@@ -31,7 +31,7 @@ function PasswordCell({ password }) {
   );
 }
 
-function ClassFilter({ value, onChange, options = gradeLevels }) {
+function ClassFilter({ value, onChange, options = [] }) {
   return (
     <div className="mb-4 flex flex-wrap items-center gap-2">
       <span className="mr-1 text-xs font-semibold uppercase tracking-wide text-[#0369a1]">Pilih Kelas</span>
@@ -64,7 +64,7 @@ const studentFields = [
   { key: 'name', label: 'Nama Siswa', required: true },
   { key: 'nis', label: 'NIS' },
   { key: 'nisn', label: 'NISN' },
-  { key: 'class', label: 'Kelas', type: 'select', options: gradeLevels },
+  { key: 'class', label: 'Kelas', placeholder: 'Tulis nama kelas, contoh: Kelompok A - Utsman' },
   { key: 'gender', label: 'Jenis Kelamin', type: 'select', options: ['Laki-laki', 'Perempuan'] },
   { key: 'birthPlace', label: 'Tempat Lahir' },
   { key: 'birth', label: 'Tanggal Lahir', type: 'dateScroll' },
@@ -79,24 +79,19 @@ const normStudent = (r) => ({ ...r, gender: r.gender === 'Laki-laki' ? 'L' : r.g
 export function StudentsPage() {
   const { rows: allStudents, add, update, remove, loading: loadingStudents, saving: savingStudents } = useCollection('students', seedStudents);
   const { rows: allClasses, loading: loadingClasses, saving: savingClasses } = useCollection('classes', seedClasses);
-  const classOptions = useMemo(
-    () => (allClasses.length ? allClasses.map((c) => c.name) : [...gradeLevels]),
-    [allClasses]
-  );
+  const classOptions = useMemo(() => allClasses.map((c) => c.name).filter(Boolean), [allClasses]);
   const hasNoClass = allStudents.some((st) => !st.class);
-  const classNames = useMemo(
-    () => (hasNoClass ? [...classOptions, 'Tanpa Kelas'] : classOptions),
-    [classOptions, hasNoClass]
-  );
-  const [kelas, setKelas] = useState(gradeLevels[0]);
+  const classNames = useMemo(() => {
+    const list = [...classOptions];
+    if (hasNoClass || list.length === 0) list.push('Tanpa Kelas');
+    return list;
+  }, [classOptions, hasNoClass]);
+  const [selectedKelas, setKelas] = useState('');
   const [selected, setSelected] = useState(null);
   const [gender, setGender] = useState('Semua');
-  const activeKelas = classNames.includes(kelas) ? kelas : (classNames[0] || kelas);
+  const activeKelas = classNames.includes(selectedKelas) ? selectedKelas : (classNames[0] || 'Tanpa Kelas');
   const classInfo = allClasses.find((c) => c.name === activeKelas) || {};
-  const fields = useMemo(
-    () => studentFields.map((f) => (f.key === 'class' ? { ...f, options: classOptions } : f)),
-    [classOptions]
-  );
+  const fields = studentFields;
   const rows = useMemo(
     () => allStudents.filter((st) => (activeKelas === 'Tanpa Kelas' ? !st.class : st.class === activeKelas) && (gender === 'Semua' || (gender === 'Laki-laki' ? st.gender === 'L' : st.gender === 'P'))),
     [allStudents, activeKelas, gender]
@@ -228,6 +223,8 @@ export function StudentsPage() {
 
 export function TeachersPage() {
   const { rows, add, update, remove, loading: loadingTeachers, saving: savingTeachers } = useCollection('teachers', seedTeachers);
+  const { rows: classes } = useCollection('classes', []);
+  const classNames = classes.map((c) => c.name).filter(Boolean);
   return (
     <div>
       <PageHeader title="Data Guru" subtitle="Guru dan tenaga pendidik." />
@@ -238,7 +235,7 @@ export function TeachersPage() {
         fields={[
           { key: 'name', label: 'Nama Guru', required: true },
           { key: 'nik', label: 'NIK', required: true },
-          { key: 'homeroom', label: 'Wali Kelas', type: 'select', options: [...gradeLevels, '-'] },
+          { key: 'homeroom', label: 'Wali Kelas', type: 'select', options: [...classNames, '-'] },
           { key: 'phone', label: 'No. Telepon', type: 'tel', required: true, placeholder: '08xxxxxxxxxx' },
           { key: 'password', label: 'Password', type: 'password', required: true, placeholder: 'Isi password guru' },
         ]}

@@ -139,11 +139,12 @@ function AuthedRoutes({ user, onLogout }) {
   const { rows: studentAttendance } = useCollection('studentAttendance', []);
   const { rows: teacherAttendance } = useCollection('teacherAttendance', []);
   const { rows: years, loading: yearsLoading } = useCollection('academicYears', []);
+  const { rows: classes } = useCollection('classes', []);
   const navigate = useNavigate();
   const location = useLocation();
   const [endedDismissed, setEndedDismissed] = useState(false);
   const [archiving, setArchiving] = useState(false);
-  const unread = notifications.filter((n) => !n.read).length + attendanceNotices({ studentAttendance, teacherAttendance, range: activeYearRange(years) }).length;
+  const unread = notifications.filter((n) => !n.read).length + attendanceNotices({ studentAttendance, teacherAttendance, classes, range: activeYearRange(years) }).length;
 
   // Tahun ajaran aktif = status Aktif dan belum dipatenkan.
   const activeYear = years.find((y) => y.status === 'Aktif' && !y.archived) || null;

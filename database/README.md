@@ -18,11 +18,12 @@ Semua tabel mulai **kosong**.
 | `09_kosongkan_data.sql` | Kosongkan semua data inputan (siswa, guru, absensi, nilai, notifikasi, dll) tanpa hapus tabel; kelas, akun, dan role tetap | Sekali, bila perlu |
 | `10_kosongkan_siswa_guru.sql` | Kosongkan data siswa dan guru saja tanpa hapus tabel | Sekali, bila perlu |
 | `11_hapus_absensi_tersisa.sql` | Hapus absensi yang tahun ajarannya kosong atau sudah tidak ada | Sekali, bila perlu |
-| `12_kelas_tk_kober.sql` | Tambahkan kelas Kelompok A - Utsman dan Kelompok B - Abu Bakar bila belum ada | Sekali, aman diulang |
+| `12_kelas_tk_kober.sql` | Tidak lagi menambah kelas bawaan; kelas dibuat otomatis dari data siswa | Tidak perlu |
 | `13_hapus_skema_tidak_dipakai.sql` | Hapus tabel yang tidak lagi dipakai | Sekali, tidak bisa dibatalkan |
 | `14_app_settings.sql` | Tabel pengaturan global (Mode Pengembangan, dll.) | Sekali, aman diulang |
 | `16_batalkan_trigger_dev_mode.sql` | Hapus pemicu database Mode Pengembangan (jika sebelumnya menjalankan 15) | Sekali, aman diulang |
 | `17_kelas_kelompok.sql` | Ganti kelas menjadi Kelompok A - Utsman dan Kelompok B - Abu Bakar; data kelas lama (TK, Kober) dikosongkan | Sekali, aman diulang |
+| `18_kelas_otomatis.sql` | Lepas batasan nama kelas dan hapus kelas kosong; kelas dibuat otomatis saat siswa ditambahkan | Sekali, aman diulang |
 
 ## Langkah setup
 

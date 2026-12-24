@@ -26,7 +26,7 @@ export function downloadStudentTemplate(className = '') {
     ['Petunjuk pengisian template Data Siswa'],
     ['1. Isi data mulai baris ke-2 pada sheet "Siswa". Jangan ubah nama kolom.'],
     ['2. Hanya kolom bertanda * (Nama Siswa) yang wajib diisi. Kolom lain boleh dikosongkan dan dilengkapi lewat edit data nanti.'],
-    [`3. Kelas (opsional) harus sesuai Data Kelas${className ? ` (contoh: ${className})` : ''}.`],
+    ['3. Kelas (opsional): tulis nama kelas bebas. Nama yang sama digabung jadi satu kelas; nama yang belum ada otomatis dibuat.'],
     ['4. Jenis Kelamin: Laki-laki atau Perempuan (opsional).'],
     ['5. Tanggal Lahir: format dd-mm-yyyy (contoh: 17-08-2021).'],
     ['6. Status: Aktif, Nonaktif, Lulus, atau Selesai. Kosongkan untuk Aktif.'],
@@ -81,6 +81,7 @@ export async function parseStudentExcel(file) {
       let val = idx === undefined ? '' : r[idx];
       if (col.key === 'birth') val = cellDate(val);
       else if (col.key === 'parentPhone' || col.key === 'nis' || col.key === 'nisn') val = clean(val);
+      else if (col.key === 'class' && typeof val === 'string') val = val.trim().replace(/\s+/g, ' ');
       else if (typeof val === 'string') val = val.trim();
       item[col.key] = val ?? '';
     }

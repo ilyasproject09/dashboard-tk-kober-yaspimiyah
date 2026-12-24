@@ -119,7 +119,7 @@ export default function Pengaturan() {
   const resetAll = async () => {
     const ok = await confirmWithStore(store, {
       title: 'Reset Data Database',
-      message: 'Hapus SEMUA data di database? Tahun ajaran, absensi, nilai, rapor, siswa, guru, dan data lain ikut terhapus. Kelas Kelompok A/Kelompok B dan akun login tidak ikut terhapus. Tindakan ini tidak bisa dibatalkan.',
+      message: 'Hapus SEMUA data di database? Tahun ajaran, absensi, nilai, rapor, siswa, guru, dan data lain ikut terhapus. Data kelas ikut terhapus (kelas dibuat otomatis saat siswa ditambahkan); akun login tidak ikut terhapus. Tindakan ini tidak bisa dibatalkan.',
       confirmLabel: 'Ya, Reset Data',
     });
     if (!ok) return;
@@ -196,7 +196,7 @@ export default function Pengaturan() {
 
           {tab === 'Backup' && (
             <div>
-              <p className="max-w-xl text-sm leading-6 text-[#57707f]">Unduh data sebagai JSON cadangan. Tombol Reset Data Database mengosongkan semua tabel data termasuk tahun ajaran dan isinya, kecuali kelas Kelompok A/Kelompok B dan akun login.</p>
+              <p className="max-w-xl text-sm leading-6 text-[#57707f]">Unduh data sebagai JSON cadangan. Tombol Reset Data Database mengosongkan semua tabel data termasuk tahun ajaran dan isinya, termasuk data kelas; akun login tidak ikut terhapus.</p>
               <div className="mt-4 flex flex-wrap gap-2">
                 <button type="button" onClick={backup} className="inline-flex items-center gap-2 rounded-full bg-[#0ea5e9] px-4 py-2.5 text-sm font-semibold text-white shadow hover:bg-[#0284c7]"><DatabaseBackup size={16} /> Unduh Backup</button>
                 <button type="button" onClick={() => fileInputRef.current?.click()} disabled={restoring} className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-[#0c4a6e] ring-1 ring-[#e0f2fe] hover:bg-[#f0f9ff] disabled:cursor-not-allowed disabled:opacity-60"><Upload size={16} /> {restoring ? 'Memulihkan...' : 'Unggah Backup'}</button>

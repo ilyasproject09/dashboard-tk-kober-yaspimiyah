@@ -1,8 +1,5 @@
--- Tambahkan kelas Kelompok A - Utsman dan Kelompok B - Abu Bakar bila belum ada.
--- Jalankan di Supabase SQL Editor. Aman dijalankan berulang kali.
+-- Kelas tidak lagi diisi manual. Data kelas mulai kosong dan kelas dibuat
+-- otomatis saat siswa ditambahkan dengan nama kelas tersebut.
+-- File ini tidak lagi menambah kelas bawaan.
 
-insert into public.classes (name, level, room, capacity)
-values
-  ('Kelompok A - Utsman', 'Kelompok A - Utsman', 'Ruang Kelompok A', 38),
-  ('Kelompok B - Abu Bakar', 'Kelompok B - Abu Bakar', 'Ruang Kelompok B', 40)
-on conflict (name) do nothing;
+select 'Kelas dibuat otomatis dari data siswa' as info;

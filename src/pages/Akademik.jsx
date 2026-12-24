@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useCollection } from '../lib/crud';
 import {
-  academicYears as seedYears, gradeLevels, grades as seedGrades, reportCards as seedReports,
+  academicYears as seedYears, grades as seedGrades, reportCards as seedReports,
   studentAttendance as seedAttendance, studentAttendanceDetail as seedAttendanceDetail,
   teacherAttendance as seedTeacherAttendance, students as seedStudents,
 } from '../data/dummy';
@@ -13,11 +13,12 @@ import { confirmWithStore, showNotice } from '../app/popupSlice';
 
 const selectCls = 'w-full rounded-md border border-[#e0f2fe] bg-[#f0f9ff] px-3 py-2.5 text-[13px] font-semibold text-[#0c4a6e] outline-none focus:border-[#0ea5e9] focus:bg-white';
 
-function ClassFilter({ value, onChange }) {
+function ClassFilter({ value, onChange, options = [] }) {
   return (
     <div className="mb-4 flex flex-wrap items-center gap-2">
       <span className="mr-1 text-xs font-semibold uppercase tracking-wide text-[#0369a1]">Pilih Kelas</span>
-      {gradeLevels.map((g) => (
+      {options.length === 0 && <span className="text-xs font-semibold text-[#6b7f8c]">Belum ada kelas. Tambahkan siswa dengan kelas terlebih dahulu.</span>}
+      {options.map((g) => (
         <button key={g} type="button" onClick={() => onChange(g)} className={value === g ? 'rounded-full bg-[#0ea5e9] px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-sky-600/25' : 'rounded-full bg-white px-4 py-2 text-sm font-semibold text-[#0c4a6e] ring-1 ring-[#e0f2fe] hover:bg-[#f0f9ff]'}>
           {g}
         </button>
@@ -57,10 +58,13 @@ export function StudentAttendancePage() {
   const { rows: allDetail, loading: loadingAttendanceDetail } = useCollection('studentAttendanceDetail', seedAttendanceDetail);
   const { rows: students, loading: loadingStudents } = useCollection('students', seedStudents);
   const { rows: years } = useCollection('academicYears', seedYears);
+  const { rows: classes } = useCollection('classes', []);
+  const classOptions = useMemo(() => classes.map((c) => c.name).filter(Boolean), [classes]);
   const [removeAttendance, removeState] = useDeleteAttendanceMutation();
   const [editAttendance, editState] = useEditAttendanceMutation();
   const [editDetail, setEditDetail] = useState(null);
-  const [kelas, setKelas] = useState(gradeLevels[0]);
+  const [selectedKelas, setKelas] = useState('');
+  const kelas = classOptions.includes(selectedKelas) ? selectedKelas : (classOptions[0] || '');
   const [yearId, setYearId] = useState('');
   const selectedYear = years.find((y) => y.id === yearId) || years.find((y) => y.status === 'Aktif') || years[0] || null;
   const yearText = selectedYear?.year || '';
@@ -151,9 +155,9 @@ export function StudentAttendancePage() {
   }), { present: 0, sick: 0, excused: 0, absent: 0 });
   const totalAll = totals.present + totals.sick + totals.excused + totals.absent;
   const percent = totalAll ? Math.round((totals.present / totalAll) * 10000) / 100 : 0;
-  const missingDates = useMemo(() => missingAttendanceDates({ studentAttendance: allSummary })
+  const missingDates = useMemo(() => missingAttendanceDates({ studentAttendance: allSummary, classes })
     .filter((it) => it.missing.some((m) => m.kind === 'student' && m.class === kelas))
-    .map((it) => it.label), [allSummary, kelas]);
+    .map((it) => it.label), [allSummary, classes, kelas]);
   return (
     <div>
       <PageHeader title={'Riwayat Absensi Siswa ' + kelas} subtitle="Riwayat kehadiran siswa per tanggal." />
@@ -166,7 +170,7 @@ export function StudentAttendancePage() {
           </select>
         </label>
       </div>
-      <ClassFilter value={kelas} onChange={setKelas} />
+      <ClassFilter value={kelas} onChange={setKelas} options={classOptions} />
       <MissingAttendanceWarning dates={missingDates} scope={'kelas ' + kelas} to="/akademik/absensi-siswa" />
       <SummaryCards items={[{ label: 'Hadir (7 hari terakhir)', value: totals.present }, { label: 'Sakit', value: totals.sick }, { label: 'Izin', value: totals.excused }, { label: 'Alpa', value: totals.absent }, { label: 'Tingkat kehadiran', value: percent + '%' }]} />
       <DataTable loading={loadingAttendance}
@@ -288,7 +292,10 @@ export function TeacherAttendancePage() {
 export function GradesPage() {
   const { rows: all, add, update, remove, loading: loadingGrades, saving: savingGrades } = useCollection('grades', seedGrades);
   const { rows: years } = useCollection('academicYears', seedYears);
-  const [kelas, setKelas] = useState(gradeLevels[0]);
+  const { rows: classes } = useCollection('classes', []);
+  const classOptions = useMemo(() => classes.map((c) => c.name).filter(Boolean), [classes]);
+  const [selectedKelas, setKelas] = useState('');
+  const kelas = classOptions.includes(selectedKelas) ? selectedKelas : (classOptions[0] || '');
   const [yearId, setYearId] = useState('');
   const selectedYear = years.find((y) => y.id === yearId) || years.find((y) => y.status === 'Aktif') || years[0] || null;
   const yearText = selectedYear?.year || '';
@@ -313,7 +320,7 @@ export function GradesPage() {
           </select>
         </label>
       </div>
-      <ClassFilter value={kelas} onChange={setKelas} />
+      <ClassFilter value={kelas} onChange={setKelas} options={classOptions} />
       <SummaryCards items={[{ label: 'Data nilai ' + kelas, value: rows.length }, { label: 'Rata-rata nilai', value: avg || '-' }, { label: 'Nilai tertinggi', value: best || '-' }]} />
       <DataTable saving={savingGrades} loading={loadingGrades}
         searchPlaceholder="Cari nama, NIS, atau pelajaran..."
@@ -322,7 +329,7 @@ export function GradesPage() {
         fields={[
           { key: 'name', label: 'Nama Siswa', required: true },
           { key: 'nis', label: 'NIS' },
-          { key: 'class', label: 'Kelas', type: 'select', options: gradeLevels, required: true },
+          { key: 'class', label: 'Kelas', type: 'select', options: classOptions, required: true },
           { key: 'subject', label: 'Mata Pelajaran', required: true },
           { key: 'daily', label: 'Harian', type: 'number' },
           { key: 'mid', label: 'UTS', type: 'number' },
@@ -347,7 +354,10 @@ export function GradesPage() {
 export function ReportCardsPage() {
   const { rows: all, add, update, remove, loading: loadingReportCards, saving: savingReportCards } = useCollection('reportCards', seedReports);
   const { rows: years } = useCollection('academicYears', seedYears);
-  const [kelas, setKelas] = useState(gradeLevels[0]);
+  const { rows: classes } = useCollection('classes', []);
+  const classOptions = useMemo(() => classes.map((c) => c.name).filter(Boolean), [classes]);
+  const [selectedKelas, setKelas] = useState('');
+  const kelas = classOptions.includes(selectedKelas) ? selectedKelas : (classOptions[0] || '');
   const [yearId, setYearId] = useState('');
   const selectedYear = years.find((y) => y.id === yearId) || years.find((y) => y.status === 'Aktif') || years[0] || null;
   const yearText = selectedYear?.year || '';
@@ -372,7 +382,7 @@ export function ReportCardsPage() {
           </select>
         </label>
       </div>
-      <ClassFilter value={kelas} onChange={setKelas} />
+      <ClassFilter value={kelas} onChange={setKelas} options={classOptions} />
       <SummaryCards items={[{ label: 'Rapor ' + kelas, value: rows.length }, { label: 'Sudah terbit', value: published }, { label: 'Rata-rata kelas', value: avg || '-' }]} />
       <DataTable saving={savingReportCards} loading={loadingReportCards}
         searchPlaceholder="Cari nama siswa..."
@@ -381,7 +391,7 @@ export function ReportCardsPage() {
         fields={[
           { key: 'name', label: 'Nama Siswa', required: true },
           { key: 'nis', label: 'NIS' },
-          { key: 'class', label: 'Kelas', type: 'select', options: gradeLevels, required: true },
+          { key: 'class', label: 'Kelas', type: 'select', options: classOptions, required: true },
           { key: 'average', label: 'Rata-rata', type: 'number' },
           { key: 'rank', label: 'Peringkat', type: 'number' },
           { key: 'attendance', label: 'Kehadiran', placeholder: '98%' },

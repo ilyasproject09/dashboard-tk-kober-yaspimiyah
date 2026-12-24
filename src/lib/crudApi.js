@@ -1,5 +1,4 @@
 import { supabase } from './supabase';
-import { gradeLevels } from '../data/dummy';
 
 export async function getDevMode() {
   try {
@@ -103,6 +102,25 @@ const ROLE_CODE = {
   'R-WALI': 'wali_kelas', 'R-ORTU': 'orang_tua', 'R-SISWA': 'siswa',
 };
 
+// Samakan penulisan nama kelas agar cocok walau beda huruf besar/kecil,
+// spasi, atau jenis tanda hubung. Contoh: "Kelompok A - Utsman" = "kelompok a–utsman".
+const normClassName = (v) => String(v ?? '').toLowerCase()
+  .replace(/[\u2010-\u2015\u2212]/g, '-')
+  .replace(/\s*-\s*/g, '-')
+  .replace(/\s+/g, ' ')
+  .trim();
+const looseClassName = (v) => normClassName(v).replace(/[^a-z0-9]/g, '');
+
+// Cari kelas yang sudah ada dengan pencocokan nama yang longgar.
+function findClassByName(name, lk) {
+  const key = normClassName(name);
+  if (!key) return null;
+  const list = lk.classes || [];
+  return list.find((c) => normClassName(c.name) === key)
+    || list.find((c) => looseClassName(c.name) === looseClassName(name))
+    || null;
+}
+
 async function getLookups() {
   const [classes, teachers, students, years] = await Promise.all([
     supabase.from('classes').select('id,name,room,homeroom_teacher_id'),
@@ -145,9 +163,35 @@ function yearForDate(iso, lk) {
 }
 
 function needClass(v, lk) {
-  const id = lk.classByName[v.class]?.id;
-  if (!id) throw new Error(`Kelas "${v.class || '-'}" belum ada di Data Kelas.`);
-  return id;
+  const hit = findClassByName(v.class, lk);
+  if (!hit) {
+    const avail = (lk.classes || []).map((c) => c.name).filter(Boolean);
+    throw new Error(`Kelas "${v.class || '-'}" belum ada di Data Kelas.${avail.length ? ` Pilihan: ${avail.join(', ')}.` : ''}`);
+  }
+  return hit.id;
+}
+
+// Daftarkan kelas baru otomatis bila nama kelas belum ada di Data Kelas.
+// Nama yang sama (walau beda huruf besar/kecil atau spasi) memakai kelas yang sama.
+async function ensureClass(name, lk) {
+  const cleanName = String(name ?? '').trim().replace(/\s+/g, ' ');
+  if (!cleanName) return null;
+  const found = findClassByName(cleanName, lk);
+  if (found) return found.id;
+  const { data, error } = await supabase.from('classes')
+    .insert({ name: cleanName, level: cleanName })
+    .select('id,name,room,homeroom_teacher_id').single();
+  if (error) {
+    // Mungkin sudah dibuat proses lain; cek ulang sebelum menyerah.
+    const { data: rows } = await supabase.from('classes').select('id,name,room,homeroom_teacher_id');
+    const hit = findClassByName(cleanName, { classes: rows || [] });
+    if (hit) return hit.id;
+    throw error;
+  }
+  lk.classes = [...(lk.classes || []), data];
+  lk.classById = { ...(lk.classById || {}), [data.id]: data };
+  lk.classByName = { ...(lk.classByName || {}), [data.name]: data };
+  return data.id;
 }
 
 const COLLECTIONS = {
@@ -186,10 +230,8 @@ const COLLECTIONS = {
       female: lk.students.filter((s) => s.class_id === r.id && s.gender === 'P').length,
     }),
     write: (v, lk) => {
-      const namaKelas = String(v.name || '').trim();
-      if (!gradeLevels.includes(namaKelas)) {
-        throw new Error(`Nama kelas hanya boleh ${gradeLevels.join(' atau ')}.`);
-      }
+      const namaKelas = String(v.name || '').trim().replace(/\s+/g, ' ');
+      if (!namaKelas) throw new Error('Nama kelas wajib diisi.');
       return {
       name: namaKelas, level: namaKelas, room: v.room || null,
       capacity: v.capacity === '' || v.capacity === null || v.capacity === undefined ? null : toInt(v.capacity),
@@ -395,7 +437,7 @@ export async function loadRows(key) {
 
 async function syncTeacherHomeroom(teacherId, values, lk) {
   await supabase.from('classes').update({ homeroom_teacher_id: null }).eq('homeroom_teacher_id', teacherId);
-  const target = values.homeroom && values.homeroom !== '-' ? lk.classByName[values.homeroom] : null;
+  const target = values.homeroom && values.homeroom !== '-' ? findClassByName(values.homeroom, lk) : null;
   if (target) {
     const { error } = await supabase.from('classes').update({ homeroom_teacher_id: teacherId }).eq('id', target.id);
     if (error) throw error;
@@ -413,7 +455,7 @@ export async function saveStudentAttendance({ date, className, rows }) {
   await blockIfDevMode();
   const lk = await getLookups();
   const iso = isoDate(date) || todayIso();
-  const classId = lk.classByName[className]?.id;
+  const classId = findClassByName(className, lk)?.id;
   if (!classId) throw new Error(`Kelas "${className || '-'}" belum ada di Data Kelas.`);
   if (!rows || rows.length === 0) throw new Error('Belum ada siswa di kelas ini.');
   const count = (st) => rows.filter((r) => (r.status || 'Hadir') === st).length;
@@ -558,7 +600,7 @@ export async function updateStudentAttendanceDetail({ id, date, className, stude
     targetYear = row.academic_year;
   } else {
     targetDate = isoDate(date) || todayIso();
-    const classId = lk.classByName[className]?.id;
+    const classId = findClassByName(className, lk)?.id;
     if (!classId) throw new Error(`Kelas "${className || '-'}" belum ada di Data Kelas.`);
     targetClassId = classId;
     targetYear = yearForDate(targetDate, lk);
@@ -601,7 +643,7 @@ export async function deleteStudentAttendance({ date, className }) {
   await blockIfDevMode();
   const lk = await getLookups();
   const iso = isoDate(date) || todayIso();
-  const classId = lk.classByName[className]?.id;
+  const classId = findClassByName(className, lk)?.id;
   if (!classId) throw new Error(`Kelas "${className || '-'}" belum ada di Data Kelas.`);
   const detail = await supabase.from('student_attendance_detail').delete().eq('date', iso).eq('class_id', classId);
   if (detail.error) throw detail.error;
@@ -640,7 +682,7 @@ export async function saveRow(key, id, values) {
     } else {
       payload.homeroom_teacher_id = null;
     }
-    const classId = id || lk.classByName[values.class]?.id;
+    const classId = id || findClassByName(values.class, lk)?.id;
     if (!classId) throw new Error(`Kelas "${values.class || '-'}" belum ada di Data Kelas.`);
     const { error } = await supabase.from('classes').update(payload).eq('id', classId);
     if (error) throw error;
@@ -662,6 +704,10 @@ export async function saveRow(key, id, values) {
   const def = COLLECTIONS[key];
   if (!def) throw new Error('Jenis data tidak dikenal: ' + key);
   const lk = await getLookups();
+  // Kelas siswa dibuat otomatis bila belum ada.
+  if (key === 'students' && String(values.class || '').trim()) {
+    await ensureClass(values.class, lk);
+  }
   const payload = def.write(values, lk);
   if (key === 'academicYears') {
     if (id) {
@@ -710,6 +756,7 @@ export async function importStudents(rows) {
     const nis = String(data.nis || '').trim();
     try {
       if (nis && existingNis.has(nis)) throw new Error(`NIS ${nis} sudah terdaftar.`);
+      if (String(data.class || '').trim()) await ensureClass(data.class, lk);
       const w = COLLECTIONS.students.write(data, lk);
       if (String(data.gender || '').trim() && !w.gender) throw new Error('Jenis Kelamin harus Laki-laki atau Perempuan.');
       if (!['Aktif', 'Nonaktif', 'Lulus', 'Selesai'].includes(w.status)) {
@@ -849,13 +896,13 @@ export async function archiveAcademicYear(yearId) {
   };
 }
 
-// Tabel yang dikosongkan saat reset data. Akun login (profiles), role, dan
-// kelas bawaan (Kelompok A, Kelompok B) tidak ikut dihapus.
+// Tabel yang dikosongkan saat reset data. Akun login (profiles) dan role tidak ikut dihapus.
+// Kelas ikut dikosongkan karena kelas dibuat otomatis saat siswa ditambahkan.
 const RESET_TABLES = [
   'student_attendance_detail', 'student_attendance', 'teacher_attendance',
   'grades', 'report_cards', 'announcements', 'news', 'activities',
   'notifications', 'parent_info', 'academic_year_archives', 'academic_years',
-  'students', 'teachers',
+  'students', 'teachers', 'classes',
 ];
 
 export async function resetAllData() {

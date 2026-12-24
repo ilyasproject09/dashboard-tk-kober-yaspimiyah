@@ -1,7 +1,6 @@
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { isoOf, dispOf, todayIso } from './attendance';
-import { gradeLevels } from '../data/dummy';
 
 const pad = (n) => String(n).padStart(2, '0');
 
@@ -91,7 +90,8 @@ export function downloadStudentAttendancePdf({ details = [], summary = [], class
 
   const dayCount = new Set((useDetail ? detailRows : summaryRows).map((r) => isoOf(r.date))).size;
   const studentCount = new Set(detailRows.map((r) => r.nis || r.name)).size;
-  const rowsByClass = gradeLevels.map((cls) => [cls, detailRows.filter((r) => r.class === cls)]);
+  const classNames = [...new Set(detailRows.map((r) => r.class).filter(Boolean))];
+  const rowsByClass = classNames.map((cls) => [cls, detailRows.filter((r) => r.class === cls)]);
 
   const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
   const pageWidth = doc.internal.pageSize.getWidth();

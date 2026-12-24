@@ -32,13 +32,13 @@ export default function Dashboard() {
   const maxStudents = Math.max(1, ...perClass.map((c) => c.total));
   const unread = notifications.filter((n) => !n.read).length;
   const yearRange = activeYearRange(years);
-  const attendanceItems = useMemo(() => attendanceNotices({ studentAttendance, teacherAttendance, range: yearRange }), [studentAttendance, teacherAttendance, yearRange?.start, yearRange?.end]);
+  const attendanceItems = useMemo(() => attendanceNotices({ studentAttendance, teacherAttendance, classes, range: yearRange }), [studentAttendance, teacherAttendance, classes, yearRange?.start, yearRange?.end]);
   const totalUnread = unread + attendanceItems.length;
   const loadingFeed = loadingNotifications || loadingStudentAttendance || loadingTeacherAttendance;
   const toIso = (v) => { const m = String(v || '').match(/^(\d{2})-(\d{2})-(\d{4})$/); return m ? `${m[3]}-${m[2]}-${m[1]}` : String(v || ''); };
   const sortedActivities = [...activities].sort((a, b) => toIso(a.date).localeCompare(toIso(b.date)));
   const cards = [
-    { label: 'Total Siswa', value: totalStudents, note: 'Kelompok A dan Kelompok B', bg: 'bg-sky-500', icon: UserRound, to: '/master/siswa' },
+    { label: 'Total Siswa', value: totalStudents, note: 'Siswa terdaftar', bg: 'bg-sky-500', icon: UserRound, to: '/master/siswa' },
     { label: 'Guru dan Staf', value: teachers.length, note: 'Tenaga pendidik aktif', bg: 'bg-teal-500', icon: BarChart3, to: '/master/guru' },
     { label: 'Jumlah Kelas', value: classes.length, note: 'Kelas tahun ini', bg: 'bg-violet-500', icon: CalendarDays, to: '/master/siswa' },
     { label: 'Notif Belum Dibaca', value: totalUnread, note: totalUnread > 0 ? 'Ada notifikasi baru' : 'Semua sudah dibaca', bg: totalUnread > 0 ? 'bg-red-500' : 'bg-amber-500', valueColor: totalUnread > 0 ? 'text-red-600' : '', icon: Bell, to: '/komunikasi/notifikasi' },

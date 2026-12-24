@@ -3,7 +3,7 @@ import { Download, Loader2, QrCode, Search } from 'lucide-react';
 import QRCode from 'qrcode';
 import { useCollection } from '../lib/crud';
 import { Card, LoadingData, PageHeader } from '../components/ui';
-import { school, students as seedStudents, gradeLevels } from '../data/dummy';
+import { school, students as seedStudents } from '../data/dummy';
 
 const FONT = "'Plus Jakarta Sans', system-ui, sans-serif";
 
@@ -179,6 +179,8 @@ const triggerDownload = (dataUrl, filename) => {
 
 export default function StudentQrPage() {
   const { rows: students, loading } = useCollection('students', seedStudents);
+  const { rows: classes } = useCollection('classes', []);
+  const classOptions = useMemo(() => classes.map((c) => c.name).filter(Boolean), [classes]);
   const [query, setQuery] = useState('');
   const [kelas, setKelas] = useState('Semua');
   const [qrMap, setQrMap] = useState({});
@@ -365,7 +367,7 @@ export default function StudentQrPage() {
           </div>
           <select value={kelas} onChange={(e) => setKelas(e.target.value)} className="rounded border border-[#e0f2fe] bg-[#f0f9ff] px-3 py-2 text-[13px] text-[#0c4a6e]">
             <option value="Semua">Semua Kelas</option>
-            {gradeLevels.map((g) => <option key={g} value={g}>{g}</option>)}
+            {classOptions.map((g) => <option key={g} value={g}>{g}</option>)}
           </select>
           <span className="text-xs font-semibold text-[#6b7f8c]">{filtered.length} siswa</span>
           <button
